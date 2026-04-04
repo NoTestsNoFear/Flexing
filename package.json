@@ -1,0 +1,11 @@
+{
+  "name": "agent-marketplace",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:backend": "cd backend && uvicorn app.main:app --reload --port 8000",
+    "dev": "npm run dev:frontend & npm run dev:backend",
+    "install:all": "npm install --prefix frontend && pip install -e backend"
+  }
+}
