@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ModeProvider } from "@/context/ModeContext";
+import { Nav } from "@/components/layout/Nav";
+import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,7 +27,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <ModeProvider>{children}</ModeProvider>
+        <ModeProvider>
+          <div className="flex flex-col min-h-screen">
+            <Nav />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+        </ModeProvider>
       </body>
     </html>
   );

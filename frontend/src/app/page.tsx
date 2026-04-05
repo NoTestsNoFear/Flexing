@@ -1,24 +1,12 @@
 export default function Home() {
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "var(--bg-base)",
-        color: "var(--text-primary)",
-        fontFamily: "system-ui, sans-serif",
-      }}
-    >
-      <div style={{ textAlign: "center" }}>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 600, marginBottom: "0.5rem" }}>
-          Agent Marketplace
-        </h1>
-        <p style={{ color: "var(--text-secondary)" }}>
-          Foundation ready — UI coming in PR 2.
-        </p>
-      </div>
-    </main>
+    <div className="flex flex-col items-center justify-center flex-1 px-4 py-24 text-center">
+      <h1 className="text-2xl font-semibold text-[var(--text-primary)] mb-2">
+        Agent Marketplace
+      </h1>
+      <p className="text-[var(--text-secondary)] text-sm">
+        Layout &amp; UI shell ready — landing page coming in PR 3.
+      </p>
+    </div>
   );
 }
