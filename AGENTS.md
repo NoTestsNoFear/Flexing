@@ -36,6 +36,8 @@ Use these files in addition to this one when the task touches their area:
 - Use the existing documentation in `docs/` before making architectural assumptions.
 - Treat `docs/` as project documentation only. Do not put agent-only workflow notes, prompt instructions, local cache guidance, or coding-agent operational rules there.
 - Put agent-specific guidance in `agents/*.md` and use `.codex/skills/` for reusable agent workflows that need richer instructions or references.
+- Every durable agent-facing rule discovered during work must be written down before finishing. Do not leave new feature rules, coding preferences, UI/site preferences, workflow expectations, or standing implementation guidance only in chat.
+- Add shared or repo-wide agent guidance to `AGENTS.md`. Add narrower topic-specific guidance to a focused markdown file under `agents/`. Add or update a skill when the workflow is reusable and procedural.
 - Check `.codex/skills/` for repo-specific skills before non-trivial backend, infrastructure, or deployment work.
 - Use `.codex/skills/agent-marketplace-library-docs/` when creating or extending local third-party docs caches or the agent-side scripts that refresh them.
 - If a relevant skill exists, follow it. If guidance is missing or outdated, update the skill as part of the task when appropriate.
@@ -60,6 +62,7 @@ Use these files in addition to this one when the task touches their area:
 ## Maintenance Expectations
 
 - If you learn a durable project rule, workflow, invariant, or file map while doing a task, update the relevant documentation or skill.
+- Treat new feature requirements, coding preferences, design/site preferences, and implementation rules as documentation work, not optional cleanup. Record them in `AGENTS.md` or a relevant file under `agents/` in the same change.
 - If you change project behavior, contracts, architecture, setup steps, or operational workflow, update `docs/` in the same change.
 - If you change agent-only workflow or coding-agent operational guidance, update `agents/` and/or `.codex/skills/` instead of `docs/`.
 - If the user gives new standing guidance, update this file and any affected files in `agents/`, `docs/`, or `.codex/skills/` so future agents inherit it.

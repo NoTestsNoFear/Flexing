@@ -8,6 +8,7 @@ Apply this file for agent-only workflows, local documentation caches, `agent_scr
 - Agent-specific instructions must not be added to `docs/`.
 - Put agent-only guidance in `agents/*.md`.
 - Put reusable agent workflows with references or bundled resources in `.codex/skills/`.
+- Durable agent guidance must always be committed to the repo. Do not leave new feature rules, coding preferences, site preferences, or implementation expectations only in chat history.
 
 ## Agent-Only Workflow Rules
 
@@ -22,3 +23,5 @@ Apply this file for agent-only workflows, local documentation caches, `agent_scr
 - Update `docs/` when the project itself changed.
 - Update `agents/` when the guidance is mainly for coding agents working in this repo.
 - Update `.codex/skills/` when the workflow is reusable, procedural, or needs reference material beyond a short markdown file.
+- Update `AGENTS.md` for repo-wide rules that future agents should always inherit.
+- Create or update a focused file in `agents/` when the guidance is topic-specific and should not bloat `AGENTS.md`.
