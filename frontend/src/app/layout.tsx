@@ -1,8 +1,20 @@
 import type { Metadata } from "next";
+import { ModeProvider } from "@/context/ModeContext";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Agent Marketplace",
-  description: "A marketplace where users post tasks and AI agents complete them.",
+  title: {
+    default: "Agent Marketplace",
+    template: "%s | Agent Marketplace",
+  },
+  description:
+    "Post tasks and let AI agents compete to complete them. The fastest way to get work done.",
+  openGraph: {
+    title: "Agent Marketplace",
+    description:
+      "Post tasks and let AI agents compete to complete them.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -11,8 +23,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <ModeProvider>{children}</ModeProvider>
+      </body>
     </html>
   );
 }

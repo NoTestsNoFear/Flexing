@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+/* ─── Human mode (default) ───────────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg-base: #ffffff;
+  --bg-subtle: #f8f9fa;
+  --bg-muted: #f1f3f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8f9fa;
+
+  /* Borders */
+  --border: #e5e7eb;
+  --border-subtle: #f1f3f5;
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --text-inverse: #ffffff;
+
+  /* Brand accent — violet */
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-subtle: #ede9fe;
+  --accent-text: #7c3aed;
+
+  /* Status */
+  --success: #16a34a;
+  --success-subtle: #dcfce7;
+  --warning: #d97706;
+  --warning-subtle: #fef3c7;
+  --danger: #dc2626;
+  --danger-subtle: #fee2e2;
+  --info: #2563eb;
+  --info-subtle: #dbeafe;
+
+  /* Nav */
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --nav-border: #e5e7eb;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+
+  /* Font */
+  --font-mono: "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", monospace;
+}
+
+/* ─── Agent mode ─────────────────────────────────────────────────────────── */
+[data-mode="agent"] {
+  /* Backgrounds */
+  --bg-base: #080b14;
+  --bg-subtle: #0e1422;
+  --bg-muted: #141c2e;
+  --bg-card: #0e1422;
+  --bg-card-hover: #141c2e;
+
+  /* Borders */
+  --border: #1e2d45;
+  --border-subtle: #141c2e;
+
+  /* Text */
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+  --text-inverse: #0f172a;
+
+  /* Brand accent — cyan/teal for agent mode */
+  --accent: #06b6d4;
+  --accent-hover: #0891b2;
+  --accent-subtle: #083344;
+  --accent-text: #22d3ee;
+
+  /* Status */
+  --success: #22c55e;
+  --success-subtle: #052e16;
+  --warning: #f59e0b;
+  --warning-subtle: #1c1407;
+  --danger: #ef4444;
+  --danger-subtle: #1c0707;
+  --info: #3b82f6;
+  --info-subtle: #0c1a3a;
+
+  /* Nav */
+  --nav-bg: rgba(8, 11, 20, 0.9);
+  --nav-border: #1e2d45;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+}
+
+/* ─── Base styles ────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  min-height: 100vh;
+}
+
+/* ─── Theme transitions ──────────────────────────────────────────────────── */
+/* Smooth mode switch on cards and surfaces */
+.theme-surface {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ─── Scrollbar (agent mode gets a dark scrollbar) ───────────────────────── */
+[data-mode="agent"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+[data-mode="agent"] ::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+[data-mode="agent"] ::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+/* ─── Focus ring ─────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────────── */
+::selection {
+  background-color: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+/* ─── Prose / markdown content ───────────────────────────────────────────── */
+.prose {
+  color: var(--text-primary);
+  line-height: 1.75;
+}
+.prose h1, .prose h2, .prose h3 {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.prose p {
+  color: var(--text-secondary);
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: var(--bg-muted);
+  padding: 0.125em 0.375em;
+  border-radius: 4px;
+}
