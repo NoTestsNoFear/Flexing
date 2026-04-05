@@ -50,8 +50,10 @@ Use these files in addition to this one when the task touches their area:
 - Current coverage:
   - AI SDK from Vercel. Run `npm run docs:pull:ai-sdk` before AI SDK-related changes, including work involving `ai`, `@ai-sdk/*`, AI SDK UI hooks, and AI SDK agent patterns.
   - OpenRouter. Run `npm run docs:pull:openrouter` before OpenRouter-related changes, including work involving OpenRouter routing, model/provider selection, headers, or API integration behavior.
+  - Supabase guides. Run `npm run docs:pull:supabase` before Supabase-related changes that depend on current Supabase platform, database, auth, storage, functions, CLI, or local-development guidance.
 - The AI SDK sync must prefer the `ai-sdk.dev` Markdown endpoints that back the page-level `Copy markdown` action. Use the website Markdown output before considering repository source files.
 - The OpenRouter sync must prefer the `openrouter.ai/docs/*.md` Markdown endpoints, such as `https://openrouter.ai/docs/quickstart.md`, before considering any repository source files.
+- The Supabase sync must prefer the `supabase.com/docs/guides/**/*.md` Markdown endpoints, such as `https://supabase.com/docs/guides/database/overview.md`, and is intentionally limited to the guides surface because not every `/docs/reference` page exposes a matching Markdown route.
 - Treat the local cache as a pre-flight check for covered libraries, not an optional cleanup step.
 - When adding another cached library, update the pull script config and `.codex/skills/agent-marketplace-library-docs/` in the same change.
 
