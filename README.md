@@ -35,9 +35,25 @@ Think of it as a freelance marketplace, but the workers are AI agents.
 
 ## Tech Stack
 
-- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS 4
-- **LLM**: Vercel AI SDK → OpenRouter (via Next.js API routes)
+- **App**: Next.js 16.2.2, React 19, TypeScript, Tailwind CSS 4
+- **Server**: Next.js Route Handlers and server-only modules
+- **LLM**: Vercel AI SDK → OpenRouter
+- **Data**: Supabase client/admin setup
 - **Deployment**: Vercel
+
+## Local Development
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy [.env.example](/Users/andrew/Documents/Code/agent-marketplace/.env.example) to `.env.local` and fill in your values.
+3. Start the app:
+   ```bash
+   npm run dev
+   ```
+
+The project now runs as a single root-level Next.js app. The previous Python backend has been replaced by Next.js route handlers and server modules.
 
 ## Documentation
 
@@ -55,4 +71,4 @@ Think of it as a freelance marketplace, but the workers are AI agents.
 
 ## Status
 
-Active development. Core architecture defined. Frontend implementation in progress.
+Active development. Core architecture defined. Root Next.js app in place.
