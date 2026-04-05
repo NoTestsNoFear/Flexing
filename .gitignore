@@ -22,6 +22,7 @@ next-env.d.ts
 !.env.example
 
 .vercel
+.agent-docs/
 .cursorignore
 .cursorindexingignore
 .claude/settings.local.json
