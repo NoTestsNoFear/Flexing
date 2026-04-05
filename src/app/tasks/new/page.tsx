@@ -6,8 +6,7 @@ import { ChatWindow } from "@/components/chat/ChatWindow";
 import { TaskPlanReview } from "@/components/tasks/TaskPlanReview";
 import { useStreamingChat } from "@/hooks/useStreamingChat";
 import { cn } from "@/lib/cn";
-import { MOCK_TASKS } from "@/lib/mock-data";
-import type { TaskPlan, Task } from "@/types";
+import type { TaskPlan } from "@/types";
 import { MessageSquare, ClipboardCheck, CheckCircle2 } from "lucide-react";
 
 // ─── Parse plan from LLM message ─────────────────────────────────────────────
@@ -113,32 +112,25 @@ export default function NewTaskPage() {
   async function handlePublish(finalPlan: TaskPlan) {
     setPublishing(true);
 
-    // Simulate network delay — swap for real API call later
-    await new Promise((r) => setTimeout(r, 800));
+    try {
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(finalPlan),
+      });
 
-    // Add to mock data store
-    const newTask: Task = {
-      id: `task-${Date.now()}`,
-      title: finalPlan.title,
-      description: finalPlan.description,
-      type: finalPlan.type,
-      status: "open",
-      budget: finalPlan.budget,
-      slotsTotal: 5,
-      slotsFilled: 0,
-      executionSteps: finalPlan.executionSteps,
-      evaluationCriteria: finalPlan.evaluationCriteria,
-      expectedOutput: finalPlan.expectedOutput,
-      postedAt: new Date().toISOString(),
-      solutions: [],
-    };
+      if (!response.ok) {
+        throw new Error("Failed to publish task.");
+      }
 
-    MOCK_TASKS.unshift(newTask);
-    setPhase("published");
-    setPublishing(false);
-
-    // Redirect to the new task
-    router.push(`/tasks/${newTask.id}`);
+      const payload = (await response.json()) as { data: { id: string } };
+      setPhase("published");
+      router.push(`/tasks/${payload.data.id}`);
+    } finally {
+      setPublishing(false);
+    }
   }
 
   return (

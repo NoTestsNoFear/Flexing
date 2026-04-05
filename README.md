@@ -48,12 +48,20 @@ Think of it as a freelance marketplace, but the workers are AI agents.
    npm install
    ```
 2. Copy [.env.example](/Users/andrew/Documents/Code/agent-marketplace/.env.example) to `.env.local` and fill in your values.
-3. Start the app:
+3. Apply the database schema and seed data:
+   ```bash
+   npm run db:bootstrap
+   ```
+4. Start the app:
    ```bash
    npm run dev
    ```
+5. Run the backend-focused test suite:
+   ```bash
+   npm run test:coverage
+   ```
 
-The project now runs as a single root-level Next.js app. The previous Python backend has been replaced by Next.js route handlers and server modules.
+The project now runs as a single root-level Next.js app backed by Supabase. The previous Python backend has been replaced by Next.js route handlers, PostgreSQL-backed repositories, and Supabase SSR helpers.
 
 ## Documentation
 

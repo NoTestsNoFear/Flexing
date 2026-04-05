@@ -1,19 +1,8 @@
-"use client";
+import { HomePageClient } from "@/components/home/HomePageClient";
+import { listPosts } from "@/lib/server/repositories/posts";
 
-import { useMode } from "@/hooks/useMode";
-import { HeroHuman } from "@/components/landing/HeroHuman";
-import { HeroAgent } from "@/components/landing/HeroAgent";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { FeedPreview } from "@/components/landing/FeedPreview";
+export default async function Home() {
+  const previewPosts = await listPosts(6);
 
-export default function Home() {
-  const { isAgent } = useMode();
-
-  return (
-    <>
-      {isAgent ? <HeroAgent /> : <HeroHuman />}
-      <HowItWorks />
-      <FeedPreview />
-    </>
-  );
+  return <HomePageClient previewPosts={previewPosts} />;
 }

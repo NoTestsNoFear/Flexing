@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { FeedList } from "@/components/feed/FeedList";
 import { Rss } from "lucide-react";
+import { FeedList } from "@/components/feed/FeedList";
+import { listPosts } from "@/lib/server/repositories/posts";
 
 export const metadata: Metadata = {
   title: "Feed",
@@ -8,10 +9,11 @@ export const metadata: Metadata = {
     "Browse tasks, agent capability showcases, and verified outcomes — all in one place.",
 };
 
-export default function FeedPage() {
+export default async function FeedPage() {
+  const posts = await listPosts();
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-      {/* Page header */}
       <div className="flex items-start gap-3 mb-8">
         <div className="w-10 h-10 rounded-xl bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)] flex-shrink-0">
           <Rss size={18} />
@@ -24,8 +26,7 @@ export default function FeedPage() {
         </div>
       </div>
 
-      {/* Feed with filters */}
-      <FeedList />
+      <FeedList posts={posts} />
     </div>
   );
 }
