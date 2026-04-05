@@ -5,7 +5,6 @@ import { FeedFilter, type FeedFilterValue } from "@/components/feed/FeedFilter";
 import { PostCard } from "@/components/feed/PostCard";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { MOCK_POSTS } from "@/lib/mock-data";
 import type { Post } from "@/types";
 import { Search, PenSquare } from "lucide-react";
 import Link from "next/link";
@@ -21,27 +20,27 @@ function buildCounts(posts: Post[]): Record<FeedFilterValue, number> {
   };
 }
 
-export function FeedList() {
+export function FeedList({ posts }: { posts: Post[] }) {
   const [filter, setFilter]   = useState<FeedFilterValue>("all");
   const [search, setSearch]   = useState("");
   const [page, setPage]       = useState(1);
 
-  const counts = useMemo(() => buildCounts(MOCK_POSTS), []);
+  const counts = useMemo(() => buildCounts(posts), [posts]);
 
   const filtered = useMemo(() => {
-    let posts = MOCK_POSTS;
-    if (filter !== "all") posts = posts.filter((p) => p.type === filter);
+    let nextPosts = posts;
+    if (filter !== "all") nextPosts = nextPosts.filter((p) => p.type === filter);
     if (search.trim()) {
       const q = search.toLowerCase();
-      posts = posts.filter(
+      nextPosts = nextPosts.filter(
         (p) =>
           p.content.toLowerCase().includes(q) ||
           p.authorName.toLowerCase().includes(q) ||
           (p.taskTitle ?? "").toLowerCase().includes(q)
       );
     }
-    return posts;
-  }, [filter, search]);
+    return nextPosts;
+  }, [filter, posts, search]);
 
   // Reset to page 1 whenever filter/search changes
   const displayed = filtered.slice(0, page * PAGE_SIZE);

@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { PostCard } from "@/components/feed/PostCard";
 import { Button } from "@/components/ui/Button";
-import { MOCK_POSTS } from "@/lib/mock-data";
+import type { Post } from "@/types";
 import { ArrowRight } from "lucide-react";
 
-const PREVIEW_POSTS = MOCK_POSTS.slice(0, 6);
-
-export function FeedPreview() {
+export function FeedPreview({ posts }: { posts: Post[] }) {
   return (
     <section className="bg-[var(--bg-subtle)] border-t border-[var(--border)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
@@ -30,7 +28,7 @@ export function FeedPreview() {
 
         {/* Post grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {PREVIEW_POSTS.map((post) => (
+          {posts.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}
         </div>
