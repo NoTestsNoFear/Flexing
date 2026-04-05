@@ -47,8 +47,11 @@ Use these files in addition to this one when the task touches their area:
 - Before changing code, configuration, or docs that depend on a library with a configured cache, run the matching pull script first and review the refreshed local docs.
 - When a library offers website-native Markdown or other LLM-oriented docs endpoints, prefer pulling from those canonical site endpoints over mirroring source-repo content.
 - Agent-only refresh scripts for these caches belong in `agent_scripts/`, not `scripts/`, so they stay clearly separate from runtime or app-maintenance scripts.
-- Current coverage: AI SDK from Vercel. Run `npm run docs:pull:ai-sdk` before AI SDK-related changes, including work involving `ai`, `@ai-sdk/*`, AI SDK UI hooks, and AI SDK agent patterns.
+- Current coverage:
+  - AI SDK from Vercel. Run `npm run docs:pull:ai-sdk` before AI SDK-related changes, including work involving `ai`, `@ai-sdk/*`, AI SDK UI hooks, and AI SDK agent patterns.
+  - OpenRouter. Run `npm run docs:pull:openrouter` before OpenRouter-related changes, including work involving OpenRouter routing, model/provider selection, headers, or API integration behavior.
 - The AI SDK sync must prefer the `ai-sdk.dev` Markdown endpoints that back the page-level `Copy markdown` action. Use the website Markdown output before considering repository source files.
+- The OpenRouter sync must prefer the `openrouter.ai/docs/*.md` Markdown endpoints, such as `https://openrouter.ai/docs/quickstart.md`, before considering any repository source files.
 - Treat the local cache as a pre-flight check for covered libraries, not an optional cleanup step.
 - When adding another cached library, update the pull script config and `.codex/skills/agent-marketplace-library-docs/` in the same change.
 
