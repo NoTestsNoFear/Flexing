@@ -48,6 +48,20 @@ Examples:
 - `https://openrouter.ai/docs/quickstart` -> `.agent-docs/openrouter/pages/docs/quickstart.md`
 - `https://openrouter.ai/docs/guides/features/tool-calling` -> `.agent-docs/openrouter/pages/docs/guides/features/tool-calling.md`
 
+## Supabase pattern
+
+- Canonical docs site: `https://supabase.com`
+- Docs entrypoint: `https://supabase.com/docs/guides/database/overview`
+- Preferred per-page format: append `.md` to docs URLs
+- Discovery source: `https://supabase.com/docs/sitemap.xml`
+- Relevant prefix: `/docs/guides`
+- Scope note: keep this cache on the guides surface unless you verify another docs family exposes consistent markdown endpoints
+
+Examples:
+
+- `https://supabase.com/docs/guides/database/overview` -> `.agent-docs/supabase/pages/docs/guides/database/overview.md`
+- `https://supabase.com/docs/guides/auth/server-side` -> `.agent-docs/supabase/pages/docs/guides/auth/server-side.md`
+
 ## Validation
 
 After changes:

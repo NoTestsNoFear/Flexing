@@ -26,6 +26,13 @@ const libraryConfigs: Record<string, LibraryConfig> = {
     sitemapUrl: 'https://openrouter.ai/sitemap.xml',
     siteOrigin: 'https://openrouter.ai',
   },
+  supabase: {
+    description: 'Supabase guides documentation',
+    docsUrl: 'https://supabase.com/docs/guides/database/overview',
+    pageUrlPrefix: '/docs/guides',
+    sitemapUrl: 'https://supabase.com/docs/sitemap.xml',
+    siteOrigin: 'https://supabase.com',
+  },
 };
 
 const usage = [
@@ -66,6 +73,9 @@ try {
   rmSync(libraryRoot, { force: true, recursive: true });
   mkdirSync(libraryRoot, { recursive: true });
 
+  let cachedPageCount = 0;
+  const skippedUrls: string[] = [];
+
   for (const pageUrl of pageUrls) {
     const pathname = new URL(pageUrl).pathname;
     const markdownUrl = `${pageUrl}.md`;
@@ -74,19 +84,36 @@ try {
       'pages',
       `${pathname.replace(/^\/+/, '')}.md`,
     );
-    const markdown = runCommand(
+    const markdown = tryRunCommand(
       'curl',
       ['-L', '--silent', '--show-error', '--fail', '--compressed', markdownUrl],
       repoRoot,
-      true,
     );
+
+    if (markdown === null) {
+      skippedUrls.push(markdownUrl);
+      continue;
+    }
 
     mkdirSync(path.dirname(destinationPath), { recursive: true });
     writeFileSync(destinationPath, markdown);
+    cachedPageCount += 1;
   }
 
   console.log(`Pulled ${requestedLibrary} docs into ${path.relative(repoRoot, libraryRoot)}`);
-  console.log(`Cached ${pageUrls.length} markdown pages from ${config.siteOrigin}`);
+  console.log(`Cached ${cachedPageCount} markdown pages from ${config.siteOrigin}`);
+
+  if (skippedUrls.length > 0) {
+    console.warn(`Skipped ${skippedUrls.length} pages with missing markdown endpoints`);
+
+    for (const skippedUrl of skippedUrls.slice(0, 20)) {
+      console.warn(`- ${skippedUrl}`);
+    }
+
+    if (skippedUrls.length > 20) {
+      console.warn(`- ...and ${skippedUrls.length - 20} more`);
+    }
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
@@ -118,6 +145,18 @@ function runCommand(
   }
 
   return captureStdout ? result.stdout : '';
+}
+
+function tryRunCommand(
+  command: string,
+  args: string[],
+  cwd: string,
+): string | null {
+  try {
+    return runCommand(command, args, cwd, true);
+  } catch {
+    return null;
+  }
 }
 
 function extractUrlsFromSitemap(sitemapXml: string): string[] {
