@@ -15,6 +15,7 @@ Apply this file for agent-only workflows, local documentation caches, `agent_scr
 - Keep agent-only automation in `agent_scripts/`, not `scripts/`.
 - Prefer official website Markdown or other LLM-oriented docs exports over source-repo mirrors when building local docs pullers.
 - If a docs site exposes a `Copy markdown` action, prefer that canonical markdown format.
+- For currently covered libraries, refresh with `npm run docs:pull:ai-sdk` or `npm run docs:pull:openrouter` before making library-specific implementation changes.
 
 ## When To Update What
 

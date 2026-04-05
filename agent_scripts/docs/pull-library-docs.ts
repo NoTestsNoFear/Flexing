@@ -19,6 +19,13 @@ const libraryConfigs: Record<string, LibraryConfig> = {
     sitemapUrl: 'https://ai-sdk.dev/sitemap.xml',
     siteOrigin: 'https://ai-sdk.dev',
   },
+  openrouter: {
+    description: 'OpenRouter documentation',
+    docsUrl: 'https://openrouter.ai/docs/quickstart',
+    pageUrlPrefix: '/docs',
+    sitemapUrl: 'https://openrouter.ai/sitemap.xml',
+    siteOrigin: 'https://openrouter.ai',
+  },
 };
 
 const usage = [

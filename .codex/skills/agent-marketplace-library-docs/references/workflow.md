@@ -35,6 +35,19 @@ Examples:
 - `https://ai-sdk.dev/docs/introduction` -> `.agent-docs/ai-sdk/pages/docs/introduction.md`
 - `https://ai-sdk.dev/docs/agents/overview` -> `.agent-docs/ai-sdk/pages/docs/agents/overview.md`
 
+## OpenRouter pattern
+
+- Canonical docs site: `https://openrouter.ai`
+- Docs entrypoint: `https://openrouter.ai/docs/quickstart`
+- Preferred per-page format: append `.md` to docs URLs
+- Discovery source: `https://openrouter.ai/sitemap.xml`
+- Relevant prefix: `/docs`
+
+Examples:
+
+- `https://openrouter.ai/docs/quickstart` -> `.agent-docs/openrouter/pages/docs/quickstart.md`
+- `https://openrouter.ai/docs/guides/features/tool-calling` -> `.agent-docs/openrouter/pages/docs/guides/features/tool-calling.md`
+
 ## Validation
 
 After changes:
