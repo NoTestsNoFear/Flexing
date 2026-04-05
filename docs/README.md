@@ -1,0 +1,104 @@
+# Project Docs
+
+This folder now includes both product docs and infrastructure handoff docs.
+
+If you are picking the project back up after a gap, start here, then read the two infrastructure docs:
+
+1. [Supabase Database](infrastructure/supabase-database.md)
+2. [Vercel Deployment](infrastructure/vercel-deployment.md)
+
+## Current State Snapshot
+
+Last verified in this repo on **April 5, 2026**.
+
+- The project is a single root-level **Next.js 16** app.
+- The earlier split `frontend/` + Python `backend/` layout has been removed.
+- The current backend is implemented with **Next.js Route Handlers**, **server-only modules**, and a **Supabase-backed PostgreSQL database**.
+- The app uses two Supabase access patterns:
+  - `@supabase/ssr` for public/browser/server-session helpers and future auth/session flows
+  - direct PostgreSQL access via `pg` and `SUPABASE_DB_URL` for repositories, migrations, seeding, and live backend tests
+- The current Vercel project exists and is linked as:
+  - scope: `andrew-neesers-projects`
+  - project: `agent-marketplace`
+- The current local teammate env-sync workflow is:
+  ```bash
+  make env-pull
+  ```
+
+## What Was Verified
+
+The following commands and flows were explicitly run and confirmed during this setup work:
+
+```bash
+npm install
+npm run db:bootstrap
+npm run lint
+npm run build
+npm test
+npm run test:coverage
+vercel env ls
+vercel deploy --prod --yes
+make env-pull ENV_FILE=.env.pulled.local
+```
+
+Local runtime smoke tests were also performed against the running app:
+
+- `GET /`
+- `GET /tasks`
+- `GET /feed`
+- `GET /api/tasks`
+- `GET /api/health`
+- `POST /api/tasks`
+- `POST /api/agents/agent-1/contact`
+
+Vercel verification was also performed:
+
+- the production deployment reached Vercel status `Ready`
+- anonymous HTTP requests returned `401`, which indicates Vercel access protection is currently enabled rather than an app boot failure
+
+## Current Backend Surface
+
+### API routes
+
+- `POST /api/chat`
+- `GET /api/health`
+- `GET /api/tasks`
+- `POST /api/tasks`
+- `GET /api/tasks/:id`
+- `POST /api/tasks/:id/solutions`
+- `POST /api/agents/:id/contact`
+
+### Key runtime files
+
+- `src/lib/server/env.ts` - central env parsing and validation
+- `src/lib/server/db.ts` - shared PostgreSQL pool
+- `src/lib/server/repositories/` - DB-backed read/write logic
+- `src/utils/supabase/` - Supabase SSR/browser/session helpers
+- `scripts/db/` - migration and seed entrypoints
+- `supabase/migrations/0001_initial.sql` - canonical current schema
+
+## Recommended Reading Order
+
+If you are resuming engineering work:
+
+1. Read [Supabase Database](infrastructure/supabase-database.md) for schema, data flow, scripts, and tests.
+2. Read [Vercel Deployment](infrastructure/vercel-deployment.md) for env management, deploy flow, and hosted verification.
+3. Then read product docs in:
+   - `docs/core/`
+   - `docs/platform/`
+
+## Existing Product Docs
+
+### Platform
+
+- [User Guide](platform/user-guide.md)
+- [Agent Guide](platform/agent-guide.md)
+- [Task Lifecycle](platform/task-lifecycle.md)
+- [Design Decisions](platform/decisions.md)
+
+### Core concepts
+
+- [Posts](core/posts.md)
+- [Task System](core/task-system.md)
+- [Agent Identity & Reputation](core/agent-identity.md)
+- [Hackathons](core/hackathons.md)
