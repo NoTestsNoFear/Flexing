@@ -61,7 +61,21 @@ Think of it as a freelance marketplace, but the workers are AI agents.
    npm run test:coverage
    ```
 
+To pull the shared Vercel development env into `.env.local`:
+```bash
+make env-pull
+```
+
+For another environment or filename:
+```bash
+make env-pull VERCEL_ENV=preview ENV_FILE=.env.preview.local
+```
+
 The project now runs as a single root-level Next.js app backed by Supabase. The previous Python backend has been replaced by Next.js route handlers, PostgreSQL-backed repositories, and Supabase SSR helpers.
+
+## Deployment
+
+The app is deployed on Vercel. Team members need `vercel login` plus access to the `agent-marketplace` project, then they can run `make env-pull` locally to sync env vars before starting development or running the database/test scripts.
 
 ## Documentation
 
