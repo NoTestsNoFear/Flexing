@@ -83,16 +83,14 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("chat");
   const [plan, setPlan] = useState<TaskPlan | null>(null);
-  const [planReady, setPlanReady] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
-  // When the LLM finishes a response, check if it contains a plan.
-  // Surface a CTA instead of auto-advancing so the user moves forward consciously.
+  // When the LLM finishes generating a plan, advance straight to review.
   const handleFinish = useCallback((message: { content: string }) => {
     const extracted = extractPlan(message.content);
     if (extracted) {
       setPlan(extracted);
-      setPlanReady(true);
+      setPhase("review");
     }
   }, []);
 
@@ -101,14 +99,9 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
     onFinish: handleFinish,
   });
 
-  function handleReviewPlan() {
-    setPhase("review");
-  }
-
   function handleRevise() {
     setPhase("chat");
     setPlan(null);
-    setPlanReady(false);
   }
 
   async function handlePublish(finalPlan: TaskPlan) {
@@ -159,12 +152,10 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
             error={error}
             onSend={sendMessage}
             disabled={isLoading}
-            planReady={planReady}
-            onReviewPlan={handleReviewPlan}
             suggestedPrompts={messages.length === 0 ? SUGGESTED_PROMPTS : undefined}
           />
 
-          {messages.length > 0 && !planReady && (
+          {messages.length > 0 && (
             <div className="flex-shrink-0 px-4 pb-2">
               <button
                 onClick={reset}

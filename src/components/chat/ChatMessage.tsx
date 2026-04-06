@@ -11,10 +11,12 @@ interface ChatMessageProps {
 export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) {
   const isUser = message.role === "user";
 
-  // Strip <plan>...</plan> from display — shown separately in review phase
+  // Strip structured tags from display — handled separately by ChatWindow
   const displayContent = message.content
     .replace(/<plan>[\s\S]*?<\/plan>/g, "")
-    .replace(/<plan>[\s\S]*/g, "") // partial plan mid-stream
+    .replace(/<plan>[\s\S]*/g, "")       // partial plan mid-stream
+    .replace(/<options>[\s\S]*?<\/options>/g, "")
+    .replace(/<options>[\s\S]*/g, "")   // partial options mid-stream
     .trim();
 
   // Don't render if all content was the plan block

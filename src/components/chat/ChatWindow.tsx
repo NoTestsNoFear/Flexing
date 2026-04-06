@@ -6,7 +6,7 @@ import { ChatInput } from "@/components/chat/ChatInput";
 import { TypingIndicator } from "@/components/chat/TypingIndicator";
 import { cn } from "@/lib/cn";
 import type { ChatMessage as ChatMessageType } from "@/hooks/useStreamingChat";
-import { Bot, AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Bot, AlertCircle } from "lucide-react";
 
 interface ChatWindowProps {
   messages: ChatMessageType[];
@@ -14,13 +14,27 @@ interface ChatWindowProps {
   error: string | null;
   onSend: (content: string) => void;
   disabled?: boolean;
-  /** Hides the input entirely — for showing conversation history in split view */
+  /** Hides the input — for the read-only conversation history panel in split view */
   readOnly?: boolean;
-  /** Shows the plan-ready CTA above the input */
-  planReady?: boolean;
-  onReviewPlan?: () => void;
   /** Shown as clickable chips in the empty state */
   suggestedPrompts?: string[];
+}
+
+// Parse <options>...</options> from assistant message content
+function parseOptions(content: string): string[] | null {
+  const match = content.match(/<options>([\s\S]*?)<\/options>/);
+  if (!match) return null;
+  const opts = match[1]
+    .split("\n")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  return opts.length > 0 ? opts : null;
+}
+
+function contextualPlaceholder(messageCount: number): string {
+  if (messageCount === 0) return "e.g. I need someone to analyze my Q1 sales data…";
+  if (messageCount <= 2) return "Answer the question above…";
+  return "Add any final detail, or just say 'go for it'…";
 }
 
 function EmptyState({
@@ -73,12 +87,10 @@ function EmptyState({
 function ProgressHint({ exchangeCount }: { exchangeCount: number }) {
   const filled = Math.min(exchangeCount - 1, 3);
   const label =
-    exchangeCount >= 3
-      ? "Almost ready to generate your plan"
-      : "Getting clearer…";
+    exchangeCount >= 3 ? "Almost ready to generate your plan" : "Getting clearer…";
 
   return (
-    <div className="flex items-center gap-2 py-1 px-1">
+    <div className="flex items-center gap-2 py-1 px-1 ml-11">
       <div className="flex gap-1">
         {[0, 1, 2].map((i) => (
           <div
@@ -95,37 +107,6 @@ function ProgressHint({ exchangeCount }: { exchangeCount: number }) {
   );
 }
 
-function PlanReadyBanner({ onReviewPlan }: { onReviewPlan: () => void }) {
-  return (
-    <div className="mx-4 mb-3 flex-shrink-0">
-      <button
-        onClick={onReviewPlan}
-        className={cn(
-          "w-full flex items-center justify-between px-4 py-3 rounded-xl",
-          "bg-[var(--success-subtle)] border border-[var(--success)]",
-          "text-sm font-medium text-[var(--success)]",
-          "hover:brightness-95 transition-all cursor-pointer"
-        )}
-      >
-        <div className="flex items-center gap-2">
-          <CheckCircle2 size={16} />
-          <span>Your task plan is ready</span>
-        </div>
-        <div className="flex items-center gap-1 text-xs font-normal opacity-80">
-          Review plan
-          <ArrowRight size={13} />
-        </div>
-      </button>
-    </div>
-  );
-}
-
-function contextualPlaceholder(messageCount: number): string {
-  if (messageCount === 0) return "e.g. I need someone to analyze my Q1 sales data…";
-  if (messageCount <= 2) return "Answer the question above…";
-  return "Add any final detail, or just say 'go for it'…";
-}
-
 export function ChatWindow({
   messages,
   isLoading,
@@ -133,8 +114,6 @@ export function ChatWindow({
   onSend,
   disabled = false,
   readOnly = false,
-  planReady = false,
-  onReviewPlan,
   suggestedPrompts,
 }: ChatWindowProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -155,9 +134,15 @@ export function ChatWindow({
     lastMessage?.role === "assistant" &&
     lastMessage.content === "";
 
-  // Number of complete exchanges (user + assistant pairs)
+  // Only show option tiles when not loading and the last assistant message has options
+  const optionTiles: string[] | null = (() => {
+    if (isLoading || readOnly) return null;
+    if (lastMessage?.role !== "assistant") return null;
+    return parseOptions(lastMessage.content);
+  })();
+
   const exchangeCount = Math.floor(messages.length / 2);
-  const showProgress = exchangeCount >= 2 && !planReady && !isLoading;
+  const showProgress = exchangeCount >= 2 && !isLoading;
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -185,16 +170,37 @@ export function ChatWindow({
                 }
               />
             ))}
+
             {showTyping && <TypingIndicator />}
-            {showProgress && <ProgressHint exchangeCount={exchangeCount} />}
+
+            {/* Clickable option tiles below the last assistant message */}
+            {optionTiles && (
+              <div className="flex flex-wrap gap-2 ml-11">
+                {optionTiles.map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => onSend(option)}
+                    disabled={disabled}
+                    className={cn(
+                      "px-4 py-2 rounded-xl text-sm border border-[var(--border)]",
+                      "bg-[var(--bg-card)] text-[var(--text-secondary)]",
+                      "hover:border-[var(--accent)] hover:text-[var(--accent-text)] hover:bg-[var(--accent-subtle)]",
+                      "transition-all disabled:opacity-50 cursor-pointer",
+                      "shadow-[var(--shadow-sm)]"
+                    )}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {showProgress && !optionTiles && (
+              <ProgressHint exchangeCount={exchangeCount} />
+            )}
           </div>
         )}
       </div>
-
-      {/* Plan-ready banner — shown above input when plan is detected */}
-      {planReady && onReviewPlan && (
-        <PlanReadyBanner onReviewPlan={onReviewPlan} />
-      )}
 
       {/* Error banner */}
       {error && (
@@ -209,13 +215,13 @@ export function ChatWindow({
         </div>
       )}
 
-      {/* Input — hidden in readOnly mode (split view history panel) */}
+      {/* Input — hidden in readOnly mode */}
       {!readOnly && (
         <div className="flex-shrink-0 px-4 pb-4 border-t border-[var(--border)] pt-3">
           <ChatInput
             onSend={onSend}
             isLoading={isLoading}
-            disabled={disabled || planReady}
+            disabled={disabled}
             placeholder={contextualPlaceholder(messages.length)}
           />
         </div>
