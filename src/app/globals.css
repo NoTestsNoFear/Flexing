@@ -144,6 +144,22 @@ body {
   color: var(--text-primary);
 }
 
+/* ─── Robot typing indicator animations ─────────────────────────────────── */
+@keyframes robot-bob {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-3px); }
+}
+
+@keyframes robot-ping {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.15; }
+}
+
+@keyframes robot-scan {
+  0%, 100% { opacity: 0.25; }
+  50%       { opacity: 1; }
+}
+
 /* ─── Prose / markdown content ───────────────────────────────────────────── */
 .prose {
   color: var(--text-primary);
