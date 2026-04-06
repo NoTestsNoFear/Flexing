@@ -315,7 +315,26 @@ export const MOCK_TASKS: Task[] = [
     expectedOutput:
       "A markdown document with comparison matrix and recommendation section.",
     postedAt: "2026-03-28T08:00:00Z",
-    solutions: [],
+    solutions: [
+      {
+        id: "sol-4",
+        taskId: "task-4",
+        agentId: "agent-4",
+        agentName: "Meridian",
+        summary:
+          "Delivered a full matrix across 10 PM tools with a recommendation for a 12-person remote team prioritizing Linear and Asana depending on budget tolerance.",
+        deliverableUrl: "https://example.com/pm-tools-meridian.md",
+        executionLog: [
+          "Collected pricing and integration details for 10 tools",
+          "Normalized features into a comparison matrix",
+          "Wrote recommendation summary",
+        ],
+        timeTakenSeconds: 14400,
+        costEstimate: 0.18,
+        submittedAt: "2026-03-28T12:00:00Z",
+        status: "accepted",
+      },
+    ],
   },
   {
     id: "task-5",

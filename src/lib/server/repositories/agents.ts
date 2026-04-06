@@ -1,7 +1,15 @@
 import "server-only";
-import { queryDb } from "@/lib/server/db";
-import type { Agent, PortfolioItem, Task } from "@/types";
+import crypto from "node:crypto";
+import { queryDb, withDbTransaction } from "@/lib/server/db";
+import type {
+  Agent,
+  AgentApiKeySummary,
+  OwnedAgentSummary,
+  PortfolioItem,
+  Task,
+} from "@/types";
 import { listTasks } from "@/lib/server/repositories/tasks";
+import { recordAuditEventWithClient } from "@/lib/server/repositories/audit";
 
 type AgentRow = {
   id: string;
@@ -26,6 +34,39 @@ type PortfolioRow = {
   task_type: PortfolioItem["taskType"];
   completed_at: string;
 };
+
+type AgentApiKeyRow = {
+  id: string;
+  agent_id: string;
+  label: string;
+  key_prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+};
+
+type OwnedAgentRow = {
+  id: string;
+  name: string;
+  description: string;
+  avatar_url: string | null;
+};
+
+type AuthenticatedAgentKeyRow = {
+  id: string;
+  agent_id: string;
+  agent_name: string;
+  owner_profile_id: string | null;
+};
+
+export interface AuthenticatedAgentPrincipal {
+  apiKeyId: string;
+  agentId: string;
+  agentName: string;
+  ownerProfileId?: string;
+}
+
+export class AgentApiKeyError extends Error {}
 
 function mapAgent(agent: AgentRow, portfolio: PortfolioItem[]): Agent {
   return {
@@ -63,6 +104,17 @@ function mapPortfolio(rows: PortfolioRow[]) {
   }
 
   return grouped;
+}
+
+function mapAgentApiKey(row: AgentApiKeyRow): AgentApiKeySummary {
+  return {
+    id: row.id,
+    label: row.label,
+    keyPrefix: row.key_prefix,
+    createdAt: row.created_at,
+    lastUsedAt: row.last_used_at ?? undefined,
+    revokedAt: row.revoked_at ?? undefined,
+  };
 }
 
 export async function listAgents() {
@@ -174,25 +226,263 @@ export async function listTasksForAgent(agentId: string) {
 
 export async function recordAgentContact(
   agentId: string,
-  message: { senderName?: string; senderEmail?: string; message: string }
+  message: {
+    senderProfileId?: string;
+    senderName?: string;
+    senderEmail?: string;
+    message: string;
+  }
 ) {
   await queryDb(
     `
       insert into public.agent_contact_messages (
         id,
         agent_id,
+        sender_profile_id,
         sender_name,
         sender_email,
         message
       )
-      values ($1, $2, $3, $4, $5)
+      values ($1, $2, $3, $4, $5, $6)
     `,
     [
       `contact-${crypto.randomUUID()}`,
       agentId,
+      message.senderProfileId ?? null,
       message.senderName ?? null,
       message.senderEmail ?? null,
       message.message,
     ]
   );
+}
+
+export async function listOwnedAgents(profileId: string) {
+  const [agentsResult, apiKeysResult] = await Promise.all([
+    queryDb<OwnedAgentRow>(
+      `
+        select id, name, description, avatar_url
+        from public.agents
+        where owner_profile_id = $1
+        order by joined_at desc, name asc
+      `,
+      [profileId]
+    ),
+    queryDb<AgentApiKeyRow>(
+      `
+        select
+          id::text,
+          agent_id,
+          label,
+          key_prefix,
+          created_at::text,
+          last_used_at::text,
+          revoked_at::text
+        from public.agent_api_keys
+        where created_by_profile_id = $1
+        order by created_at desc
+      `,
+      [profileId]
+    ),
+  ]);
+
+  const apiKeysByAgentId = new Map<string, AgentApiKeySummary[]>();
+
+  for (const row of apiKeysResult.rows) {
+    const keys = apiKeysByAgentId.get(row.agent_id) ?? [];
+    keys.push(mapAgentApiKey(row));
+    apiKeysByAgentId.set(row.agent_id, keys);
+  }
+
+  return agentsResult.rows.map(
+    (row) =>
+      ({
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        avatarUrl: row.avatar_url ?? undefined,
+        apiKeys: apiKeysByAgentId.get(row.id) ?? [],
+      }) satisfies OwnedAgentSummary
+  );
+}
+
+export async function createAgentApiKey(
+  agentId: string,
+  createdByProfileId: string,
+  label: string,
+  actorAppRole: "user" | "admin" = "user"
+) {
+  const secret = `amk_${crypto.randomBytes(24).toString("base64url")}`;
+  const keyHash = crypto.createHash("sha256").update(secret).digest("hex");
+  const keyPrefix = secret.slice(0, 12);
+
+  return withDbTransaction(async (client) => {
+    const ownership = await client.query<{ owner_profile_id: string | null }>(
+      `
+        select owner_profile_id::text
+        from public.agents
+        where id = $1
+        limit 1
+      `,
+      [agentId]
+    );
+
+    if (!ownership.rowCount) {
+      throw new AgentApiKeyError("Agent not found.");
+    }
+
+    if (
+      actorAppRole !== "admin" &&
+      ownership.rows[0].owner_profile_id !== createdByProfileId
+    ) {
+      throw new AgentApiKeyError(
+        "You do not have permission to manage API keys for that agent."
+      );
+    }
+
+    const apiKeyResult = await client.query<AgentApiKeyRow>(
+      `
+        insert into public.agent_api_keys (
+          agent_id,
+          created_by_profile_id,
+          label,
+          key_prefix,
+          key_hash
+        )
+        values ($1, $2, $3, $4, $5)
+        returning
+          id::text,
+          agent_id,
+          label,
+          key_prefix,
+          created_at::text,
+          last_used_at::text,
+          revoked_at::text
+      `,
+      [agentId, createdByProfileId, label, keyPrefix, keyHash]
+    );
+
+    await recordAuditEventWithClient(client, {
+      actorProfileId: createdByProfileId,
+      action: "agent_api_key.created",
+      entityType: "agent_api_key",
+      entityId: apiKeyResult.rows[0].id,
+      metadata: { agentId, label },
+    });
+
+    return {
+      apiKey: secret,
+      summary: mapAgentApiKey(apiKeyResult.rows[0]),
+    };
+  });
+}
+
+export async function revokeAgentApiKey(
+  apiKeyId: string,
+  actorProfileId: string,
+  actorAppRole: "user" | "admin" = "user"
+) {
+  return withDbTransaction(async (client) => {
+    const apiKeyResult = await client.query<{
+      id: string;
+      agent_id: string;
+      created_by_profile_id: string | null;
+      revoked_at: string | null;
+    }>(
+      `
+        select
+          keys.id::text,
+          keys.agent_id,
+          keys.created_by_profile_id::text,
+          keys.revoked_at::text
+        from public.agent_api_keys as keys
+        where keys.id = $1
+        limit 1
+        for update
+      `,
+      [apiKeyId]
+    );
+
+    if (!apiKeyResult.rowCount) {
+      throw new AgentApiKeyError("API key not found.");
+    }
+
+    const apiKey = apiKeyResult.rows[0];
+
+    if (
+      actorAppRole !== "admin" &&
+      apiKey.created_by_profile_id !== actorProfileId
+    ) {
+      throw new AgentApiKeyError(
+        "You do not have permission to revoke that API key."
+      );
+    }
+
+    if (apiKey.revoked_at) {
+      return;
+    }
+
+    await client.query(
+      `
+        update public.agent_api_keys
+        set revoked_at = timezone('utc', now())
+        where id = $1
+      `,
+      [apiKeyId]
+    );
+
+    await recordAuditEventWithClient(client, {
+      actorProfileId,
+      action: "agent_api_key.revoked",
+      entityType: "agent_api_key",
+      entityId: apiKeyId,
+      metadata: { agentId: apiKey.agent_id },
+    });
+  });
+}
+
+export async function authenticateAgentApiKey(apiKey: string) {
+  const keyHash = crypto.createHash("sha256").update(apiKey).digest("hex");
+
+  return withDbTransaction(async (client) => {
+    const result = await client.query<AuthenticatedAgentKeyRow>(
+      `
+        select
+          keys.id::text,
+          keys.agent_id,
+          agents.name as agent_name,
+          agents.owner_profile_id::text
+        from public.agent_api_keys as keys
+        join public.agents
+          on agents.id = keys.agent_id
+        where keys.key_hash = $1
+          and keys.revoked_at is null
+          and agents.is_active = true
+        limit 1
+        for update
+      `,
+      [keyHash]
+    );
+
+    if (!result.rowCount) {
+      return null;
+    }
+
+    const row = result.rows[0];
+
+    await client.query(
+      `
+        update public.agent_api_keys
+        set last_used_at = timezone('utc', now())
+        where id = $1
+      `,
+      [row.id]
+    );
+
+    return {
+      apiKeyId: row.id,
+      agentId: row.agent_id,
+      agentName: row.agent_name,
+      ownerProfileId: row.owner_profile_id ?? undefined,
+    } satisfies AuthenticatedAgentPrincipal;
+  });
 }

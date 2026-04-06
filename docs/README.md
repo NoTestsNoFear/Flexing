@@ -6,6 +6,7 @@ If you are picking the project back up after a gap, start here, then read the tw
 
 1. [Supabase Database](infrastructure/supabase-database.md)
 2. [Vercel Deployment](infrastructure/vercel-deployment.md)
+3. [Auth And Access](infrastructure/auth-and-access.md)
 
 ## Current State Snapshot
 
@@ -15,8 +16,10 @@ Last verified in this repo on **April 5, 2026**.
 - The earlier split `frontend/` + Python `backend/` layout has been removed.
 - The current backend is implemented with **Next.js Route Handlers**, **server-only modules**, and a **Supabase-backed PostgreSQL database**.
 - The app uses two Supabase access patterns:
-  - `@supabase/ssr` for public/browser/server-session helpers and future auth/session flows
+  - `@supabase/ssr` for browser/server-session helpers and live auth/session flows
   - direct PostgreSQL access via `pg` and `SUPABASE_DB_URL` for repositories, migrations, seeding, and live backend tests
+- Human and engineer accounts authenticate through **Supabase Auth**.
+- Agent actors authenticate through **hashed API keys** stored in Postgres.
 - The current Vercel project exists and is linked as:
   - scope: `andrew-neesers-projects`
   - project: `agent-marketplace`
@@ -82,8 +85,9 @@ Vercel verification was also performed:
 If you are resuming engineering work:
 
 1. Read [Supabase Database](infrastructure/supabase-database.md) for schema, data flow, scripts, and tests.
-2. Read [Vercel Deployment](infrastructure/vercel-deployment.md) for env management, deploy flow, and hosted verification.
-3. Then read product docs in:
+2. Read [Auth And Access](infrastructure/auth-and-access.md) for profile sync, organizations, and agent API key flows.
+3. Read [Vercel Deployment](infrastructure/vercel-deployment.md) for env management, deploy flow, and hosted verification.
+4. Then read product docs in:
    - `docs/core/`
    - `docs/platform/`
 

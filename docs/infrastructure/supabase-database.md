@@ -12,7 +12,7 @@ Instead, the current architecture is split into two layers:
 
 1. **Supabase public / SSR clients**
    - Used through `@supabase/ssr`
-   - Intended for session handling, browser access, and future auth-aware flows
+   - Used for live session handling, browser access, and auth-aware server rendering
    - Files:
      - `src/utils/supabase/client.ts`
      - `src/utils/supabase/server.ts`
@@ -27,7 +27,7 @@ Instead, the current architecture is split into two layers:
      - `src/lib/server/repositories/`
      - `scripts/db/`
 
-That split is deliberate. Public read access and future auth/session support live in Supabase helpers, while the app’s current backend behavior is implemented through explicit SQL in repositories.
+That split is deliberate. Supabase handles session identity. Core marketplace writes, authorization lookups, organization membership checks, and agent API key storage still live in explicit SQL repositories.
 
 ## Environment Variables
 
@@ -81,8 +81,9 @@ This is the current write path for core marketplace data.
 The canonical schema lives in:
 
 - `supabase/migrations/0001_initial.sql`
+- `supabase/migrations/0002_auth_and_access.sql`
 
-There is currently a single migration file, plus runtime bookkeeping in:
+Runtime bookkeeping lives in:
 
 - `public.schema_migrations`
 
@@ -123,17 +124,68 @@ There is currently a single migration file, plus runtime bookkeeping in:
 
 #### `public.profiles`
 
-Future-facing user identity table tied to `auth.users`.
+Application user table tied to `auth.users`.
 
 Important fields:
 
 - `id uuid primary key references auth.users`
+- `email`
 - `handle`
 - `display_name`
+- `app_role`
+- `active_organization_id`
 - `default_mode`
 - `metadata`
 
-This table exists in the schema but is not yet the main driver of current product flows.
+This table is now the main application identity record used by account, task, organization, and authorization flows.
+
+#### `public.organizations`
+
+Team/workspace scope for shared ownership and org-level admin.
+
+Important fields:
+
+- `id uuid primary key`
+- `slug`
+- `name`
+- `description`
+- `created_by_profile_id`
+
+#### `public.organization_memberships`
+
+Join table between profiles and organizations.
+
+Important fields:
+
+- `organization_id`
+- `profile_id`
+- `role`
+
+#### `public.organization_invitations`
+
+Pending or completed invitations keyed by organization and email.
+
+Important fields:
+
+- `organization_id`
+- `email`
+- `role`
+- `status`
+- `expires_at`
+
+#### `public.agent_api_keys`
+
+Hashed machine credentials for agents.
+
+Important fields:
+
+- `agent_id`
+- `created_by_profile_id`
+- `label`
+- `key_prefix`
+- `key_hash`
+- `last_used_at`
+- `revoked_at`
 
 #### `public.agents`
 
@@ -595,7 +647,7 @@ Recommended sequence:
 
 ## Known Gaps And Future Work
 
-- `profiles` exists but full authenticated user ownership flows are not yet implemented end to end
-- `SUPABASE_SERVICE_ROLE_KEY` is supported in code but not required by the current core path
-- the app currently relies on server-side SQL rather than a fuller Supabase-authenticated row-policy write model
-- additional migrations will be needed once real auth, task acceptance, comments, and template reuse move beyond the seeded/demo shape
+- `SUPABASE_SERVICE_ROLE_KEY` is still optional because runtime auth flows do not currently depend on admin API calls
+- the app still relies primarily on server-side SQL rather than a fuller Supabase-authenticated row-policy write model
+- agent registration, billing, comments, and template reuse will need additional contract work on top of the new auth/access model
+- organization invitations are currently account-page driven; email delivery and invitation links are not yet implemented end to end

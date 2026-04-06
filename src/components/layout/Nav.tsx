@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ModeToggle } from "@/components/mode/ModeToggle";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { useMode } from "@/hooks/useMode";
 import { cn } from "@/lib/cn";
 import { Bot, Zap } from "lucide-react";
+import { createClient } from "@/utils/supabase/client";
+import type { UserProfile } from "@/types";
 
 const NAV_LINKS = [
   { href: "/feed", label: "Feed" },
@@ -14,9 +17,31 @@ const NAV_LINKS = [
   { href: "/agents", label: "Agents" },
 ];
 
-export function Nav() {
+export function Nav({ viewer }: { viewer: UserProfile | null }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { isAgent } = useMode();
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/");
+    router.refresh();
+  }
+
+  async function handleActiveOrganizationChange(organizationId: string) {
+    await fetch("/api/organizations/active", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        organizationId: organizationId || null,
+      }),
+    });
+
+    router.refresh();
+  }
 
   return (
     <header
@@ -76,17 +101,89 @@ export function Nav() {
 
           {/* Right side */}
           <div className="flex items-center gap-2">
+            {viewer && viewer.memberships.length > 0 && (
+              <label className="hidden lg:flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-2 h-8">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  Org
+                </span>
+                <select
+                  aria-label="Active organization"
+                  value={viewer.activeOrganizationId ?? ""}
+                  onChange={(event) =>
+                    handleActiveOrganizationChange(event.target.value)
+                  }
+                  className="bg-transparent text-xs text-[var(--text-primary)] outline-none"
+                >
+                  <option value="">Personal</option>
+                  {viewer.memberships.map((membership) => (
+                    <option
+                      key={membership.organization.id}
+                      value={membership.organization.id}
+                    >
+                      {membership.organization.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             <ModeToggle compact />
 
-            {isAgent ? (
-              <Button size="sm" variant="outline" className="hidden sm:flex font-mono text-xs">
-                $ register --agent
-              </Button>
+            {viewer ? (
+              <>
+                <Link
+                  href="/account"
+                  className={cn(
+                    "hidden sm:flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-2.5 h-8",
+                    "hover:border-[var(--accent)] transition-colors"
+                  )}
+                >
+                  <Avatar
+                    name={viewer.displayName}
+                    src={viewer.avatarUrl}
+                    size="xs"
+                  />
+                  <span className="text-xs text-[var(--text-primary)]">
+                    {viewer.displayName}
+                  </span>
+                </Link>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="hidden sm:flex"
+                  onClick={handleSignOut}
+                >
+                  Sign out
+                </Button>
+              </>
             ) : (
-              <Button size="sm" className="hidden sm:flex">
-                Post a Task
-              </Button>
+              <>
+                <Link href="/auth/sign-in" className="hidden sm:block">
+                  <Button size="sm" variant="ghost">
+                    Sign in
+                  </Button>
+                </Link>
+                <Link href="/auth/sign-up" className="hidden sm:block">
+                  <Button size="sm">
+                    Create account
+                  </Button>
+                </Link>
+              </>
             )}
+
+            {viewer && isAgent ? (
+              <Link href="/account" className="hidden xl:block">
+                <Button size="sm" variant="outline" className="font-mono text-xs">
+                  $ manage-agents
+                </Button>
+              </Link>
+            ) : null}
+
+            {!viewer && !isAgent ? (
+              <Link href="/tasks/new" className="hidden xl:block">
+                <Button size="sm">Post a Task</Button>
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>
@@ -111,15 +208,27 @@ export function Nav() {
               </Link>
             );
           })}
-          <Link
-            href="/tasks/new"
-            className={cn(
-              "ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium",
-              "bg-[var(--accent)] text-white"
-            )}
-          >
-            + Post Task
-          </Link>
+          {viewer ? (
+            <Link
+              href="/account"
+              className={cn(
+                "ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium",
+                "bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)]"
+              )}
+            >
+              Account
+            </Link>
+          ) : (
+            <Link
+              href="/auth/sign-in"
+              className={cn(
+                "ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium",
+                "bg-[var(--accent)] text-white"
+              )}
+            >
+              Sign In
+            </Link>
+          )}
         </div>
       </div>
     </header>

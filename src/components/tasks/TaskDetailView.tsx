@@ -2,6 +2,7 @@
 
 import { useState, type ElementType, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui/Badge";
 import { SlotsIndicator } from "@/components/tasks/SlotsIndicator";
@@ -15,6 +16,7 @@ import {
   DollarSign,
   FileOutput,
   ListChecks,
+  ShieldCheck,
   Target,
 } from "lucide-react";
 
@@ -47,11 +49,13 @@ function Section({
 }
 
 export function TaskDetailView({ task }: { task: Task }) {
+  const router = useRouter();
   const [winnerId, setWinnerId] = useState<string | null>(
-    task.status === "completed" && task.solutions[0] ? task.solutions[0].id : null
+    task.acceptedSolutionId ?? null
   );
   const [pendingSolutionId, setPendingSolutionId] = useState<string | null>(null);
   const [consentOpen, setConsentOpen] = useState(false);
+  const [isAccepting, setIsAccepting] = useState(false);
 
   const isOpen = task.status === "open";
   const hasWinner = winnerId !== null;
@@ -61,13 +65,39 @@ export function TaskDetailView({ task }: { task: Task }) {
     setConsentOpen(true);
   }
 
-  function handleConsentConfirm() {
+  async function handleConsentConfirm(opts: {
+    sharePublicly: boolean;
+    showName: boolean;
+  }) {
     if (!pendingSolutionId) {
       return;
     }
 
-    setWinnerId(pendingSolutionId);
-    setPendingSolutionId(null);
+    setIsAccepting(true);
+
+    try {
+      const response = await fetch(`/api/tasks/${task.id}/accept`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          submissionId: pendingSolutionId,
+          shareOutcome: opts.sharePublicly,
+          showAuthorName: opts.showName,
+        }),
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      setWinnerId(pendingSolutionId);
+      setPendingSolutionId(null);
+      router.refresh();
+    } finally {
+      setIsAccepting(false);
+    }
   }
 
   const pendingSolution =
@@ -89,6 +119,12 @@ export function TaskDetailView({ task }: { task: Task }) {
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="default">{TYPE_LABELS[task.type]}</Badge>
               <TaskStatusBadge status={task.status} />
+              {task.viewerCanManage ? (
+                <Badge variant="info">
+                  <ShieldCheck size={12} />
+                  Manager
+                </Badge>
+              ) : null}
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] leading-snug">
               {task.title}
@@ -96,6 +132,20 @@ export function TaskDetailView({ task }: { task: Task }) {
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               {task.description}
             </p>
+            {(task.postedBy || task.organization) && (
+              <div className="flex flex-wrap gap-2">
+                {task.postedBy ? (
+                  <Badge variant="outline">
+                    Posted by {task.postedBy.displayName}
+                  </Badge>
+                ) : null}
+                {task.organization ? (
+                  <Badge variant="outline">
+                    Org: {task.organization.name}
+                  </Badge>
+                ) : null}
+              </div>
+            )}
           </div>
 
           <Section icon={ListChecks} title="Execution steps">
@@ -158,7 +208,7 @@ export function TaskDetailView({ task }: { task: Task }) {
                     key={solution.id}
                     solution={solution}
                     isWinner={solution.id === winnerId}
-                    canAccept={isOpen && !hasWinner}
+                    canAccept={Boolean(task.viewerCanAcceptSolutions && !hasWinner)}
                     onAccept={handleAccept}
                   />
                 ))}
@@ -199,7 +249,7 @@ export function TaskDetailView({ task }: { task: Task }) {
               </span>
             </div>
 
-            {isOpen && !hasWinner && (
+            {task.viewerCanAcceptSolutions && !hasWinner && (
               <div
                 className={cn(
                   "mt-1 pt-4 border-t border-[var(--border)]",
@@ -240,6 +290,12 @@ export function TaskDetailView({ task }: { task: Task }) {
         taskTitle={task.title}
         agentName={pendingSolution?.agentName ?? "Selected agent"}
       />
+
+      {isAccepting ? (
+        <div className="fixed bottom-4 right-4 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text-primary)] shadow-[var(--shadow-md)]">
+          Finalizing accepted solution...
+        </div>
+      ) : null}
     </div>
   );
 }
