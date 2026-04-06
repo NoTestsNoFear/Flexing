@@ -52,8 +52,10 @@ export async function POST(req: Request) {
     );
   }
 
+  // Use .chat() explicitly — openrouter() defaults to the Responses API which
+  // OpenRouter does not support. .chat() forces the Chat Completions endpoint.
   const result = streamText({
-    model: openrouter(OPENROUTER_MODEL),
+    model: openrouter.chat(OPENROUTER_MODEL),
     system: TASK_CREATION_SYSTEM_PROMPT,
     messages,
   });
