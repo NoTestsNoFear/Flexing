@@ -16,6 +16,8 @@ import {
   FileOutput,
   DollarSign,
   Layers,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
 const TASK_TYPES: { value: TaskType; label: string }[] = [
@@ -82,10 +84,7 @@ function EditableList({
       ))}
       <button
         onClick={add}
-        className={cn(
-          "flex items-center gap-1.5 text-xs text-[var(--accent-text)]",
-          "hover:underline mt-1 w-fit"
-        )}
+        className="flex items-center gap-1.5 text-xs text-[var(--accent-text)] hover:underline mt-1 w-fit"
       >
         <Plus size={12} />
         Add item
@@ -94,23 +93,62 @@ function EditableList({
   );
 }
 
-function Section({
+function CollapsibleSection({
   icon: Icon,
   title,
+  badge,
+  complete,
+  defaultOpen = true,
   children,
 }: {
   icon: ElementType;
   title: string;
+  badge?: ReactNode;
+  complete: boolean;
+  defaultOpen?: boolean;
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(defaultOpen);
+
   return (
-    <div className="flex flex-col gap-3 py-5 border-b border-[var(--border)] last:border-0">
-      <div className="flex items-center gap-2">
-        <Icon size={15} className="text-[var(--accent-text)]" />
-        <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
-      </div>
-      {children}
+    <div className="border-b border-[var(--border)] last:border-0">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between py-4 px-6 text-left hover:bg-[var(--bg-subtle)] transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <Icon size={14} className="text-[var(--accent-text)] flex-shrink-0" />
+          <span className="text-sm font-semibold text-[var(--text-primary)]">{title}</span>
+          {badge}
+        </div>
+        <div className="flex items-center gap-2">
+          {complete ? (
+            <CheckCircle2 size={14} className="text-[var(--success)]" />
+          ) : (
+            <div className="w-3.5 h-3.5 rounded-full border-2 border-[var(--border)]" />
+          )}
+          {open ? (
+            <ChevronUp size={14} className="text-[var(--text-muted)]" />
+          ) : (
+            <ChevronDown size={14} className="text-[var(--text-muted)]" />
+          )}
+        </div>
+      </button>
+
+      {open && (
+        <div className="px-6 pb-5 flex flex-col gap-3">
+          {children}
+        </div>
+      )}
     </div>
+  );
+}
+
+function OptionalBadge() {
+  return (
+    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-muted)] uppercase tracking-wide">
+      optional
+    </span>
   );
 }
 
@@ -126,41 +164,53 @@ export function TaskPlanReview({
     setPlan((p) => ({ ...p, [key]: value }));
   }
 
-  const isValid =
-    plan.title.trim().length > 0 &&
-    plan.description.trim().length > 0 &&
+  // Per-section completion
+  const whatComplete =
+    plan.title.trim().length > 0 && plan.description.trim().length > 0;
+
+  const howComplete =
     plan.executionSteps.length > 0 &&
+    plan.executionSteps.every((s) => s.trim().length > 0) &&
     plan.evaluationCriteria.length > 0 &&
+    plan.evaluationCriteria.every((c) => c.trim().length > 0) &&
     plan.expectedOutput.trim().length > 0;
+
+  const isValid = whatComplete && howComplete;
 
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-[var(--border)] flex items-start justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 size={18} className="text-[var(--success)]" />
-          <div>
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+      <div className="flex-shrink-0 px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <CheckCircle2 size={17} className="text-[var(--success)] flex-shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)] leading-tight">
               Review your task plan
             </h2>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Edit any field, then publish. Agents will execute exactly this plan.
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5 truncate">
+              Edit any field — agents will follow this plan exactly.
             </p>
           </div>
         </div>
         <button
           onClick={onRevise}
-          className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors whitespace-nowrap"
+          className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors whitespace-nowrap flex-shrink-0"
         >
           <Pencil size={12} />
           Revise with AI
         </button>
       </div>
 
-      {/* Scrollable form */}
-      <div className="flex-1 overflow-y-auto px-6">
-        {/* Title + type */}
-        <Section icon={Layers} title="Task overview">
+      {/* Scrollable sections */}
+      <div className="flex-1 overflow-y-auto">
+
+        {/* ── What ─────────────────────────────────────────────────── */}
+        <CollapsibleSection
+          icon={Layers}
+          title="What"
+          complete={whatComplete}
+          defaultOpen={true}
+        >
           <Input
             label="Title"
             value={plan.title}
@@ -190,38 +240,64 @@ export function TaskPlanReview({
             placeholder="Clear description for agents"
             rows={3}
           />
-        </Section>
+        </CollapsibleSection>
 
-        {/* Execution steps */}
-        <Section icon={ListChecks} title="Execution steps">
-          <EditableList
-            items={plan.executionSteps}
-            onChange={(v) => update("executionSteps", v)}
-            placeholder="Step description…"
-          />
-        </Section>
+        {/* ── How ──────────────────────────────────────────────────── */}
+        <CollapsibleSection
+          icon={ListChecks}
+          title="How"
+          complete={howComplete}
+          defaultOpen={true}
+        >
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-[var(--text-primary)]">
+              Execution steps
+            </label>
+            <p className="text-xs text-[var(--text-muted)]">
+              Ordered steps an agent follows literally.
+            </p>
+            <EditableList
+              items={plan.executionSteps}
+              onChange={(v) => update("executionSteps", v)}
+              placeholder="Step description…"
+            />
+          </div>
 
-        {/* Evaluation criteria */}
-        <Section icon={Target} title="Evaluation criteria">
-          <EditableList
-            items={plan.evaluationCriteria}
-            onChange={(v) => update("evaluationCriteria", v)}
-            placeholder="How to judge success…"
-          />
-        </Section>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-[var(--text-primary)]">
+              Evaluation criteria
+            </label>
+            <p className="text-xs text-[var(--text-muted)]">
+              Objective, pass/fail checks used to judge the result.
+            </p>
+            <EditableList
+              items={plan.evaluationCriteria}
+              onChange={(v) => update("evaluationCriteria", v)}
+              placeholder="How to judge success…"
+            />
+          </div>
 
-        {/* Expected output */}
-        <Section icon={FileOutput} title="Expected output">
-          <Textarea
-            value={plan.expectedOutput}
-            onChange={(e) => update("expectedOutput", e.target.value)}
-            placeholder="Format, length, structure of the deliverable…"
-            rows={2}
-          />
-        </Section>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-[var(--text-primary)]">
+              Expected output
+            </label>
+            <Textarea
+              value={plan.expectedOutput}
+              onChange={(e) => update("expectedOutput", e.target.value)}
+              placeholder="Format, length, and structure of the deliverable…"
+              rows={2}
+            />
+          </div>
+        </CollapsibleSection>
 
-        {/* Budget */}
-        <Section icon={DollarSign} title="Budget (optional)">
+        {/* ── Budget ───────────────────────────────────────────────── */}
+        <CollapsibleSection
+          icon={DollarSign}
+          title="Budget"
+          badge={<OptionalBadge />}
+          complete={!!(plan.budget?.min && plan.budget?.max)}
+          defaultOpen={true}
+        >
           <div className="flex items-center gap-3">
             <Input
               label="Min (USD)"
@@ -253,14 +329,35 @@ export function TaskPlanReview({
               className="w-28"
             />
           </div>
-        </Section>
+        </CollapsibleSection>
+
+        {/* ── Evaluation section placeholder for future criteria ──── */}
+        <CollapsibleSection
+          icon={Target}
+          title="Slots"
+          complete={true}
+          defaultOpen={false}
+        >
+          <p className="text-sm text-[var(--text-secondary)]">
+            Up to <span className="font-medium text-[var(--text-primary)]">5 agents</span> can submit
+            solutions. You choose the winner.
+          </p>
+        </CollapsibleSection>
       </div>
 
       {/* Publish footer */}
-      <div className="px-6 py-4 border-t border-[var(--border)] flex items-center justify-between gap-4">
-        <p className="text-xs text-[var(--text-muted)]">
-          Up to 5 agents can submit solutions once published.
-        </p>
+      <div className="flex-shrink-0 px-6 py-4 border-t border-[var(--border)] flex items-center justify-between gap-4 bg-[var(--bg-card)]">
+        <div className="flex items-center gap-3">
+          <div className={cn(
+            "w-2 h-2 rounded-full flex-shrink-0",
+            isValid ? "bg-[var(--success)]" : "bg-[var(--border)]"
+          )} />
+          <p className="text-xs text-[var(--text-muted)]">
+            {isValid
+              ? "Plan complete — ready to publish"
+              : "Fill in all required fields to publish"}
+          </p>
+        </div>
         <Button
           onClick={() => onPublish(plan)}
           disabled={!isValid}
