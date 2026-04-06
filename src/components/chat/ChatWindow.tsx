@@ -45,14 +45,16 @@ export function ChatWindow({
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length > 0) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [messages]);
 
   const lastMessage = messages[messages.length - 1];
   const showTyping = isLoading && lastMessage?.role === "assistant" && lastMessage.content === "";
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col flex-1 min-h-0">
       {/* Message list */}
       <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col">
         {messages.length === 0 ? (
