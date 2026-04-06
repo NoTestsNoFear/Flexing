@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ModeProvider } from "@/context/ModeContext";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
+import { getOptionalViewerProfile } from "@/lib/server/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,17 +21,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+  const viewer = await getOptionalViewerProfile();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
         <ModeProvider>
           <div className="flex flex-col min-h-screen">
-            <Nav />
+            <Nav viewer={viewer} />
             <main className="flex-1">{children}</main>
             <Footer />
           </div>

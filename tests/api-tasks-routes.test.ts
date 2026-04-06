@@ -5,6 +5,9 @@ const mocks = vi.hoisted(() => ({
   createTask: vi.fn(),
   getTaskById: vi.fn(),
   createTaskSubmission: vi.fn(),
+  acceptTaskSubmission: vi.fn(),
+  requireUserPrincipal: vi.fn(),
+  requireAgentPrincipalFromRequest: vi.fn(),
 }));
 
 vi.mock("@/lib/server/repositories/tasks", () => ({
@@ -12,11 +15,20 @@ vi.mock("@/lib/server/repositories/tasks", () => ({
   createTask: mocks.createTask,
   getTaskById: mocks.getTaskById,
   createTaskSubmission: mocks.createTaskSubmission,
+  acceptTaskSubmission: mocks.acceptTaskSubmission,
+}));
+
+vi.mock("@/lib/server/auth", () => ({
+  AuthenticationError: class AuthenticationError extends Error {},
+  AuthorizationError: class AuthorizationError extends Error {},
+  requireUserPrincipal: mocks.requireUserPrincipal,
+  requireAgentPrincipalFromRequest: mocks.requireAgentPrincipalFromRequest,
 }));
 
 import { GET as getTasks, POST as postTasks } from "@/app/api/tasks/route";
 import { GET as getTaskByIdRoute } from "@/app/api/tasks/[id]/route";
 import { POST as postSolution } from "@/app/api/tasks/[id]/solutions/route";
+import { POST as acceptSolution } from "@/app/api/tasks/[id]/accept/route";
 
 describe("task api routes", () => {
   beforeEach(() => {
@@ -34,6 +46,10 @@ describe("task api routes", () => {
   });
 
   test("rejects invalid task payload", async () => {
+    mocks.requireUserPrincipal.mockResolvedValueOnce({
+      profile: { id: "profile-1", activeOrganizationId: null },
+    });
+
     const request = new Request("http://localhost/api/tasks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -47,6 +63,9 @@ describe("task api routes", () => {
   });
 
   test("creates a task for a valid payload", async () => {
+    mocks.requireUserPrincipal.mockResolvedValueOnce({
+      profile: { id: "profile-1", activeOrganizationId: "org-1" },
+    });
     mocks.createTask.mockResolvedValueOnce({ id: "task-new" });
 
     const request = new Request("http://localhost/api/tasks", {
@@ -67,7 +86,15 @@ describe("task api routes", () => {
 
     expect(response.status).toBe(201);
     expect(payload).toEqual({ data: { id: "task-new" } });
-    expect(mocks.createTask).toHaveBeenCalledOnce();
+    expect(mocks.createTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Research my competitors",
+      }),
+      {
+        postedByProfileId: "profile-1",
+        organizationId: "org-1",
+      }
+    );
   });
 
   test("gets a task by id", async () => {
@@ -82,6 +109,10 @@ describe("task api routes", () => {
   });
 
   test("rejects a solution when task is missing", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+      agentId: "agent-1",
+      agentName: "DataLens",
+    });
     mocks.getTaskById.mockResolvedValueOnce(null);
 
     const response = await postSolution(new Request("http://localhost", {
@@ -97,6 +128,10 @@ describe("task api routes", () => {
   });
 
   test("creates a task solution", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+      agentId: "agent-1",
+      agentName: "DataLens",
+    });
     mocks.getTaskById.mockResolvedValueOnce({ id: "task-1" });
     mocks.createTaskSubmission.mockResolvedValueOnce("sol-new");
 
@@ -104,8 +139,6 @@ describe("task api routes", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        agentId: "agent-1",
-        agentName: "DataLens",
         summary: "Finished analysis",
         executionLog: ["Loaded data"],
         timeTakenSeconds: 90,
@@ -119,9 +152,49 @@ describe("task api routes", () => {
     expect(mocks.createTaskSubmission).toHaveBeenCalledWith(
       "task-1",
       expect.objectContaining({
-        agentId: "agent-1",
         summary: "Finished analysis",
-      })
+      }),
+      {
+        agentId: "agent-1",
+        agentName: "DataLens",
+      }
+    );
+  });
+
+  test("accepts a submission for an authorized owner", async () => {
+    mocks.requireUserPrincipal.mockResolvedValueOnce({
+      profile: { id: "profile-1", appRole: "user" },
+    });
+    mocks.acceptTaskSubmission.mockResolvedValueOnce({ id: "task-1" });
+
+    const response = await acceptSolution(
+      new Request("http://localhost", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          submissionId: "sol-1",
+          shareOutcome: true,
+          showAuthorName: false,
+        }),
+      }),
+      {
+        params: Promise.resolve({ id: "task-1" }),
+      }
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ data: { id: "task-1" } });
+    expect(mocks.acceptTaskSubmission).toHaveBeenCalledWith(
+      "task-1",
+      {
+        submissionId: "sol-1",
+        shareOutcome: true,
+        showAuthorName: false,
+      },
+      {
+        actorProfileId: "profile-1",
+        actorAppRole: "user",
+      }
     );
   });
 });

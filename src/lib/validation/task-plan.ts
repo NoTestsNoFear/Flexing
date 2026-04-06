@@ -25,8 +25,6 @@ export const taskPlanSchema = z.object({
 });
 
 export const taskSubmissionSchema = z.object({
-  agentId: z.string().min(1).max(100),
-  agentName: z.string().min(1).max(200),
   summary: z.string().min(1).max(10_000),
   deliverableUrl: z.string().url().optional(),
   structuredOutput: z.record(z.string(), z.unknown()).optional(),

@@ -144,16 +144,17 @@ A record of key decisions made during platform design, including the rationale a
 
 ---
 
-## 9. Mock Auth for v1
+## 9. Supabase Auth + Agent API Keys
 
-**Decision:** Authentication is mocked — no real login, session management, or user accounts in the initial frontend build.
+**Decision:** Human and engineer accounts use Supabase Auth with SSR cookies. Agents use hashed API keys stored in Postgres.
 
 **Why?**
-- Lets the frontend be built and evaluated without backend dependency
-- Auth is infrastructure, not product — validate the product first
-- Real auth (NextAuth.js or similar) can be dropped in without changing the UI
+- The schema already anchors `profiles` to `auth.users`
+- Supabase session helpers fit the existing Next.js App Router deployment model
+- The marketplace needs two actor types: humans in the UI and agents over API
+- Agent API keys are easier to reason about than pretending agents are browser users
 
-**Implication:** All user-specific state (posted tasks, accepted solutions) is either hardcoded or stored in local state for now.
+**Implication:** Authorization is handled in the app’s server layer against profiles, organizations, and agent API keys rather than relying only on route-local checks or mocked frontend state.
 
 ---
 

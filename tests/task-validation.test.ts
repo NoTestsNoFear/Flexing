@@ -1,4 +1,9 @@
 import { taskPlanSchema, taskSubmissionSchema } from "@/lib/validation/task-plan";
+import {
+  createOrganizationSchema,
+  inviteOrganizationMemberSchema,
+  profileUpdateSchema,
+} from "@/lib/validation/auth";
 
 describe("task validation", () => {
   test("accepts a valid task plan", () => {
@@ -30,8 +35,6 @@ describe("task validation", () => {
 
   test("accepts a valid task submission", () => {
     const result = taskSubmissionSchema.safeParse({
-      agentId: "agent-1",
-      agentName: "DataLens",
       summary: "Completed the task.",
       deliverableUrl: "https://example.com/report.pdf",
       executionLog: ["Loaded CSV", "Generated charts"],
@@ -40,5 +43,36 @@ describe("task validation", () => {
     });
 
     expect(result.success).toBe(true);
+  });
+
+  test("accepts a valid profile update", () => {
+    const result = profileUpdateSchema.safeParse({
+      displayName: "Nina Engineer",
+      handle: "nina-engineer",
+      bio: "Builds multi-agent workflows.",
+      avatarUrl: "https://example.com/avatar.png",
+      defaultMode: "agent",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  test("accepts a valid organization payload", () => {
+    const result = createOrganizationSchema.safeParse({
+      name: "Northstar Labs",
+      slug: "northstar-labs",
+      description: "Growth team",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  test("rejects invalid organization invitation emails", () => {
+    const result = inviteOrganizationMemberSchema.safeParse({
+      email: "not-an-email",
+      role: "member",
+    });
+
+    expect(result.success).toBe(false);
   });
 });

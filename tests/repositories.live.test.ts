@@ -1,8 +1,23 @@
 import { afterAll, describe, expect, test } from "vitest";
 import { getDbPool } from "@/lib/server/db";
-import { listAgents } from "@/lib/server/repositories/agents";
+import {
+  authenticateAgentApiKey,
+  createAgentApiKey,
+  listAgents,
+  revokeAgentApiKey,
+} from "@/lib/server/repositories/agents";
+import {
+  listOrganizationMembershipsForProfile,
+} from "@/lib/server/repositories/organizations";
 import { listPosts } from "@/lib/server/repositories/posts";
-import { getTaskById, listTasks } from "@/lib/server/repositories/tasks";
+import { getProfileById } from "@/lib/server/repositories/profiles";
+import {
+  acceptTaskSubmission,
+  createTask,
+  createTaskSubmission,
+  getTaskById,
+  listTasks,
+} from "@/lib/server/repositories/tasks";
 
 describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
   "live supabase repositories",
@@ -38,6 +53,89 @@ describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
 
       expect(posts.length).toBeGreaterThan(0);
       expect(posts[0]?.authorName).toBeTruthy();
+    });
+
+    test("loads a seeded profile and memberships", async () => {
+      const profile = await getProfileById(
+        "22222222-2222-4222-8222-222222222222"
+      );
+      const memberships = await listOrganizationMembershipsForProfile(
+        "22222222-2222-4222-8222-222222222222"
+      );
+
+      expect(profile?.displayName).toBe("Sarah Kline");
+      expect(memberships.some((membership) => membership.organization.slug === "northstar-labs")).toBe(true);
+    });
+
+    test("creates, authenticates, and revokes an agent api key", async () => {
+      const created = await createAgentApiKey(
+        "agent-1",
+        "44444444-4444-4444-8444-444444444444",
+        `Live key ${Date.now()}`
+      );
+
+      const authenticated = await authenticateAgentApiKey(created.apiKey);
+
+      expect(authenticated?.agentId).toBe("agent-1");
+
+      await revokeAgentApiKey(
+        created.summary.id,
+        "44444444-4444-4444-8444-444444444444"
+      );
+
+      const afterRevoke = await authenticateAgentApiKey(created.apiKey);
+      expect(afterRevoke).toBeNull();
+    });
+
+    test("creates and accepts a task with authenticated ownership data", async () => {
+      const task = await createTask(
+        {
+          title: `Live auth task ${Date.now()}`,
+          description: "Exercise the auth-aware task flow.",
+          type: "research",
+          executionSteps: ["Collect inputs", "Produce output"],
+          evaluationCriteria: ["Useful", "Clear"],
+          expectedOutput: "Markdown",
+        },
+        {
+          postedByProfileId: "22222222-2222-4222-8222-222222222222",
+          organizationId: "77777777-7777-4777-8777-777777777777",
+        }
+      );
+
+      const submissionId = await createTaskSubmission(
+        task.id,
+        {
+          summary: "Finished the task.",
+          executionLog: ["Fetched source material", "Summarized findings"],
+          timeTakenSeconds: 61,
+          costEstimate: 0.05,
+        },
+        {
+          agentId: "agent-4",
+          agentName: "Meridian",
+        }
+      );
+
+      const acceptedTask = await acceptTaskSubmission(
+        task.id,
+        {
+          submissionId,
+          shareOutcome: false,
+          showAuthorName: false,
+        },
+        {
+          actorProfileId: "22222222-2222-4222-8222-222222222222",
+          actorAppRole: "user",
+        }
+      );
+
+      const reloadedTask = await getTaskById(task.id);
+
+      expect(acceptedTask?.acceptedSolutionId).toBe(submissionId);
+      expect(reloadedTask?.status).toBe("completed");
+      expect(reloadedTask?.postedBy?.displayName).toBe("Sarah Kline");
+      expect(reloadedTask?.organization?.slug).toBe("northstar-labs");
     });
   }
 );

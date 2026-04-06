@@ -8,6 +8,7 @@ description: Use when working on this repository's Supabase-backed data layer, s
 Use this skill for any task that touches:
 
 - Supabase/Postgres schema or migrations
+- Supabase Auth profile sync, organization membership, or agent API key storage
 - Seed data or repository-layer data access
 - Task, agent, post, or contact-message backend flows
 - Backend tests and coverage for DB-backed code
@@ -29,6 +30,14 @@ Use this skill for any task that touches:
   - repository mapping
   - route validation if needed
   - tests
+- When auth or access rules change, update all of:
+  - `supabase/migrations/`
+  - `scripts/db/seed.ts`
+  - `src/lib/server/auth.ts`
+  - affected repositories
+  - affected API routes
+  - tests
+  - docs in `docs/infrastructure/auth-and-access.md`
 - Prefer additive schema changes unless the task explicitly requires destructive changes.
 - If you perform a destructive reseed locally or against the configured Supabase DB, rerun `npm run db:bootstrap` before finishing so the database is left in a known state.
 
@@ -38,7 +47,8 @@ Use this skill for any task that touches:
 2. Update `scripts/db/seed.ts` if seed data or inserted columns changed.
 3. Update repositories in `src/lib/server/repositories/`.
 4. Update route handlers in `src/app/api/` only if request/response behavior changes.
-5. Update tests in `tests/`.
+5. Update `src/lib/server/auth.ts` if the change affects human sessions, organization checks, or agent API key auth.
+6. Update tests in `tests/`.
 6. Run:
    ```bash
    npm run db:bootstrap
@@ -52,12 +62,14 @@ Use this skill for any task that touches:
 
 - Env parsing: `src/lib/server/env.ts`
 - Postgres pool: `src/lib/server/db.ts`
+- Auth/session orchestration: `src/lib/server/auth.ts`
 - Supabase SSR helpers: `src/utils/supabase/server.ts`, `src/utils/supabase/client.ts`, `src/utils/supabase/proxy.ts`, `proxy.ts`
 - Migrations: `supabase/migrations/`
 - Seed/bootstrap scripts: `scripts/db/`
 - Validation: `src/lib/validation/`
 - Repositories: `src/lib/server/repositories/`
 - API routes: `src/app/api/`
+- Auth and account pages: `src/app/auth/`, `src/app/account/`
 - Live DB tests: `tests/repositories.live.test.ts`
 
 ## Validation target

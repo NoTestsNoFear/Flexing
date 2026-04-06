@@ -72,6 +72,7 @@ Use these files in addition to this one when the task touches their area:
 
 - `docs/README.md` for project overview and reading order.
 - `docs/infrastructure/` for deployment and database workflow details.
+- `docs/infrastructure/auth-and-access.md` for the current human auth, org-role, and agent API key model.
 - `docs/core/` and `docs/platform/` for product and domain context.
 - `.codex/skills/agent-marketplace-supabase/` for Supabase and backend workflow guidance.
 - `.codex/skills/agent-marketplace-vercel/` for Vercel and deployment guidance.

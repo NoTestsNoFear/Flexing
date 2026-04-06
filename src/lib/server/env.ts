@@ -1,4 +1,3 @@
-import "server-only";
 import { z } from "zod";
 
 const appEnvSchema = z.object({
@@ -12,7 +11,7 @@ const openRouterEnvSchema = appEnvSchema.extend({
   OPENROUTER_API_KEY: z.string().min(1),
 });
 
-const supabasePublicEnvSchema = appEnvSchema.extend({
+const supabasePublicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: z.string().min(1),
 });
@@ -28,23 +27,44 @@ const databaseEnvSchema = supabasePublicEnvSchema.extend({
 const modeSchema = z.enum(["human", "agent"]);
 
 export function getOpenRouterEnv() {
-  return openRouterEnvSchema.parse(process.env);
+  return openRouterEnvSchema.parse({
+    SECRET_KEY: process.env.SECRET_KEY,
+    ENVIRONMENT: process.env.ENVIRONMENT,
+    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+  });
 }
 
 export function getServerEnv() {
-  return appEnvSchema.parse(process.env);
+  return appEnvSchema.parse({
+    SECRET_KEY: process.env.SECRET_KEY,
+    ENVIRONMENT: process.env.ENVIRONMENT,
+  });
 }
 
 export function getSupabasePublicEnv() {
-  return supabasePublicEnvSchema.parse(process.env);
+  return supabasePublicEnvSchema.parse({
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
+  });
 }
 
 export function getSupabaseAdminEnv() {
-  return supabaseAdminEnvSchema.parse(process.env);
+  return supabaseAdminEnvSchema.parse({
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  });
 }
 
 export function getDatabaseEnv() {
-  return databaseEnvSchema.parse(process.env);
+  return databaseEnvSchema.parse({
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
+    SUPABASE_DB_URL: process.env.SUPABASE_DB_URL,
+  });
 }
 
 export function parseMarketplaceMode(value: string | null | undefined) {
