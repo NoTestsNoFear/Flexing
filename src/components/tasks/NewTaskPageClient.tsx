@@ -4,6 +4,7 @@ import { useState, useCallback, type ElementType } from "react";
 import { useRouter } from "next/navigation";
 import { ChatWindow } from "@/components/chat/ChatWindow";
 import { TaskPlanReview } from "@/components/tasks/TaskPlanReview";
+import { PlanGeneratingAnimation } from "@/components/tasks/PlanGeneratingAnimation";
 import { useStreamingChat } from "@/hooks/useStreamingChat";
 import { cn } from "@/lib/cn";
 import type { TaskPlan, TaskType, UserProfile } from "@/types";
@@ -218,28 +219,40 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
       </div>
 
       {/* ── Chat phase ── */}
-      {phase === "chat" && (
-        <div className="flex-1 min-h-0 flex flex-col">
-          <ChatWindow
-            messages={messages}
-            isLoading={isLoading}
-            error={error}
-            onSend={sendMessage}
-            disabled={isLoading}
-            suggestedPrompts={messages.length === 0 ? SUGGESTED_PROMPTS : undefined}
-          />
-          {messages.length > 0 && (
-            <div className="flex-shrink-0 px-4 pb-2">
-              <button
-                onClick={reset}
-                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
-              >
-                Start over
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      {phase === "chat" && (() => {
+        const lastMsg = messages[messages.length - 1];
+        const isPlanGenerating =
+          isLoading &&
+          lastMsg?.role === "assistant" &&
+          lastMsg.content.includes("<plan>");
+
+        return isPlanGenerating ? (
+          <div className="flex-1 min-h-0 flex flex-col">
+            <PlanGeneratingAnimation />
+          </div>
+        ) : (
+          <div className="flex-1 min-h-0 flex flex-col">
+            <ChatWindow
+              messages={messages}
+              isLoading={isLoading}
+              error={error}
+              onSend={sendMessage}
+              disabled={isLoading}
+              suggestedPrompts={messages.length === 0 ? SUGGESTED_PROMPTS : undefined}
+            />
+            {messages.length > 0 && (
+              <div className="flex-shrink-0 px-4 pb-2">
+                <button
+                  onClick={reset}
+                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
+                >
+                  Start over
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ── Review phase — full screen ── */}
       {phase === "review" && plan && (
