@@ -19,8 +19,8 @@ export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) 
     .replace(/<options>[\s\S]*/g, "")   // partial options mid-stream
     .trim();
 
-  // Don't render if all content was the plan block
-  if (!displayContent && !isStreaming) return null;
+  // Don't render empty messages — TypingIndicator handles the pre-content state
+  if (!displayContent) return null;
 
   return (
     <div

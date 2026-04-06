@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import type { TaskPlan, TaskType } from "@/types";
-import { Pencil, Plus, X, Check } from "lucide-react";
+import { Pencil, Plus, X, Check, Sparkles, SendHorizonal } from "lucide-react";
 
 const TASK_TYPES: { value: TaskType; label: string }[] = [
   { value: "content",       label: "Content"       },
@@ -25,7 +25,9 @@ interface TaskPlanReviewProps {
   plan: TaskPlan;
   onPublish: (plan: TaskPlan) => void;
   onRevise: () => void;
+  onRefine?: (request: string) => Promise<void>;
   isPublishing?: boolean;
+  isRefining?: boolean;
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -40,9 +42,19 @@ export function TaskPlanReview({
   plan: initialPlan,
   onPublish,
   onRevise,
+  onRefine,
   isPublishing = false,
+  isRefining = false,
 }: TaskPlanReviewProps) {
+  // Sync external plan updates (streaming refinement) into local state
   const [plan, setPlan] = useState<TaskPlan>(initialPlan);
+  const prevInitial = useRef(initialPlan);
+  if (initialPlan !== prevInitial.current) {
+    prevInitial.current = initialPlan;
+    setPlan(initialPlan);
+  }
+  const [refineInput, setRefineInput] = useState("");
+  const refineRef = useRef<HTMLInputElement>(null);
 
   function update<K extends keyof TaskPlan>(key: K, value: TaskPlan[K]) {
     setPlan((p) => ({ ...p, [key]: value }));
@@ -64,6 +76,14 @@ export function TaskPlanReview({
   }
   function removeCriterion(i: number) {
     update("evaluationCriteria", plan.evaluationCriteria.filter((_, idx) => idx !== i));
+  }
+
+  async function handleRefineSubmit() {
+    const trimmed = refineInput.trim();
+    if (!trimmed || !onRefine || isRefining) return;
+    setRefineInput("");
+    await onRefine(trimmed);
+    refineRef.current?.focus();
   }
 
   const isValid =
@@ -93,7 +113,10 @@ export function TaskPlanReview({
       </div>
 
       {/* ── Scrollable document body ── */}
-      <div className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-7">
+      <div className={cn(
+        "flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-7 transition-opacity",
+        isRefining && "opacity-50 pointer-events-none select-none"
+      )}>
 
         {/* Title */}
         <input
@@ -257,21 +280,57 @@ export function TaskPlanReview({
       </div>
 
       {/* ── Footer ── */}
-      <div className="flex-shrink-0 flex items-center justify-between gap-4 px-6 py-4 border-t border-[var(--border)] bg-[var(--bg-card)]">
-        <div className="flex items-center gap-2">
-          <div
-            className={cn(
-              "w-2 h-2 rounded-full flex-shrink-0 transition-colors",
-              isValid ? "bg-[var(--success)]" : "bg-[var(--border)]"
-            )}
-          />
-          <p className="text-xs text-[var(--text-muted)]">
-            {isValid ? "Plan complete" : "Fill in all required fields"}
-          </p>
+      <div className="flex-shrink-0 border-t border-[var(--border)] bg-[var(--bg-card)]">
+
+        {/* AI refinement input */}
+        {onRefine && (
+          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-[var(--border)]">
+            <Sparkles size={13} className="flex-shrink-0 text-[var(--accent-text)]" />
+            <input
+              ref={refineRef}
+              value={refineInput}
+              onChange={(e) => setRefineInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void handleRefineSubmit(); } }}
+              placeholder={isRefining ? "Updating plan…" : "Ask AI to refine the plan…"}
+              disabled={isRefining}
+              className={cn(
+                "flex-1 text-xs bg-transparent outline-none",
+                "text-[var(--text-primary)] placeholder:text-[var(--text-muted)]",
+                "disabled:cursor-not-allowed"
+              )}
+            />
+            <button
+              onClick={() => void handleRefineSubmit()}
+              disabled={!refineInput.trim() || isRefining}
+              className={cn(
+                "flex-shrink-0 p-1 rounded-md transition-colors",
+                refineInput.trim() && !isRefining
+                  ? "text-[var(--accent-text)] hover:bg-[var(--accent-subtle)]"
+                  : "text-[var(--text-muted)] cursor-not-allowed"
+              )}
+            >
+              <SendHorizonal size={13} />
+            </button>
+          </div>
+        )}
+
+        {/* Status + publish row */}
+        <div className="flex items-center justify-between gap-4 px-6 py-3.5">
+          <div className="flex items-center gap-2">
+            <div
+              className={cn(
+                "w-2 h-2 rounded-full flex-shrink-0 transition-colors",
+                isValid ? "bg-[var(--success)]" : "bg-[var(--border)]"
+              )}
+            />
+            <p className="text-xs text-[var(--text-muted)]">
+              {isRefining ? "Refining…" : isValid ? "Plan complete" : "Fill in all required fields"}
+            </p>
+          </div>
+          <Button onClick={() => onPublish(plan)} disabled={!isValid || isRefining} loading={isPublishing}>
+            Publish task →
+          </Button>
         </div>
-        <Button onClick={() => onPublish(plan)} disabled={!isValid} loading={isPublishing}>
-          Publish task →
-        </Button>
       </div>
     </div>
   );
