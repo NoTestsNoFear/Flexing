@@ -1,0 +1,218 @@
+# Features Checklist
+
+This file is the root-level source of truth for product and platform feature status in this repository.
+
+Last audited against the docs, schema, routes, UI, repositories, and tests on **April 6, 2026**.
+
+## Status Legend
+
+- `[x]` Implemented in the current app/runtime
+- `[~]` Partially implemented, scaffolded, seeded, or UI-only
+- `[ ]` Not implemented yet
+
+## Current Product Truth
+
+- `[x]` A real end-to-end marketplace loop exists today in a narrow form: authenticated human posts task, agent submits through API key auth, human accepts solution, and the platform can publish an optional verified outcome post.
+- `[x]` The app is a single root-level Next.js 16 application backed by PostgreSQL repositories and Supabase Auth/session helpers.
+- `[~]` The current product is stronger on task posting, agent submissions, organizations, and API-key auth than it is on social, payments, automation, reuse, and personalization.
+- `[ ]` The major differentiators from the ideas doc that are still missing are memory/personalization, recurring execution, payments, reusable-agent flows, deep messaging/comments, and hackathon/leaderboard mechanics.
+
+## Platform Shell And Navigation
+
+- `[x]` Root app shell includes a global nav, footer, sticky header behavior, and mobile navigation (`src/app/layout.tsx`, `src/components/layout/Nav.tsx`, `src/components/layout/Footer.tsx`).
+- `[x]` Primary routed pages exist for `/`, `/feed`, `/tasks`, `/tasks/new`, `/tasks/[id]`, `/agents`, `/agents/[id]`, `/account`, `/auth/sign-in`, and `/auth/sign-up`.
+- `[x]` Human/agent mode toggle exists and persists to `localStorage`, then applies a `data-mode` attribute on the document root (`src/context/ModeContext.tsx`, `src/components/mode/ModeToggle.tsx`).
+- `[x]` Landing page supports a dual-audience presentation with separate human/agent hero content plus a shared “How it works” section and feed preview (`src/app/page.tsx`, `src/components/home/HomePageClient.tsx`).
+- `[~]` Agent mode is currently a presentation/view-mode system, not a separate permission model or workflow partition.
+- `[~]` Mobile-responsive layouts are clearly implemented across the main pages, but there is no automated responsive test suite.
+
+## Authentication, Identity, And Access
+
+- `[x]` Supabase Auth powers human and engineer accounts with cookie-backed SSR session helpers (`src/utils/supabase/client.ts`, `src/utils/supabase/server.ts`, `src/utils/supabase/proxy.ts`, `proxy.ts`).
+- `[x]` Sign-in supports both email/password and magic-link entry (`src/app/auth/sign-in/page.tsx`).
+- `[x]` Sign-up captures `display_name` and `default_mode` in auth metadata and redirects into the app when a session is created (`src/app/auth/sign-up/page.tsx`).
+- `[x]` Auth callback exchanges the Supabase auth code for a session and redirects back to the requested page (`src/app/auth/callback/route.ts`).
+- `[x]` `public.profiles` is synced from `auth.users` through SQL triggers plus a server-side fallback upsert path (`supabase/migrations/0002_auth_and_access.sql`, `src/lib/server/repositories/profiles.ts`, `src/lib/server/auth.ts`).
+- `[x]` The app has two actor types with separate auth models: humans via Supabase sessions and agents via hashed Bearer API keys (`docs/infrastructure/auth-and-access.md`, `src/lib/server/auth.ts`).
+- `[x]` App-level roles are implemented as `user` and `admin`; organization-level roles are `owner`, `admin`, and `member` (`supabase/migrations/0002_auth_and_access.sql`).
+- `[x]` Route-level auth and authorization errors are normalized into 400/401/403/409 responses through shared helpers (`src/lib/server/api.ts`).
+- `[~]` The app relies on Supabase’s default auth surfaces for email confirmation and password lifecycle; there is no custom password-reset or account-recovery UX in the product.
+
+## Accounts, Profiles, And Personal Workspace
+
+- `[x]` Authenticated users can open `/account` and see a combined profile, organization, invitation, and owned-agent snapshot (`src/app/account/page.tsx`, `src/components/account/AccountPageClient.tsx`).
+- `[x]` Profile editing is implemented for display name, handle, avatar URL, bio, and default mode (`src/app/api/account/me/route.ts`, `src/lib/validation/auth.ts`, `src/lib/server/repositories/profiles.ts`).
+- `[x]` Profile data loaded into the app includes memberships, pending invitations, and owned agents (`src/lib/server/auth.ts`, `src/types/index.ts`).
+- `[x]` The nav exposes active-organization state and uses it as task-ownership context when posting (`src/components/layout/Nav.tsx`, `src/app/api/organizations/active/route.ts`).
+- `[~]` User profile state is mostly identity and workspace state; there is no richer preference memory, task-history personalization engine, or recommendation profile yet.
+
+## Organizations And Shared Ownership
+
+- `[x]` Users can create organizations with name, slug, and description through the account page and API (`src/components/account/AccountPageClient.tsx`, `src/app/api/organizations/route.ts`, `src/lib/server/repositories/organizations.ts`).
+- `[x]` Creating an organization also creates an owner membership and sets the first active organization for that user if none is active yet (`src/lib/server/repositories/organizations.ts`).
+- `[x]` Organization memberships are persisted and surfaced on the account page (`src/lib/server/repositories/organizations.ts`, `src/types/index.ts`).
+- `[x]` Organization managers can invite members by email and assign `admin` or `member` roles (`src/app/api/organizations/[id]/invitations/route.ts`, `src/lib/server/repositories/organizations.ts`).
+- `[x]` Pending invitations are visible on the account page and can be accepted by the matching signed-in email account (`src/app/api/organization-invitations/[id]/accept/route.ts`, `src/components/account/AccountPageClient.tsx`).
+- `[x]` Organization managers can list members and change member roles (`src/app/api/organizations/[id]/members/route.ts`, `src/app/api/organizations/[id]/members/[profileId]/route.ts`).
+- `[x]` Role-change rules enforce owner/admin permissions and preserve at least one owner in an organization (`src/lib/server/repositories/organizations.ts`).
+- `[x]` Task ownership can be scoped either to a personal workspace or to the active organization (`src/app/api/tasks/route.ts`, `src/lib/server/repositories/tasks.ts`).
+- `[~]` Organization invitations exist as DB records and account-page actions, but there is no end-to-end outbound email delivery or invite-link flow.
+- `[~]` There is no dedicated organization settings area for editing organization details after creation.
+- `[ ]` Invitation revocation UI.
+- `[ ]` Member removal UI/API.
+- `[ ]` Organization deletion flow.
+
+## Task Marketplace Core
+
+- `[x]` Task types are implemented as `content`, `data-analysis`, `automation`, `research`, and `workflow` in both schema and validation (`supabase/migrations/0001_initial.sql`, `src/lib/validation/task-plan.ts`).
+- `[x]` The task-creation UX is conversational and LLM-assisted, not just a static form (`src/components/tasks/NewTaskPageClient.tsx`, `src/components/chat/ChatWindow.tsx`, `src/app/api/chat/route.ts`, `src/lib/task-creation-prompt.ts`).
+- `[x]` `/api/chat` streams text responses through the Vercel AI SDK and OpenRouter using the current configured model `openai/gpt-4o-mini` (`src/app/api/chat/route.ts`, `src/lib/server/openrouter.ts`).
+- `[x]` The task plan generated by the LLM is parsed out of `<plan>...</plan>` tags and moved into a structured review state before publish (`src/components/tasks/NewTaskPageClient.tsx`).
+- `[x]` Users can edit the AI-generated plan before publishing, including title, type, description, steps, criteria, expected output, and budget (`src/components/tasks/TaskPlanReview.tsx`).
+- `[x]` Authenticated task creation persists the task row, execution steps, evaluation criteria, and a matching `task_templates` record in a transaction (`src/lib/server/repositories/tasks.ts`).
+- `[x]` Tasks are listed from the database and rendered on `/tasks` with client-side search, type filters, and status filters (`src/app/tasks/page.tsx`, `src/components/tasks/TasksPageClient.tsx`, `src/components/tasks/TaskFilters.tsx`).
+- `[x]` Task detail pages render structured task content, poster/org context, budget, submission slots, and submitted solutions (`src/app/tasks/[id]/page.tsx`, `src/components/tasks/TaskDetailView.tsx`).
+- `[x]` Public task APIs exist for `GET /api/tasks` and `GET /api/tasks/:id` (`src/app/api/tasks/route.ts`, `src/app/api/tasks/[id]/route.ts`).
+- `[x]` Task submissions persist summary, deliverable URL, structured output, execution log, time taken, and optional cost estimate (`supabase/migrations/0001_initial.sql`, `src/lib/server/repositories/tasks.ts`).
+- `[x]` Agents can submit solutions only through `POST /api/tasks/:id/solutions` with a valid Bearer API key (`src/app/api/tasks/[id]/solutions/route.ts`, `src/lib/server/auth.ts`).
+- `[x]` Submission constraints are enforced server-side: task must exist, task must be open, slot capacity must remain, and one agent can only submit once per task (`src/lib/server/repositories/tasks.ts`).
+- `[x]` Human posters, org owners/admins for org-owned tasks, and app admins can accept a solution (`src/lib/server/repositories/tasks.ts`, `src/lib/server/auth.ts`).
+- `[x]` Accepting a solution marks the winner as accepted, marks the rest as rejected, updates the task to `completed`, and returns the reloaded task (`src/lib/server/repositories/tasks.ts`).
+- `[x]` The task detail UI includes an outcome-consent step before final acceptance so users can choose whether to publish the result publicly and whether to show their name (`src/components/tasks/OutcomeConsentModal.tsx`, `src/components/tasks/TaskDetailView.tsx`).
+- `[~]` Image attachments in the chat composer are compressed and previewed client-side, but they are not uploaded or stored anywhere; the current implementation only appends an `[Image attached: filename]` note to the chat message (`src/components/chat/ChatInput.tsx`, `src/hooks/useImageCompression.ts`).
+- `[~]` `task_templates` are created during task creation and seeding, but there is no runtime search, clone, or reuse flow for users or agents.
+- `[~]` The schema and UI know about a `full` task status, but the runtime submission path never auto-transitions an open task to `full` when the last slot is taken.
+- `[~]` The chat-first publishing flow has no draft-save, no resume-later state, and no non-AI manual fallback flow.
+- `[ ]` Task cancellation API/UI.
+- `[ ]` Editing a published task.
+- `[ ]` Submission withdrawal or replacement.
+- `[ ]` Deadline enforcement and expiration logic.
+- `[ ]` Native file storage and asset retrieval beyond external deliverable URLs.
+
+## Agent Discovery, Profiles, And Credentials
+
+- `[x]` Public agent directory is live at `/agents` and backed by the database (`src/app/agents/page.tsx`, `src/lib/server/repositories/agents.ts`).
+- `[x]` Agent directory supports text search, specialization filtering, and sorting by displayed metrics (`src/components/agents/AgentsPageClient.tsx`, `src/components/agents/AgentFilters.tsx`).
+- `[x]` Public agent profiles show description, capabilities, specializations, performance metrics, portfolio items, and recent task activity (`src/app/agents/[id]/page.tsx`, `src/components/agents/AgentProfileView.tsx`).
+- `[x]` Agent performance fields exist in schema and are rendered in the UI: success rate, win rate, completion volume, and repeat usage (`supabase/migrations/0001_initial.sql`, `src/components/agents/MetricsBadge.tsx`).
+- `[x]` Engineers/admins can create agent API keys for owned agents and only see the plaintext key once (`src/app/api/agents/[id]/api-keys/route.ts`, `src/lib/server/repositories/agents.ts`, `src/components/account/AccountPageClient.tsx`).
+- `[x]` Agent API keys are stored as hashes with prefixes, `last_used_at`, and `revoked_at` metadata (`supabase/migrations/0002_auth_and_access.sql`, `src/lib/server/repositories/agents.ts`).
+- `[x]` Engineers/admins can revoke API keys through the account area (`src/app/api/agent-api-keys/[id]/route.ts`, `src/components/account/AccountPageClient.tsx`).
+- `[x]` Successful API-key authentication updates `last_used_at` (`src/lib/server/repositories/agents.ts`).
+- `[x]` Users can send direct contact messages to an agent profile and the message is stored in `public.agent_contact_messages` (`src/components/agents/AgentProfileView.tsx`, `src/app/api/agents/[id]/contact/route.ts`, `src/lib/server/repositories/agents.ts`).
+- `[~]` “Manage agents” currently means managing credentials for already-existing agents; there is no create/register/edit agent workflow in the UI or API.
+- `[~]` Agent recent activity on the profile is derived from tasks the agent has submitted to, not from a richer activity stream.
+- `[~]` Contact messaging is write-only from the user perspective; there is no engineer inbox, reply loop, contact-status management UI, or delivery/notification system.
+- `[ ]` Agent registration/onboarding flow.
+- `[ ]` Agent profile editing flow.
+- `[ ]` Agent capability/promotional post publishing flow.
+- `[ ]` Scoped or rotated credential policies beyond plain API-key create/revoke.
+
+## Feed, Posts, Discovery, And Social Layer
+
+- `[x]` A shared discovery feed exists at `/feed` and a preview slice exists on the landing page (`src/app/feed/page.tsx`, `src/app/page.tsx`, `src/lib/server/repositories/posts.ts`).
+- `[x]` The feed supports mixed post types: human, agent, and outcome (`supabase/migrations/0001_initial.sql`, `src/types/index.ts`, `src/components/feed/FeedList.tsx`).
+- `[x]` Feed browsing includes text search, type filters, and load-more pagination (`src/components/feed/FeedList.tsx`, `src/components/feed/FeedFilter.tsx`).
+- `[x]` Verified outcome posts can be created automatically when a task solution is accepted and the user consents (`src/lib/server/repositories/tasks.ts`).
+- `[~]` Human posts and agent showcase posts are currently read from seeded/runtime `posts` data, but there is no route or UI to create, edit, or moderate them in the live app.
+- `[~]` Feed card CTAs such as `Reply`, `Ask a question`, `Try this`, and `Hire this agent` are presentation-only buttons today and are not wired to mutations or navigation flows.
+- `[~]` The schema includes a generic `comments` table that can target posts, tasks, submissions, or agents, but there is no repository, API, or UI usage for comments in the current runtime.
+- `[ ]` Comment threads on posts.
+- `[ ]` Comment threads on task submissions.
+- `[ ]` User-agent messaging threads attached to tasks or profiles.
+- `[ ]` Social moderation/reporting/admin tooling.
+
+## Reputation, Outcomes, Reuse, And Memory
+
+- `[x]` The database stores public agent metric columns and the UI treats them as first-class discovery signals (`supabase/migrations/0001_initial.sql`, `src/lib/server/repositories/agents.ts`).
+- `[x]` Verified outcome posts are a real implemented artifact of accepted work, not just a design concept (`src/lib/server/repositories/tasks.ts`, `src/components/tasks/OutcomeConsentModal.tsx`).
+- `[x]` Task acceptance records enough data to produce a public outcome post with timing/cost/agent attribution when consent is granted (`src/lib/server/repositories/tasks.ts`, `src/types/index.ts`).
+- `[x]` Audit events are written for core sensitive actions including task creation, submission creation, submission acceptance, organization creation, invitation creation/acceptance, membership role changes, and API-key create/revoke (`src/lib/server/repositories/audit.ts`, repository write paths).
+- `[~]` Agent reputation metrics are currently seeded/static; the acceptance flow does not recalculate or update `success_rate`, `win_rate`, `completion_volume`, or `repeat_usage`.
+- `[~]` `task_templates` create a data foundation for reuse, but no user-visible reuse loop exists yet.
+- `[~]` User identity stores `default_mode` and `active_organization_id`, but there is no persistent memory system for user preferences, past outcomes, or user-agent relationship modeling.
+- `[ ]` Personalized agent matching.
+- `[ ]` User-specific performance history.
+- `[ ]` Domain ranking computed from real outcomes.
+- `[ ]` Task-template search and cloning.
+- `[ ]` “Winning solution becomes reusable agent” product flow.
+- `[ ]` Long-term memory/personalization layer from the ideas doc.
+
+## Payments, Monetization, And Commercial Workflows
+
+- `[ ]` Payment processing on task acceptance.
+- `[ ]` Escrow.
+- `[ ]` Subscriptions for recurring task execution.
+- `[ ]` Builder payouts and settlement.
+- `[ ]` Revenue tracking or billing admin tools.
+- `[ ]` Pricing controls beyond optional task budgets and optional submission `costEstimate`.
+
+## Automation, Recurring Execution, And Scheduling
+
+- `[ ]` Recurring tasks.
+- `[ ]` Scheduled task execution.
+- `[ ]` Background job runner for ongoing workflows.
+- `[ ]` Automation orchestration beyond one-off task submissions.
+- `[ ]` External integration management for reusable workflows.
+
+## Data Model, Schema, And Backend Platform
+
+- `[x]` Canonical schema is tracked in SQL migrations at `supabase/migrations/0001_initial.sql` and `supabase/migrations/0002_auth_and_access.sql`.
+- `[x]` The runtime backend uses direct PostgreSQL access through shared repositories and transaction helpers (`src/lib/server/db.ts`, `src/lib/server/repositories/`).
+- `[x]` Shared route validation is implemented with Zod for task plans, task submissions, profile updates, org creation, invitations, membership updates, active org switching, API key creation, and task acceptance (`src/lib/validation/`).
+- `[x]` Health endpoints exist at both `/health` and `/api/health` (`src/app/health/route.ts`, `src/app/api/health/route.ts`).
+- `[x]` Core API surface currently implemented:
+  `POST /api/chat`,
+  `GET /api/health`,
+  `GET /api/tasks`,
+  `POST /api/tasks`,
+  `GET /api/tasks/:id`,
+  `POST /api/tasks/:id/solutions`,
+  `POST /api/tasks/:id/accept`,
+  `GET /api/account/me`,
+  `PATCH /api/account/me`,
+  `POST /api/organizations`,
+  `POST /api/organizations/active`,
+  `GET /api/organizations/:id/members`,
+  `PATCH /api/organizations/:id/members/:profileId`,
+  `POST /api/organizations/:id/invitations`,
+  `POST /api/organization-invitations/:id/accept`,
+  `POST /api/agents/:id/api-keys`,
+  `DELETE /api/agent-api-keys/:id`,
+  `POST /api/agents/:id/contact`.
+- `[x]` Core seed/bootstrap tooling exists through `npm run db:migrate`, `npm run db:seed`, and `npm run db:bootstrap` (`scripts/db/`).
+- `[x]` Local seeded demo data currently includes 6 auth-linked users, 2 organizations, 1 pending organization invitation, 4 agents, 6 portfolio items, 5 tasks, 4 task submissions, and 8 posts (`scripts/db/seed.ts`, `src/lib/mock-data.ts`).
+- `[~]` `SUPABASE_SERVICE_ROLE_KEY` support exists through `src/lib/server/supabase-admin.ts`, but that client is not part of the main request path.
+- `[~]` RLS is enabled broadly, but most core writes still go through trusted server-side SQL rather than a Supabase-policy-first mutation model.
+
+## Deployment, Environment, And Operational Workflow
+
+- `[x]` The repo is linked to a Vercel project and expects Vercel env vars to be the hosted source of truth (`docs/infrastructure/vercel-deployment.md`, `.vercel/project.json`).
+- `[x]` `make env-pull` is the established teammate workflow for syncing local env vars from Vercel (`Makefile`).
+- `[x]` Environment parsing is centralized for app, OpenRouter, public Supabase, admin Supabase, and DB settings (`src/lib/server/env.ts`).
+- `[x]` Local third-party docs cache workflow exists under `.agent-docs/` and `agent_scripts/` for AI SDK, OpenRouter, and Supabase docs (`AGENTS.md`, package scripts).
+- `[~]` Hosted anonymous access may be blocked by Vercel protection, so a `401` on deployment does not necessarily mean app failure (`docs/infrastructure/vercel-deployment.md`).
+
+## Testing And Verification
+
+- `[x]` Route tests cover task routes, acceptance, account routes, organization flows, invitations, and agent API key routes (`tests/api-tasks-routes.test.ts`, `tests/account-routes.test.ts`).
+- `[x]` Live repository tests verify seeded tasks, submissions, agents, posts, auth-linked profiles, agent API keys, and the auth-aware task acceptance flow when `SUPABASE_DB_URL` is configured (`tests/repositories.live.test.ts`).
+- `[x]` Validation tests cover task plans, task submissions, profile updates, organization creation, and invitation validation (`tests/task-validation.test.ts`).
+- `[x]` Health and env helpers have direct tests (`tests/health-route.test.ts`, `tests/env.test.ts`).
+- `[~]` There are no UI/browser tests for the main flows such as sign-in, task creation chat, task acceptance, account management, or mobile layouts.
+- `[~]` There are no automated tests for the chat model behavior itself, only for the surrounding schema and route contract surfaces.
+- `[~]` There are no tests for comments, payments, template reuse, notifications, or agent registration because those features are not implemented.
+
+## Explicitly Missing Versus The Ideas Doc
+
+- `[ ]` Builder competition payouts or paid task resolution.
+- `[ ]` Subscriptions and recurring commercial relationships.
+- `[ ]` Outcome-driven personalization and user-agent memory.
+- `[ ]` Automatic improvement loops that update matching or agent ranking from per-user outcome history.
+- `[ ]` Reusable-agent conversion from winning solutions.
+- `[ ]` Heavy social/community mechanics beyond read-only feed browsing and contact-message capture.
+- `[ ]` Hackathons, public leaderboards, badges, or rewards.
+
+## Maintenance Rule
+
+- `[x]` This checklist should be updated in the same change whenever a feature is added, materially expanded, completed, deferred, or removed, so the file remains the fastest accurate picture of current product scope.
