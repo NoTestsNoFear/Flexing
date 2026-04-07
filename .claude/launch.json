@@ -2,22 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "Frontend (Next.js)",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "frontend"],
+      "name": "Next.js",
+      "runtimeExecutable": "/tmp/agent-marketplace-dev.sh",
+      "runtimeArgs": [],
       "port": 3000
-    },
-    {
-      "name": "Backend (FastAPI)",
-      "runtimeExecutable": "uvicorn",
-      "runtimeArgs": ["app.main:app", "--reload", "--port", "8000"],
-      "port": 8000
-    },
-    {
-      "name": "Database (PostgreSQL)",
-      "runtimeExecutable": "docker",
-      "runtimeArgs": ["compose", "up", "db"],
-      "port": 5432
     }
   ]
 }
