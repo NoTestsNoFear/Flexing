@@ -45,6 +45,33 @@ function mapPost(row: PostRow): Post {
   };
 }
 
+export async function listPostsByProfileId(profileId: string) {
+  const result = await queryDb<PostRow>(
+    `
+      select
+        id,
+        type::text as type,
+        author_name,
+        author_avatar_url,
+        content,
+        image_url,
+        task_id,
+        agent_id,
+        task_title,
+        stats_time_taken_seconds,
+        stats_cost_estimate,
+        stats_agent_name,
+        created_at::text
+      from public.posts
+      where author_profile_id = $1
+      order by created_at desc
+    `,
+    [profileId]
+  );
+
+  return result.rows.map(mapPost);
+}
+
 export async function listPosts(limit?: number) {
   const values: unknown[] = [];
   const limitClause =

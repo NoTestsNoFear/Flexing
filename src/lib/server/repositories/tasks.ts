@@ -330,6 +330,28 @@ export async function listTasks() {
   );
 }
 
+export async function listTasksByProfileId(profileId: string) {
+  const tasksResult = await queryDb<TaskRow>(
+    `
+      ${TASK_SELECT}
+      where tasks.posted_by_profile_id = $1
+      order by coalesce(tasks.published_at, tasks.created_at) desc
+    `,
+    [profileId]
+  );
+
+  const taskIds = tasksResult.rows.map((task) => task.id);
+  const relations = await fetchTaskRelations(taskIds);
+
+  return mapTasks(
+    tasksResult.rows,
+    relations.steps,
+    relations.criteria,
+    relations.submissions,
+    relations.logs
+  );
+}
+
 export async function getTaskById(taskId: string) {
   const taskResult = await queryDb<TaskRow>(
     `

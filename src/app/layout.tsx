@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ModeProvider } from "@/context/ModeContext";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
+import { ProfileSetupModal } from "@/components/account/ProfileSetupModal";
 import { getOptionalViewerProfile } from "@/lib/server/auth";
 import "./globals.css";
 
@@ -37,6 +38,9 @@ export default async function RootLayout({
             <main className="flex-1">{children}</main>
             <Footer />
           </div>
+          {viewer && !viewer.onboardingComplete && (
+            <ProfileSetupModal profile={viewer} />
+          )}
         </ModeProvider>
       </body>
     </html>

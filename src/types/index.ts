@@ -65,6 +65,8 @@ export interface UserProfile {
   defaultMode: Mode;
   appRole: AppRole;
   activeOrganizationId?: string;
+  onboardingComplete?: boolean;
+  createdAt?: string;
   memberships: OrganizationMembership[];
   pendingInvitations: OrganizationInvitation[];
   ownedAgents: OwnedAgentSummary[];

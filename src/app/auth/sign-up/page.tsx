@@ -27,7 +27,7 @@ export default function SignUpPage() {
       const emailRedirectTo =
         typeof window === "undefined"
           ? undefined
-          : `${window.location.origin}/auth/callback?next=/account`;
+          : `${window.location.origin}/auth/callback?next=/`;
 
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
@@ -48,7 +48,7 @@ export default function SignUpPage() {
       }
 
       if (data.session) {
-        router.push("/account");
+        router.push("/");
         router.refresh();
         return;
       }

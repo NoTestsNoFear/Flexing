@@ -34,7 +34,7 @@ export default function SignInPage() {
         return;
       }
 
-      router.push("/account");
+      router.push("/");
       router.refresh();
     } finally {
       setLoadingPassword(false);
@@ -51,7 +51,7 @@ export default function SignInPage() {
       const emailRedirectTo =
         typeof window === "undefined"
           ? undefined
-          : `${window.location.origin}/auth/callback?next=/account`;
+          : `${window.location.origin}/auth/callback?next=/`;
 
       const { error: signInError } = await supabase.auth.signInWithOtp({
         email,

@@ -13,6 +13,8 @@ type ProfileRow = {
   default_mode: UserProfile["defaultMode"];
   app_role: UserProfile["appRole"];
   active_organization_id: string | null;
+  onboarding_complete: boolean | null;
+  created_at: string | null;
 };
 
 export type ProfileRecord = Omit<
@@ -39,6 +41,8 @@ function mapProfileRecord(row: ProfileRow): ProfileRecord {
     defaultMode: row.default_mode,
     appRole: row.app_role,
     activeOrganizationId: row.active_organization_id ?? undefined,
+    onboardingComplete: row.onboarding_complete ?? false,
+    createdAt: row.created_at ?? undefined,
   };
 }
 
@@ -54,7 +58,9 @@ async function getProfileRowById(profileId: string) {
         bio,
         default_mode,
         app_role::text as app_role,
-        active_organization_id::text
+        active_organization_id::text,
+        (metadata->>'onboardingComplete')::boolean as onboarding_complete,
+        created_at::text
       from public.profiles
       where id = $1
       limit 1
@@ -77,7 +83,9 @@ export async function upsertProfileFromAuthUser(profileId: string) {
         bio,
         default_mode,
         app_role::text as app_role,
-        active_organization_id::text
+        active_organization_id::text,
+        (metadata->>'onboardingComplete')::boolean as onboarding_complete,
+        created_at::text
       from public.upsert_profile_from_auth_user($1)
     `,
     [profileId]
@@ -124,7 +132,9 @@ export async function updateProfile(
         bio,
         default_mode,
         app_role::text as app_role,
-        active_organization_id::text
+        active_organization_id::text,
+        (metadata->>'onboardingComplete')::boolean as onboarding_complete,
+        created_at::text
     `,
     [
       profileId,
@@ -141,6 +151,19 @@ export async function updateProfile(
   }
 
   return mapProfileRecord(result.rows[0]);
+}
+
+export async function markOnboardingComplete(profileId: string) {
+  await queryDb(
+    `
+      update public.profiles
+      set
+        metadata = jsonb_set(coalesce(metadata, '{}'), '{onboardingComplete}', 'true'),
+        updated_at = timezone('utc', now())
+      where id = $1
+    `,
+    [profileId]
+  );
 }
 
 export async function setProfileActiveOrganization(
@@ -163,7 +186,9 @@ export async function setProfileActiveOrganization(
         bio,
         default_mode,
         app_role::text as app_role,
-        active_organization_id::text
+        active_organization_id::text,
+        (metadata->>'onboardingComplete')::boolean as onboarding_complete,
+        created_at::text
     `,
     [profileId, organizationId]
   );
