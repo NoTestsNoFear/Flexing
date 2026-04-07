@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { AccountPageClient } from "@/components/account/AccountPageClient";
 import { getOptionalUserPrincipal } from "@/lib/server/auth";
 import { listOrganizationMembers } from "@/lib/server/repositories/organizations";
+import { listTasksByProfileId } from "@/lib/server/repositories/tasks";
+import { listPostsByProfileId } from "@/lib/server/repositories/posts";
 
 export default async function AccountPage() {
   const principal = await getOptionalUserPrincipal();
@@ -17,17 +19,23 @@ export default async function AccountPage() {
       membership.role === "admin"
   );
 
-  const membersEntries = await Promise.all(
-    manageableMemberships.map(async (membership) => [
-      membership.organization.id,
-      await listOrganizationMembers(membership.organization.id),
-    ] as const)
-  );
+  const [membersEntries, postedTasks, feedPosts] = await Promise.all([
+    Promise.all(
+      manageableMemberships.map(async (membership) => [
+        membership.organization.id,
+        await listOrganizationMembers(membership.organization.id),
+      ] as const)
+    ),
+    listTasksByProfileId(principal.profile.id),
+    listPostsByProfileId(principal.profile.id),
+  ]);
 
   return (
     <AccountPageClient
       profile={principal.profile}
       organizationMembersById={Object.fromEntries(membersEntries)}
+      postedTasks={postedTasks}
+      feedPosts={feedPosts}
     />
   );
 }
