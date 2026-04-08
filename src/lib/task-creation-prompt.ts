@@ -108,4 +108,4 @@ The JSON must match this exact structure:
 - Write the plan for an AI agent reading it, not for the human. Use precise, technical language.
 - The executionSteps must be actionable and ordered — an agent should be able to follow them literally without interpretation.
 - The evaluationCriteria must be objective and binary verifiable — not opinions or quality judgments.
-\`;
+`;
