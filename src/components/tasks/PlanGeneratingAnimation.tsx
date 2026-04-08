@@ -5,11 +5,11 @@ import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const LABELS = [
-  "Analyzing your request\u2026",
-  "Structuring the workflow\u2026",
-  "Writing execution steps\u2026",
-  "Defining success criteria\u2026",
-  "Finalizing your plan\u2026",
+  "Understanding your request\u2026",
+  "Structuring steps\u2026",
+  "Defining criteria\u2026",
+  "Reviewing plan\u2026",
+  "Finalizing\u2026",
 ];
 
 // Shimmering placeholder bar — mirrors the skeleton of the review page

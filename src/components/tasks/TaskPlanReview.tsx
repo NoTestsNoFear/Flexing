@@ -44,6 +44,9 @@ interface TaskPlanReviewProps {
   onPublish: (plan: TaskPlan) => void;
   onRevise: () => void;
   onRefine?: (request: string) => Promise<void>;
+  onPlanChange?: (plan: TaskPlan) => void;
+  hideRefine?: boolean;
+  backLabel?: string;
   isPublishing?: boolean;
   isRefining?: boolean;
 }
@@ -53,6 +56,9 @@ export function TaskPlanReview({
   onPublish,
   onRevise,
   onRefine,
+  onPlanChange,
+  hideRefine = false,
+  backLabel = "Back to chat",
   isPublishing = false,
   isRefining = false,
 }: TaskPlanReviewProps) {
@@ -67,7 +73,11 @@ export function TaskPlanReview({
   const refineRef = useRef<HTMLInputElement>(null);
 
   function update<K extends keyof TaskPlan>(key: K, value: TaskPlan[K]) {
-    setPlan((p) => ({ ...p, [key]: value }));
+    setPlan((p) => {
+      const next = { ...p, [key]: value };
+      onPlanChange?.(next);
+      return next;
+    });
   }
 
   function updateStep(i: number, val: string) {
@@ -312,8 +322,8 @@ export function TaskPlanReview({
           </div>
         )}
 
-        {/* AI refinement input */}
-        {onRefine && (
+        {/* AI refinement input — hidden in form (manual entry) phase */}
+        {!hideRefine && onRefine && (
           <div className="px-6 pt-3 pb-2">
             <div className={cn(
               "flex items-center gap-2 rounded-xl border px-3 py-2 transition-all duration-200",
@@ -376,7 +386,7 @@ export function TaskPlanReview({
               onClick={onRevise}
               className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors px-2 py-1"
             >
-              Back to chat
+              {backLabel}
             </button>
             <Button
               onClick={() => onPublish(plan)}
