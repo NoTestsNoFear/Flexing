@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, type ElementType } from "react";
+import { useState, useCallback, useEffect, useRef, type ElementType } from "react";
 import { useRouter } from "next/navigation";
 import { ChatWindow } from "@/components/chat/ChatWindow";
 import { TaskPlanReview } from "@/components/tasks/TaskPlanReview";
@@ -16,7 +16,7 @@ import { MessageSquare, ClipboardCheck, CheckCircle2, Sparkles } from "lucide-re
 const EMPTY_PLAN: TaskPlan = {
   title: "",
   description: "",
-  type: "content" as TaskType,
+  type: "content",
   executionSteps: [],
   evaluationCriteria: [],
   expectedOutput: "",
@@ -245,6 +245,7 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
   const [publishing, setPublishing] = useState(false);
   const [refining, setRefining] = useState(false);
   const [publishedTaskId, setPublishedTaskId] = useState<string | null>(null);
+  const pendingChatMessageRef = useRef<string | null>(null);
 
   // Redirect after the published checkmark animation plays
   useEffect(() => {
@@ -270,9 +271,19 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
     onFinish: handleFinish,
   });
 
+  // Send a pending message once the chat phase is mounted
+  useEffect(() => {
+    if (phase === "chat" && pendingChatMessageRef.current) {
+      const msg = pendingChatMessageRef.current;
+      pendingChatMessageRef.current = null;
+      sendMessage(msg);
+    }
+  }, [phase, sendMessage]);
+
   // ── Mode selection ──────────────────────────────────────────────────────────
 
   function handleModeSelect(mode: "ai" | "manual") {
+    setShowSwitchDialog(false);
     if (mode === "ai") {
       setPhase("chat");
     } else {
@@ -294,10 +305,8 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
 
   function handleSwitchDialogYes() {
     setShowSwitchDialog(false);
-    const msg = planToMessage(formPlan);
+    pendingChatMessageRef.current = planToMessage(formPlan);
     setPhase("chat");
-    // Send after a tick so chat is mounted and ready
-    setTimeout(() => sendMessage(msg), 0);
   }
 
   function handleSwitchDialogNo() {
@@ -313,6 +322,8 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
   // ── Chat → Form switching ───────────────────────────────────────────────────
 
   function handleSwitchToFormFromChat() {
+    reset(); // abort any in-flight stream so handleFinish can't hijack the form phase
+    setShowSwitchDialog(false);
     setPhase("form");
     setFormPlan(EMPTY_PLAN);
     setPlan(null);
