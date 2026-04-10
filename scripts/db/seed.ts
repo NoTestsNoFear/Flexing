@@ -164,8 +164,6 @@ async function resetData(client: PoolClient) {
       public.posts,
       public.submission_execution_logs,
       public.task_submissions,
-      public.task_evaluation_criteria,
-      public.task_execution_steps,
       public.task_templates,
       public.tasks,
       public.agent_portfolio_items,
