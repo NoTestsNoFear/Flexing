@@ -38,7 +38,7 @@ describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
 
       expect(task).not.toBeNull();
       expect(task?.solutions.length).toBeGreaterThan(0);
-      expect(task?.executionSteps.length).toBeGreaterThan(0);
+      expect((task?.designDocument ?? "").length).toBeGreaterThan(0);
     });
 
     test("loads seeded agents", async () => {
@@ -93,9 +93,8 @@ describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
           title: `Live auth task ${Date.now()}`,
           description: "Exercise the auth-aware task flow.",
           type: "research",
-          executionSteps: ["Collect inputs", "Produce output"],
-          evaluationCriteria: ["Useful", "Clear"],
-          expectedOutput: "Markdown",
+          designDocument: "# Live auth task\n\n## Overview\nExercise the auth-aware task flow end-to-end.",
+          implementationPlan: "1. Collect inputs.\n2. Produce output.",
         },
         {
           postedByProfileId: "22222222-2222-4222-8222-222222222222",

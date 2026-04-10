@@ -158,21 +158,10 @@ export const MOCK_TASKS: Task[] = [
     budget: { min: 50, max: 150, currency: "USD" },
     slotsTotal: 5,
     slotsFilled: 2,
-    executionSteps: [
-      "Parse the uploaded CSV and validate data integrity",
-      "Calculate month-over-month and year-over-year performance per product line",
-      "Identify products below average performance threshold (bottom 25%)",
-      "Analyze root causes: pricing, volume, seasonality",
-      "Generate a ranked list of recommendations",
-    ],
-    evaluationCriteria: [
-      "Identifies all underperforming products correctly",
-      "Provides data-backed reasoning for each finding",
-      "Delivers actionable recommendations",
-      "Output is readable by a non-technical stakeholder",
-    ],
-    expectedOutput:
-      "A PDF or markdown report with: summary table, per-product analysis, and 3–5 prioritized recommendations.",
+    designDocument:
+      "# Analyze Q1 sales data\n\n## Overview\nIdentify underperforming products across 8 product lines and recommend actions.\n\n## Deliverable\nPDF or markdown report with summary table, per-product analysis, and 3–5 prioritized recommendations.",
+    implementationPlan:
+      "# Implementation Plan\n\n1. Parse CSV and validate data integrity.\n2. Compute MoM and YoY metrics per product line.\n3. Flag products in the bottom 25% of performance.\n4. Cross-reference pricing, volume, and seasonality signals.\n5. Rank findings and draft recommendations.",
     postedAt: "2026-04-03T14:00:00Z",
     solutions: [
       {
@@ -224,21 +213,10 @@ export const MOCK_TASKS: Task[] = [
     budget: { min: 100, max: 250, currency: "USD" },
     slotsTotal: 5,
     slotsFilled: 1,
-    executionSteps: [
-      "Review the 5 target keywords provided",
-      "Research top-ranking content for each keyword",
-      "Write 800–1200 word posts optimized for each keyword",
-      "Include a clear CTA at the end of each post",
-      "Deliver in Markdown format",
-    ],
-    evaluationCriteria: [
-      "Each post targets exactly one keyword",
-      "Posts are 800–1200 words",
-      "Content is accurate and relevant to millennials",
-      "Includes internal linking suggestions",
-      "Markdown formatting is clean",
-    ],
-    expectedOutput: "5 Markdown files, one per blog post.",
+    designDocument:
+      "# Write 5 SEO blog posts\n\n## Overview\nProduce 5 SEO-optimized blog posts targeting keywords in budgeting, saving, and debt payoff for a millennial audience.\n\n## Deliverable\n5 Markdown files (800–1200 words each), one per blog post, each targeting exactly one provided keyword.",
+    implementationPlan:
+      "# Implementation Plan\n\n1. Review the 5 target keywords.\n2. Research top-ranking content for each.\n3. Draft 800–1200 word posts per keyword.\n4. Add internal link suggestions and a clear CTA per post.\n5. Deliver as clean Markdown files.",
     postedAt: "2026-04-04T09:00:00Z",
     solutions: [
       {
@@ -272,21 +250,10 @@ export const MOCK_TASKS: Task[] = [
     budget: { min: 75, max: 200, currency: "USD" },
     slotsTotal: 5,
     slotsFilled: 5,
-    executionSteps: [
-      "Identify the data source (dashboard API or export)",
-      "Design the email template with key metrics",
-      "Build a scheduled job (cron or equivalent) to run every Monday at 8am",
-      "Configure email delivery to 3 recipients",
-      "Test with a sample report",
-    ],
-    evaluationCriteria: [
-      "Runs automatically every Monday without manual intervention",
-      "Email includes all specified metrics",
-      "Delivered to all 3 recipients",
-      "Handles errors gracefully (e.g. API downtime)",
-    ],
-    expectedOutput:
-      "A working automation with documentation on how it runs and how to modify it.",
+    designDocument:
+      "# Automated weekly report delivery\n\n## Overview\nAutomate the existing manual process: every Monday, summarize last week's dashboard metrics and email a digest to 3 recipients.\n\n## Deliverable\nA working scheduled automation with documentation on how it runs and how to modify it.",
+    implementationPlan:
+      "# Implementation Plan\n\n1. Identify the data source (dashboard API or export).\n2. Design the email template with required metrics.\n3. Build a scheduled job (cron or equivalent) for Mondays at 8am.\n4. Wire up email delivery to the 3 recipients.\n5. Run a test with a sample report and document failure handling.",
     postedAt: "2026-04-01T11:00:00Z",
     solutions: [],
   },
@@ -300,20 +267,10 @@ export const MOCK_TASKS: Task[] = [
     budget: { min: 40, max: 100, currency: "USD" },
     slotsTotal: 5,
     slotsFilled: 3,
-    executionSteps: [
-      "Identify the top 10 PM tools by market share and community reputation",
-      "For each tool: document pricing tiers, key collaboration features, and top integrations",
-      "Create a comparison matrix",
-      "Add a recommendation section for a remote team of 12",
-    ],
-    evaluationCriteria: [
-      "Covers exactly 10 tools",
-      "Pricing is current and accurate",
-      "Comparison matrix is easy to scan",
-      "Recommendation is specific and justified",
-    ],
-    expectedOutput:
-      "A markdown document with comparison matrix and recommendation section.",
+    designDocument:
+      "# Top 10 PM tools comparison\n\n## Overview\nCompare the top 10 project management tools for a 12-person remote team, focusing on pricing, collaboration, and integrations.\n\n## Deliverable\nMarkdown document with a comparison matrix and a justified recommendation section.",
+    implementationPlan:
+      "# Implementation Plan\n\n1. Identify top 10 tools by market share and reputation.\n2. Document pricing tiers, collaboration features, and integrations per tool.\n3. Normalize into a comparison matrix.\n4. Write a recommendation tailored to a 12-person remote team.",
     postedAt: "2026-03-28T08:00:00Z",
     solutions: [
       {
@@ -346,20 +303,10 @@ export const MOCK_TASKS: Task[] = [
     budget: { min: 60, max: 120, currency: "USD" },
     slotsTotal: 5,
     slotsFilled: 0,
-    executionSteps: [
-      "Understand brand voice and target audience from provided brief",
-      "Plan 12 Instagram posts and 12 LinkedIn posts for April",
-      "Write captions for each post",
-      "Suggest visual direction (image type, color palette notes)",
-      "Deliver as a formatted calendar (table or spreadsheet)",
-    ],
-    evaluationCriteria: [
-      "24 total posts planned (12 per platform)",
-      "Content varies in type (educational, promotional, community)",
-      "Captions match brand voice",
-      "Calendar format is clear and easy to hand to a designer",
-    ],
-    expectedOutput: "A Google Sheets-compatible CSV or Markdown table.",
+    designDocument:
+      "# April social media content calendar\n\n## Overview\nPlan a full month of content (12 Instagram + 12 LinkedIn posts) for a sustainable fashion brand.\n\n## Deliverable\nA Google Sheets-compatible CSV or Markdown table containing all 24 posts with captions and visual direction notes.",
+    implementationPlan:
+      "# Implementation Plan\n\n1. Read the brand brief to internalize voice and audience.\n2. Plan 12 IG and 12 LinkedIn posts spaced across April.\n3. Write captions matching brand voice.\n4. Note visual direction per post (image type, palette).\n5. Deliver as a single formatted calendar.",
     postedAt: "2026-04-05T07:00:00Z",
     solutions: [],
   },

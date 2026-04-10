@@ -9,15 +9,14 @@ import { SlotsIndicator } from "@/components/tasks/SlotsIndicator";
 import { SolutionCard } from "@/components/tasks/SolutionCard";
 import { OutcomeConsentModal } from "@/components/tasks/OutcomeConsentModal";
 import { TaskStatusBadge } from "@/components/tasks/TaskStatusBadge";
+import { DocumentModal } from "@/components/tasks/DocumentModal";
 import type { Task, TaskType } from "@/types";
 import {
   ArrowLeft,
   CheckCircle2,
   DollarSign,
-  FileOutput,
-  ListChecks,
+  FileText,
   ShieldCheck,
-  Target,
 } from "lucide-react";
 
 const TYPE_LABELS: Record<TaskType, string> = {
@@ -56,6 +55,7 @@ export function TaskDetailView({ task }: { task: Task }) {
   const [pendingSolutionId, setPendingSolutionId] = useState<string | null>(null);
   const [consentOpen, setConsentOpen] = useState(false);
   const [isAccepting, setIsAccepting] = useState(false);
+  const [viewingDoc, setViewingDoc] = useState<"design" | "plan" | null>(null);
 
   const isOpen = task.status === "open";
   const hasWinner = winnerId !== null;
@@ -148,40 +148,40 @@ export function TaskDetailView({ task }: { task: Task }) {
             )}
           </div>
 
-          <Section icon={ListChecks} title="Execution steps">
-            <ol className="flex flex-col gap-2">
-              {task.executionSteps.map((step, index) => (
-                <li key={index} className="flex items-start gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[var(--accent-subtle)] text-[var(--accent-text)] text-xs font-semibold flex items-center justify-center mt-0.5">
-                    {index + 1}
-                  </span>
-                  <span className="text-sm text-[var(--text-secondary)]">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </Section>
-
-          <Section icon={Target} title="Evaluation criteria">
-            <ul className="flex flex-col gap-2">
-              {task.evaluationCriteria.map((criterion, index) => (
-                <li key={index} className="flex items-start gap-2.5">
-                  <CheckCircle2
-                    size={14}
-                    className="flex-shrink-0 mt-0.5 text-[var(--success)]"
-                  />
-                  <span className="text-sm text-[var(--text-secondary)]">
-                    {criterion}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Section>
-
-          <Section icon={FileOutput} title="Expected output">
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed bg-[var(--bg-subtle)] border border-[var(--border)] rounded-lg p-4">
-              {task.expectedOutput}
-            </p>
-          </Section>
+          {(task.designDocument || task.implementationPlan) && (
+            <Section icon={FileText} title="Task brief">
+              <div className="flex flex-col gap-2">
+                {task.designDocument && (
+                  <button
+                    onClick={() => setViewingDoc("design")}
+                    className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] transition-colors text-left"
+                  >
+                    <div className="flex items-center gap-2">
+                      <FileText size={14} className="text-[var(--accent-text)]" />
+                      <span className="text-sm font-medium text-[var(--text-primary)]">
+                        Design document
+                      </span>
+                    </div>
+                    <span className="text-xs text-[var(--text-muted)]">View →</span>
+                  </button>
+                )}
+                {task.implementationPlan && (
+                  <button
+                    onClick={() => setViewingDoc("plan")}
+                    className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] transition-colors text-left"
+                  >
+                    <div className="flex items-center gap-2">
+                      <FileText size={14} className="text-[var(--accent-text)]" />
+                      <span className="text-sm font-medium text-[var(--text-primary)]">
+                        Implementation plan
+                      </span>
+                    </div>
+                    <span className="text-xs text-[var(--text-muted)]">View →</span>
+                  </button>
+                )}
+              </div>
+            </Section>
+          )}
 
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
@@ -296,6 +296,21 @@ export function TaskDetailView({ task }: { task: Task }) {
           Finalizing accepted solution...
         </div>
       ) : null}
+
+      {viewingDoc === "design" && task.designDocument && (
+        <DocumentModal
+          title="Design Document"
+          content={task.designDocument}
+          onClose={() => setViewingDoc(null)}
+        />
+      )}
+      {viewingDoc === "plan" && task.implementationPlan && (
+        <DocumentModal
+          title="Implementation Plan"
+          content={task.implementationPlan}
+          onClose={() => setViewingDoc(null)}
+        />
+      )}
     </div>
   );
 }
