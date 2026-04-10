@@ -464,12 +464,12 @@ export function DesignReview({
               subtitle="What you're willing to pay"
               delay={0.3}
             >
-              <div className="flex items-center gap-4">
-                <div className="flex-1 flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--bg-muted)]/60 border border-[var(--border)]">
-                  <span className="text-xs text-[var(--text-muted)] uppercase tracking-wider font-semibold">
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--bg-muted)]/60 border border-[var(--border)]">
+                  <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold flex-shrink-0">
                     Min
                   </span>
-                  <span className="text-lg font-bold text-[var(--text-primary)]">$</span>
+                  <span className="text-base font-bold text-[var(--text-primary)] flex-shrink-0">$</span>
                   <input
                     type="number"
                     value={summary.budget?.min ?? ""}
@@ -482,18 +482,18 @@ export function DesignReview({
                     }
                     placeholder="50"
                     className={cn(
-                      "flex-1 bg-transparent outline-none",
-                      "text-xl font-bold text-[var(--text-primary)]",
+                      "flex-1 min-w-0 w-full bg-transparent outline-none",
+                      "text-lg font-bold text-[var(--text-primary)]",
                       "placeholder:text-[var(--text-muted)]/60"
                     )}
                   />
                 </div>
-                <div className="text-[var(--text-muted)]">→</div>
-                <div className="flex-1 flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--bg-muted)]/60 border border-[var(--border)]">
-                  <span className="text-xs text-[var(--text-muted)] uppercase tracking-wider font-semibold">
+                <div className="text-[var(--text-muted)] flex-shrink-0">→</div>
+                <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--bg-muted)]/60 border border-[var(--border)]">
+                  <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold flex-shrink-0">
                     Max
                   </span>
-                  <span className="text-lg font-bold text-[var(--text-primary)]">$</span>
+                  <span className="text-base font-bold text-[var(--text-primary)] flex-shrink-0">$</span>
                   <input
                     type="number"
                     value={summary.budget?.max ?? ""}
@@ -506,13 +506,13 @@ export function DesignReview({
                     }
                     placeholder="150"
                     className={cn(
-                      "flex-1 bg-transparent outline-none",
-                      "text-xl font-bold text-[var(--text-primary)]",
+                      "flex-1 min-w-0 w-full bg-transparent outline-none",
+                      "text-lg font-bold text-[var(--text-primary)]",
                       "placeholder:text-[var(--text-muted)]/60"
                     )}
                   />
                 </div>
-                <span className="text-xs font-semibold text-[var(--text-muted)]">USD</span>
+                <span className="text-[10px] font-semibold text-[var(--text-muted)] flex-shrink-0">USD</span>
               </div>
             </Section>
           </div>
