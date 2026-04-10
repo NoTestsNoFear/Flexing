@@ -1,12 +1,19 @@
 # Project Docs
 
-This folder now includes both product docs and infrastructure handoff docs.
+This folder includes product docs, infrastructure handoff docs, and a
+codebase-level context primer.
 
-If you are picking the project back up after a gap, start here, then read the two infrastructure docs:
+**If you are a coding agent new to this repo, read
+[Codebase Overview](codebase-overview.md) first.** It is the fastest way to
+understand the guided task-creation flow, the API surface, the backend
+layering, and where to look for each concern.
 
-1. [Supabase Database](infrastructure/supabase-database.md)
-2. [Vercel Deployment](infrastructure/vercel-deployment.md)
-3. [Auth And Access](infrastructure/auth-and-access.md)
+After that, if you are picking the project back up after a gap:
+
+1. [Codebase Overview](codebase-overview.md)
+2. [Supabase Database](infrastructure/supabase-database.md)
+3. [Vercel Deployment](infrastructure/vercel-deployment.md)
+4. [Auth And Access](infrastructure/auth-and-access.md)
 
 ## Current State Snapshot
 
