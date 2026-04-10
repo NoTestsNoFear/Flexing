@@ -22,6 +22,16 @@ interface DiscoveryChatProps {
   disabled?: boolean;
 }
 
+/** Strip control tags (<progress />, <options>…</options>, <ready />) from displayed content. */
+function stripControlTags(content: string): string {
+  return content
+    .replace(/<progress\s+[^/]*\/>/g, "")
+    .replace(/<options>[\s\S]*?<\/options>/g, "")
+    .replace(/<ready\s*\/?>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /** Parse <options>...</options> from assistant content */
 function parseOptions(content: string): string[] | null {
   const match = content.match(/<options>([\s\S]*?)<\/options>/);
@@ -118,7 +128,11 @@ export function DiscoveryChat({
             {messages.map((msg, i) => (
               <ChatMessageComponent
                 key={msg.id}
-                message={msg}
+                message={
+                  msg.role === "assistant"
+                    ? { ...msg, content: stripControlTags(msg.content) }
+                    : msg
+                }
                 isStreaming={
                   isLoading && i === messages.length - 1 && msg.role === "assistant"
                 }
