@@ -36,23 +36,35 @@ function hasReadyTag(content: string): boolean {
   return /<ready\s*\/?>/.test(content);
 }
 
+/** Strip inline markdown (bold, italic, code, links) so plain-text fields read naturally. */
+function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, "$1")
+    .replace(/(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .trim();
+}
+
 function extractSection(md: string, name: string): string {
   const re = new RegExp(`##\\s+${name}\\s*\\n([\\s\\S]*?)(?=\\n##\\s+|$)`, "i");
   const m = md.match(re);
-  return m ? m[1].trim() : "";
+  return m ? stripInlineMarkdown(m[1].trim()) : "";
 }
 
 function extractBullets(section: string): string[] {
   return section
     .split("\n")
-    .map((l) => l.replace(/^\s*(?:[-*]|\d+\.)\s*/, "").trim())
+    .map((l) => stripInlineMarkdown(l.replace(/^\s*(?:[-*]|\d+\.)\s*/, "").trim()))
     .filter(Boolean);
 }
 
 /** Parse a markdown design document into the editable DesignSummary shape. */
 function parseDesignToSummary(md: string): DesignSummary {
   const titleMatch = md.match(/^#\s+(.+?)\s*$/m);
-  const title = titleMatch ? titleMatch[1].trim() : "Untitled task";
+  const title = titleMatch ? stripInlineMarkdown(titleMatch[1].trim()) : "Untitled task";
 
   const overview = extractSection(md, "Overview");
   const typeRaw = extractSection(md, "Type").toLowerCase();
