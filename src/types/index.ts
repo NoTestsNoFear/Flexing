@@ -98,9 +98,8 @@ export interface Task {
   budget?: TaskBudget;
   slotsTotal: number;
   slotsFilled: number;
-  executionSteps: string[];
-  evaluationCriteria: string[];
-  expectedOutput: string;
+  designDocument?: string;
+  implementationPlan?: string;
   postedAt: string; // ISO string
   solutions: Solution[];
   imageUrl?: string;
@@ -116,9 +115,8 @@ export interface TaskPlan {
   title: string;
   description: string;
   type: TaskType;
-  executionSteps: string[];
-  evaluationCriteria: string[];
-  expectedOutput: string;
+  designDocument: string;
+  implementationPlan: string;
   budget?: TaskBudget;
 }
 

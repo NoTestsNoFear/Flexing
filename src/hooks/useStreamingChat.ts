@@ -18,7 +18,7 @@ interface UseStreamingChatReturn {
   messages: ChatMessage[];
   isLoading: boolean;
   error: string | null;
-  sendMessage: (content: string) => Promise<void>;
+  sendMessage: (content: string, mode?: "discovery" | "generate") => Promise<void>;
   reset: () => void;
 }
 
@@ -37,7 +37,7 @@ export function useStreamingChat({
   const abortRef = useRef<AbortController | null>(null);
 
   const sendMessage = useCallback(
-    async (content: string) => {
+    async (content: string, mode: "discovery" | "generate" = "discovery") => {
       if (isLoading || !content.trim()) return;
 
       const userMessage: ChatMessage = {
@@ -53,7 +53,13 @@ export function useStreamingChat({
         content: "",
       };
 
-      setMessages((prev) => [...prev, userMessage, assistantMessage]);
+      // For generate mode, don't add the user message to display
+      if (mode === "discovery") {
+        setMessages((prev) => [...prev, userMessage, assistantMessage]);
+      } else {
+        setMessages((prev) => [...prev, assistantMessage]);
+      }
+
       setIsLoading(true);
       setError(null);
 
@@ -69,7 +75,7 @@ export function useStreamingChat({
         const res = await fetch(api, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: history }),
+          body: JSON.stringify({ messages: history, mode }),
           signal: abortRef.current.signal,
         });
 

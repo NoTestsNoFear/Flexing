@@ -11,9 +11,8 @@ describe("task validation", () => {
       title: "Analyze churn drivers",
       description: "Review the dataset and explain the top churn drivers.",
       type: "data-analysis",
-      executionSteps: ["Inspect the data", "Summarize findings"],
-      evaluationCriteria: ["Actionable", "Clear"],
-      expectedOutput: "Markdown report",
+      designDocument: "# Analyze churn drivers\n\n## Overview\nReview the dataset and identify top churn drivers.",
+      implementationPlan: "1. Inspect the data.\n2. Summarize findings in a Markdown report.",
       budget: { min: 100, max: 250, currency: "USD" },
     });
 
@@ -25,9 +24,8 @@ describe("task validation", () => {
       title: "",
       description: "",
       type: "data-analysis",
-      executionSteps: [],
-      evaluationCriteria: [],
-      expectedOutput: "",
+      designDocument: "",
+      implementationPlan: "",
     });
 
     expect(result.success).toBe(false);

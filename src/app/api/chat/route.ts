@@ -1,13 +1,19 @@
 import { createTextStreamResponse, streamText } from "ai";
-import { TASK_CREATION_SYSTEM_PROMPT } from "@/lib/task-creation-prompt";
+import { TASK_DISCOVERY_SYSTEM_PROMPT } from "@/lib/task-discovery-prompt";
+import { buildDocumentGenerationPrompt } from "@/lib/task-document-generation-prompt";
 import { getOpenRouterClient, OPENROUTER_MODEL } from "@/lib/server/openrouter";
 
 export const runtime = "edge";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
+};
+
+type RequestBody = {
+  messages: ChatMessage[];
+  mode?: "discovery" | "generate";
 };
 
 function isChatMessageArray(value: unknown): value is ChatMessage[] {
@@ -26,14 +32,13 @@ function isChatMessageArray(value: unknown): value is ChatMessage[] {
 }
 
 export async function POST(req: Request) {
-  let messages: ChatMessage[];
+  let body: RequestBody;
 
   try {
-    const body = await req.json();
+    body = await req.json();
     if (!isChatMessageArray(body.messages)) {
       throw new Error("Invalid messages");
     }
-    messages = body.messages;
   } catch {
     return new Response(
       JSON.stringify({ error: "Invalid request body." }),
@@ -52,11 +57,34 @@ export async function POST(req: Request) {
     );
   }
 
+  const mode = body.mode ?? "discovery";
+
+  let systemPrompt: string;
+  if (mode === "generate") {
+    const conversationSummary = body.messages
+      .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`)
+      .join("\n\n");
+    systemPrompt = buildDocumentGenerationPrompt(conversationSummary);
+  } else {
+    systemPrompt = TASK_DISCOVERY_SYSTEM_PROMPT;
+  }
+
+  const messages =
+    mode === "generate"
+      ? [
+          {
+            role: "user" as const,
+            content:
+              "Generate the design and implementation plan documents based on the conversation above.",
+          },
+        ]
+      : body.messages;
+
   // Use .chat() explicitly — openrouter() defaults to the Responses API which
   // OpenRouter does not support. .chat() forces the Chat Completions endpoint.
   const result = streamText({
     model: openrouter.chat(OPENROUTER_MODEL),
-    system: TASK_CREATION_SYSTEM_PROMPT,
+    system: systemPrompt,
     messages,
   });
 

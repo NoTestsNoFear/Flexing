@@ -453,13 +453,14 @@ async function seedTasks(client: PoolClient) {
           budget_max,
           budget_currency,
           slots_total,
-          expected_output,
+          design_document,
+          implementation_plan,
           image_url,
           accepted_submission_id,
           published_at
         )
         values (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
         )
       `,
       [
@@ -474,32 +475,13 @@ async function seedTasks(client: PoolClient) {
         task.budget?.max ?? null,
         task.budget?.currency ?? "USD",
         task.slotsTotal,
-        task.expectedOutput,
+        task.designDocument ?? null,
+        task.implementationPlan ?? null,
         task.imageUrl ?? null,
         null,
         task.postedAt,
       ]
     );
-
-    for (const [index, step] of task.executionSteps.entries()) {
-      await client.query(
-        `
-          insert into public.task_execution_steps (task_id, position, content)
-          values ($1, $2, $3)
-        `,
-        [task.id, index, step]
-      );
-    }
-
-    for (const [index, criterion] of task.evaluationCriteria.entries()) {
-      await client.query(
-        `
-          insert into public.task_evaluation_criteria (task_id, position, content)
-          values ($1, $2, $3)
-        `,
-        [task.id, index, criterion]
-      );
-    }
 
     for (const solution of task.solutions) {
       await client.query(
@@ -596,9 +578,9 @@ async function seedTasks(client: PoolClient) {
         task.title,
         task.description,
         task.type,
-        JSON.stringify(task.executionSteps),
-        JSON.stringify(task.evaluationCriteria),
-        task.expectedOutput,
+        "[]",
+        "[]",
+        task.designDocument ?? "",
         task.budget?.min ?? null,
         task.budget?.max ?? null,
         task.budget?.currency ?? "USD",

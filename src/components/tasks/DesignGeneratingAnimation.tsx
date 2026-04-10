@@ -5,14 +5,14 @@ import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const LABELS = [
-  "Understanding your request\u2026",
-  "Structuring steps\u2026",
-  "Defining criteria\u2026",
-  "Reviewing plan\u2026",
-  "Finalizing\u2026",
+  "Analyzing your requirements…",
+  "Drafting the design…",
+  "Mapping out the approach…",
+  "Defining success criteria…",
+  "Building implementation plan…",
+  "Finalizing documents…",
 ];
 
-// Shimmering placeholder bar — mirrors the skeleton of the review page
 function SkeletonBar({
   width,
   height = "h-3",
@@ -57,25 +57,22 @@ function SkeletonCard({
   );
 }
 
-export function PlanGeneratingAnimation() {
+export function DesignGeneratingAnimation() {
   const [labelIndex, setLabelIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setLabelIndex((i) => (i + 1) % LABELS.length);
-    }, 1600);
+    }, 2000);
     return () => clearInterval(timer);
   }, []);
 
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-3xl mx-auto px-6 py-8 flex flex-col gap-5">
-
-        {/* ── Status header ── */}
+        {/* Status header */}
         <div className="flex items-center gap-3 px-1 mb-1">
-          {/* Spinning orb */}
           <div className="relative w-9 h-9 flex-shrink-0 flex items-center justify-center">
-            {/* Outer arc */}
             <div
               className="absolute inset-0 rounded-full border-2 border-[var(--accent)]"
               style={{
@@ -85,7 +82,6 @@ export function PlanGeneratingAnimation() {
                 borderRightColor: "transparent",
               }}
             />
-            {/* Inner arc */}
             <div
               className="absolute inset-[5px] rounded-full border-[1.5px] border-[var(--accent)]"
               style={{
@@ -94,18 +90,13 @@ export function PlanGeneratingAnimation() {
                 borderBottomColor: "transparent",
               }}
             />
-            {/* Core glow */}
             <div
               className="absolute inset-[10px] rounded-full bg-[var(--accent-subtle)]"
               style={{ animation: "pulse-glow 2s ease-in-out infinite" }}
             />
-            <Sparkles
-              size={11}
-              className="relative z-10 text-[var(--accent-text)]"
-            />
+            <Sparkles size={11} className="relative z-10 text-[var(--accent-text)]" />
           </div>
 
-          {/* Cycling label */}
           <div>
             <p
               key={labelIndex}
@@ -114,81 +105,44 @@ export function PlanGeneratingAnimation() {
             >
               {LABELS[labelIndex]}
             </p>
-            <p className="text-xs text-[var(--text-muted)]">
-              Your plan is being assembled
-            </p>
+            <p className="text-xs text-[var(--text-muted)]">Crafting your design…</p>
           </div>
         </div>
 
-        {/* ── Ghost: Hero card (title + type + description) ── */}
+        {/* Ghost: Overview card */}
         <SkeletonCard className="flex flex-col gap-4">
-          {/* Title */}
           <SkeletonBar width="58%" height="h-7" delay="0s" />
-
-          {/* Type pills */}
           <div className="flex gap-2">
-            {(["62px", "96px", "76px"] as const).map((w, i) => (
-              <div
-                key={i}
-                className="h-6 rounded-full border border-[var(--border)] bg-[var(--bg-muted)]"
-                style={{ width: w }}
-              />
-            ))}
+            <div className="h-6 w-16 rounded-full border border-[var(--border)] bg-[var(--bg-muted)]" />
+            <div className="h-6 w-20 rounded-full border border-[var(--border)] bg-[var(--bg-muted)]" />
           </div>
-
-          {/* Divider */}
           <div className="h-px bg-[var(--border)]" />
-
-          {/* Description lines */}
           <div className="flex flex-col gap-2.5">
             <SkeletonBar width="92%" delay="0.1s" />
             <SkeletonBar width="78%" delay="0.2s" />
-            <SkeletonBar width="85%" delay="0.3s" />
           </div>
         </SkeletonCard>
 
-        {/* ── Ghost: Two-column (Steps + Criteria) ── */}
+        {/* Ghost: Two-column cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-
-          {/* Steps */}
           <SkeletonCard className="flex flex-col gap-3">
-            <SkeletonBar width="45%" height="h-2.5" delay="0.05s" />
-            {[
-              { w: "70%", d: "0.15s" },
-              { w: "55%", d: "0.25s" },
-              { w: "75%", d: "0.35s" },
-              { w: "60%", d: "0.45s" },
-            ].map(({ w, d }, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <div className="w-7 h-7 rounded-full bg-[var(--accent-subtle)] flex-shrink-0" />
-                <SkeletonBar width={w} delay={d} />
-              </div>
-            ))}
+            <SkeletonBar width="40%" height="h-2.5" delay="0.05s" />
+            <SkeletonBar width="85%" delay="0.15s" />
+            <SkeletonBar width="70%" delay="0.25s" />
+            <SkeletonBar width="90%" delay="0.35s" />
           </SkeletonCard>
-
-          {/* Criteria */}
           <SkeletonCard className="flex flex-col gap-3">
-            <SkeletonBar width="45%" height="h-2.5" delay="0.05s" />
-            {[
-              { w: "78%", d: "0.2s" },
-              { w: "62%", d: "0.3s" },
-              { w: "72%", d: "0.4s" },
-            ].map(({ w, d }, i) => (
-              <div key={i} className="flex items-center gap-2.5">
-                <div className="w-4 h-4 rounded-full bg-[var(--bg-muted)] border border-[var(--border)] flex-shrink-0" />
-                <SkeletonBar width={w} delay={d} />
-              </div>
-            ))}
+            <SkeletonBar width="50%" height="h-2.5" delay="0.1s" />
+            <SkeletonBar width="78%" delay="0.2s" />
+            <SkeletonBar width="62%" delay="0.3s" />
           </SkeletonCard>
         </div>
 
-        {/* ── Ghost: Deliverable ── */}
+        {/* Ghost: Budget card */}
         <SkeletonCard className="flex flex-col gap-2.5">
-          <SkeletonBar width="32%" height="h-2.5" delay="0.1s" />
-          <SkeletonBar width="88%" delay="0.2s" />
-          <SkeletonBar width="64%" delay="0.3s" />
+          <SkeletonBar width="25%" height="h-2.5" delay="0.1s" />
+          <SkeletonBar width="45%" delay="0.2s" />
         </SkeletonCard>
-
       </div>
     </div>
   );

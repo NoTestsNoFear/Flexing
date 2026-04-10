@@ -2,7 +2,7 @@ import "server-only";
 import { createOpenAI } from "@ai-sdk/openai";
 import { getOpenRouterEnv } from "@/lib/server/env";
 
-export const OPENROUTER_MODEL = "openai/gpt-4o-mini";
+export const OPENROUTER_MODEL = "anthropic/claude-sonnet-4";
 
 export function getOpenRouterClient() {
   const { OPENROUTER_API_KEY } = getOpenRouterEnv();

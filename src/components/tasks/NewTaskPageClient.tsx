@@ -1,205 +1,118 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef, type ElementType } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { ChatWindow } from "@/components/chat/ChatWindow";
-import { TaskPlanReview } from "@/components/tasks/TaskPlanReview";
-import { PlanGeneratingAnimation } from "@/components/tasks/PlanGeneratingAnimation";
-import { ModeSelectScreen } from "@/components/tasks/ModeSelectScreen";
+import { DiscoveryChat } from "@/components/tasks/DiscoveryChat";
+import { DesignReview, type DesignSummary } from "@/components/tasks/DesignReview";
+import { DesignGeneratingAnimation } from "@/components/tasks/DesignGeneratingAnimation";
 import { useStreamingChat } from "@/hooks/useStreamingChat";
-import { cn } from "@/lib/cn";
-import type { TaskPlan, TaskType, UserProfile } from "@/types";
-import { MessageSquare, ClipboardCheck, CheckCircle2, Sparkles } from "lucide-react";
+import type { TaskType, UserProfile } from "@/types";
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// ─── Types ───────────────────────────────────────────────────────────────────
 
-const EMPTY_PLAN: TaskPlan = {
-  title: "",
-  description: "",
-  type: "content",
-  executionSteps: [],
-  evaluationCriteria: [],
-  expectedOutput: "",
-};
+type Phase = "discovery" | "generating" | "review" | "published";
 
-/** Returns true if the user has entered any meaningful content in the form. */
-function isPlanNonEmpty(plan: TaskPlan): boolean {
-  return (
-    plan.title.trim().length > 0 ||
-    plan.description.trim().length > 0 ||
-    plan.executionSteps.length > 0 ||
-    plan.evaluationCriteria.length > 0 ||
-    plan.expectedOutput.trim().length > 0
-  );
-}
-
-/** Serialize form content into a natural-language opening message for chat. */
-function planToMessage(plan: TaskPlan): string {
-  const parts: string[] = [];
-  if (plan.title.trim()) parts.push(`Task: ${plan.title.trim()}`);
-  if (plan.description.trim()) parts.push(plan.description.trim());
-  if (plan.executionSteps.length > 0) {
-    parts.push(`Steps I have in mind:\n${plan.executionSteps.map((s, i) => `${i + 1}. ${s}`).join("\n")}`);
-  }
-  if (plan.evaluationCriteria.length > 0) {
-    parts.push(`Success looks like:\n${plan.evaluationCriteria.map((c) => `- ${c}`).join("\n")}`);
-  }
-  if (plan.expectedOutput.trim()) {
-    parts.push(`Expected output: ${plan.expectedOutput.trim()}`);
-  }
-  return parts.join("\n\n");
-}
-
-/** Extract a complete plan from <plan>...</plan> tags */
-function extractPlan(content: string): TaskPlan | null {
-  const match = content.match(/<plan>([\s\S]*?)<\/plan>/);
-  if (!match) return null;
-  try {
-    return JSON.parse(match[1].trim()) as TaskPlan;
-  } catch {
-    return null;
-  }
-}
-
-/** Progressively extract fields from a partially-streamed plan JSON. */
-function extractPartialPlan(content: string): Partial<TaskPlan> {
-  const partial: Partial<TaskPlan> = {};
-  const inner = content.replace(/<\/?plan>/g, "");
-  try {
-    const title = inner.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);
-    if (title) partial.title = title[1];
-
-    const type = inner.match(
-      /"type"\s*:\s*"(content|data-analysis|automation|research|workflow)"/
-    );
-    if (type) partial.type = type[1] as TaskType;
-
-    const desc = inner.match(/"description"\s*:\s*"((?:[^"\\]|\\.)+)"(?=\s*[,}])/);
-    if (desc) partial.description = desc[1];
-
-    const output = inner.match(/"expectedOutput"\s*:\s*"((?:[^"\\]|\\.)+)"(?=\s*[,}])/);
-    if (output) partial.expectedOutput = output[1];
-
-    const steps = inner.match(/"executionSteps"\s*:\s*(\[[\s\S]*?\])(?=\s*[,}])/);
-    if (steps) {
-      try { partial.executionSteps = JSON.parse(steps[1]); } catch { /* incomplete */ }
-    }
-
-    const criteria = inner.match(/"evaluationCriteria"\s*:\s*(\[[\s\S]*?\])(?=\s*[,}])/);
-    if (criteria) {
-      try { partial.evaluationCriteria = JSON.parse(criteria[1]); } catch { /* incomplete */ }
-    }
-  } catch { /* ignore parse errors mid-stream */ }
-  return partial;
-}
-
-// ─── Phase indicator ──────────────────────────────────────────────────────────
-
-type Phase = "select" | "chat" | "form" | "review" | "published";
-
-// Maps internal phases to the 4 user-visible steps
-type DisplayStep = "start" | "describe" | "review" | "done";
-
-const DISPLAY_STEPS: { id: DisplayStep; label: string; icon: ElementType }[] = [
-  { id: "start",    label: "Start",    icon: Sparkles      },
-  { id: "describe", label: "Describe", icon: MessageSquare },
-  { id: "review",   label: "Review",   icon: ClipboardCheck },
-  { id: "done",     label: "Done",     icon: CheckCircle2  },
+const VALID_TASK_TYPES: TaskType[] = [
+  "content",
+  "data-analysis",
+  "automation",
+  "research",
+  "workflow",
 ];
 
-function toDisplayStep(phase: Phase): DisplayStep {
-  if (phase === "select") return "start";
-  if (phase === "chat" || phase === "form") return "describe";
-  if (phase === "review") return "review";
-  return "done";
+// ─── Parsing helpers ─────────────────────────────────────────────────────────
+
+function extractDesign(content: string): string | null {
+  const match = content.match(/<design>([\s\S]*?)<\/design>/);
+  return match ? match[1].trim() : null;
 }
 
-function PhaseIndicator({ current }: { current: Phase }) {
-  const currentStep = toDisplayStep(current);
-  const currentIndex = DISPLAY_STEPS.findIndex((s) => s.id === currentStep);
-  return (
-    <div className="flex items-center gap-2">
-      {DISPLAY_STEPS.map((step, i) => {
-        const Icon = step.icon;
-        const done = i < currentIndex;
-        const active = i === currentIndex;
-        return (
-          <div key={step.id} className="flex items-center gap-1.5">
-            {i > 0 && (
-              <div className={cn("w-6 h-px", done ? "bg-[var(--accent)]" : "bg-[var(--border)]")} />
-            )}
-            <div className="flex items-center gap-1">
-              <div
-                className={cn(
-                  "w-5 h-5 rounded-full flex items-center justify-center transition-colors",
-                  done   && "bg-[var(--accent)] text-white",
-                  active && "bg-[var(--accent-subtle)] text-[var(--accent-text)] ring-2 ring-[var(--accent)]",
-                  !done && !active && "bg-[var(--bg-muted)] text-[var(--text-muted)]"
-                )}
-              >
-                <Icon size={11} />
-              </div>
-              <span
-                className={cn(
-                  "text-xs hidden sm:block",
-                  active ? "font-medium text-[var(--text-primary)]" : "text-[var(--text-muted)]"
-                )}
-              >
-                {step.label}
-              </span>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+function extractImplementationPlan(content: string): string | null {
+  const match = content.match(/<implementation_plan>([\s\S]*?)<\/implementation_plan>/);
+  return match ? match[1].trim() : null;
 }
 
-// ─── Switch-to-chat dialog ────────────────────────────────────────────────────
-
-interface SwitchDialogProps {
-  onYes: () => void;
-  onNo: () => void;
-  onCancel: () => void;
+function hasReadyTag(content: string): boolean {
+  return /<ready\s*\/?>/.test(content);
 }
 
-function SwitchDialog({ onYes, onNo, onCancel }: SwitchDialogProps) {
-  return (
-    <div
-      className={cn(
-        "mx-6 mb-4 flex flex-col sm:flex-row items-start sm:items-center gap-3",
-        "rounded-xl border border-[var(--accent)] bg-[var(--accent-subtle)] px-4 py-3"
-      )}
-      style={{ animation: "phase-fade-in 0.2s ease both" }}
-    >
-      <p className="flex-1 text-sm text-[var(--accent-text)]">
-        I see you&apos;ve started filling things out. Want me to use that as a starting point?
-      </p>
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <button
-          onClick={onYes}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
-        >
-          Yes, use my notes
-        </button>
-        <button
-          onClick={onNo}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] transition-colors"
-        >
-          Start fresh
-        </button>
-        <button
-          onClick={onCancel}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
-        >
-          Cancel
-        </button>
-      </div>
-    </div>
-  );
+function extractSection(md: string, name: string): string {
+  const re = new RegExp(`##\\s+${name}\\s*\\n([\\s\\S]*?)(?=\\n##\\s+|$)`, "i");
+  const m = md.match(re);
+  return m ? m[1].trim() : "";
 }
 
-// ─── Published checkmark ──────────────────────────────────────────────────────
+function extractBullets(section: string): string[] {
+  return section
+    .split("\n")
+    .map((l) => l.replace(/^\s*(?:[-*]|\d+\.)\s*/, "").trim())
+    .filter(Boolean);
+}
+
+/** Parse a markdown design document into the editable DesignSummary shape. */
+function parseDesignToSummary(md: string): DesignSummary {
+  const titleMatch = md.match(/^#\s+(.+?)\s*$/m);
+  const title = titleMatch ? titleMatch[1].trim() : "Untitled task";
+
+  const overview = extractSection(md, "Overview");
+  const typeRaw = extractSection(md, "Type").toLowerCase();
+  const type = VALID_TASK_TYPES.find((t) => typeRaw.includes(t)) ?? "content";
+
+  const approach = extractBullets(extractSection(md, "Approach"));
+  const requirements = extractBullets(extractSection(md, "Requirements"));
+  const successCriteria = extractBullets(extractSection(md, "Success Criteria"));
+  const deliverable = extractSection(md, "Deliverable");
+
+  const budgetText = extractSection(md, "Budget");
+  const budgetMatch = budgetText.match(/\$?(\d+)\s*(?:-|–|—|to)\s*\$?(\d+)/i);
+  const budget = budgetMatch
+    ? { min: Number(budgetMatch[1]), max: Number(budgetMatch[2]), currency: "USD" as const }
+    : undefined;
+
+  return {
+    title,
+    type,
+    overview,
+    approach,
+    requirements,
+    successCriteria,
+    deliverable,
+    budget,
+  };
+}
+
+/** Serialize the editable summary back to a design.md string. */
+function summaryToDesignMarkdown(s: DesignSummary): string {
+  const lines: string[] = [`# ${s.title}`, "", "## Overview", s.overview, ""];
+  lines.push("## Type", s.type, "");
+  lines.push("## Approach");
+  s.approach.forEach((a, i) => lines.push(`${i + 1}. ${a}`));
+  lines.push("", "## Requirements");
+  s.requirements.forEach((r) => lines.push(`- ${r}`));
+  lines.push("", "## Success Criteria");
+  s.successCriteria.forEach((c) => lines.push(`- ${c}`));
+  lines.push("", "## Deliverable", s.deliverable, "");
+  if (s.budget) {
+    lines.push("## Budget", `$${s.budget.min}-$${s.budget.max} USD`, "");
+  }
+  return lines.join("\n");
+}
+
+/** Read a full SSE-like text stream from /api/chat and return the accumulated body. */
+async function readTextStream(res: Response): Promise<string> {
+  if (!res.ok || !res.body) throw new Error("Stream failed");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let accumulated = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    accumulated += decoder.decode(value, { stream: true });
+  }
+  return accumulated;
+}
+
+// ─── Published checkmark ─────────────────────────────────────────────────────
 
 function PublishedScreen() {
   return (
@@ -226,28 +139,75 @@ function PublishedScreen() {
   );
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
-
-const SUGGESTED_PROMPTS = [
-  "Analyze my Q1 sales data and summarize trends",
-  "Write 5 blog posts for my SaaS startup",
-  "Automate my weekly reporting workflow",
-  "Research my top 10 competitors",
-];
+// ─── Main component ──────────────────────────────────────────────────────────
 
 export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>("select");
-  const [plan, setPlan] = useState<TaskPlan | null>(null);
-  // Tracks form content when in "form" phase so we can detect if it's dirty
-  const [formPlan, setFormPlan] = useState<TaskPlan>(EMPTY_PLAN);
-  const [showSwitchDialog, setShowSwitchDialog] = useState(false);
+  const [phase, setPhase] = useState<Phase>("discovery");
+  const [summary, setSummary] = useState<DesignSummary | null>(null);
+  const [designDocument, setDesignDocument] = useState<string>("");
+  const [implementationPlan, setImplementationPlan] = useState<string>("");
   const [publishing, setPublishing] = useState(false);
   const [refining, setRefining] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
   const [publishedTaskId, setPublishedTaskId] = useState<string | null>(null);
-  const pendingChatMessageRef = useRef<string | null>(null);
 
-  // Redirect after the published checkmark animation plays
+  const regenTimerRef = useRef<number | null>(null);
+  const skipNextRegenRef = useRef(false);
+  const didStartGenerateRef = useRef(false);
+
+  // Discovery streaming — DiscoveryChat reads messages/progress from here.
+  const handleDiscoveryFinish = useCallback((message: { content: string }) => {
+    if (hasReadyTag(message.content)) {
+      setPhase("generating");
+    }
+  }, []);
+
+  const discovery = useStreamingChat({
+    api: "/api/chat",
+    onFinish: handleDiscoveryFinish,
+  });
+
+  // When we enter the generating phase, fire the one-shot document generation.
+  useEffect(() => {
+    if (phase !== "generating") {
+      didStartGenerateRef.current = false;
+      return;
+    }
+    if (didStartGenerateRef.current) return;
+    didStartGenerateRef.current = true;
+
+    void (async () => {
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "generate",
+            messages: discovery.messages.map(({ role, content }) => ({ role, content })),
+          }),
+        });
+        const accumulated = await readTextStream(res);
+        const design = extractDesign(accumulated);
+        const plan = extractImplementationPlan(accumulated);
+        if (design && plan) {
+          skipNextRegenRef.current = true;
+          setDesignDocument(design);
+          setImplementationPlan(plan);
+          setSummary(parseDesignToSummary(design));
+          setPhase("review");
+        } else {
+          // Parsing failed — drop back to discovery so the user can retry.
+          setPhase("discovery");
+        }
+      } catch (err) {
+        console.error("Design generation failed:", err);
+        setPhase("discovery");
+      }
+    })();
+  }, [phase, discovery.messages]);
+
+  // Redirect after the published checkmark animation plays.
   useEffect(() => {
     if (phase === "published" && publishedTaskId) {
       const timer = setTimeout(() => {
@@ -258,133 +218,78 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
     }
   }, [phase, publishedTaskId, router]);
 
-  const handleFinish = useCallback((message: { content: string }) => {
-    const extracted = extractPlan(message.content);
-    if (extracted) {
-      setPlan(extracted);
-      setPhase("review");
-    }
-  }, []);
-
-  const { messages, isLoading, error, sendMessage, reset } = useStreamingChat({
-    api: "/api/chat",
-    onFinish: handleFinish,
-  });
-
-  // Send a pending message once the chat phase is mounted
+  // Debounced implementation-plan regeneration when the user edits the summary inline.
   useEffect(() => {
-    if (phase === "chat" && pendingChatMessageRef.current) {
-      const msg = pendingChatMessageRef.current;
-      pendingChatMessageRef.current = null;
-      sendMessage(msg);
+    if (phase !== "review" || !summary) return;
+    if (skipNextRegenRef.current) {
+      skipNextRegenRef.current = false;
+      return;
     }
-  }, [phase, sendMessage]);
+    if (regenTimerRef.current) window.clearTimeout(regenTimerRef.current);
+    regenTimerRef.current = window.setTimeout(() => {
+      void triggerPlanRegeneration();
+    }, 1000);
+    return () => {
+      if (regenTimerRef.current) window.clearTimeout(regenTimerRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summary, phase]);
 
-  // ── Mode selection ──────────────────────────────────────────────────────────
-
-  function handleModeSelect(mode: "ai" | "manual") {
-    setShowSwitchDialog(false);
-    if (mode === "ai") {
-      setPhase("chat");
-    } else {
-      setFormPlan(EMPTY_PLAN);
-      setPlan(null);
-      setPhase("form");
-    }
-  }
-
-  // ── Form → Chat switching ───────────────────────────────────────────────────
-
-  function handleSwitchToChatFromForm() {
-    if (isPlanNonEmpty(formPlan)) {
-      setShowSwitchDialog(true);
-    } else {
-      setPhase("chat");
-    }
-  }
-
-  function handleSwitchDialogYes() {
-    setShowSwitchDialog(false);
-    pendingChatMessageRef.current = planToMessage(formPlan);
-    setPhase("chat");
-  }
-
-  function handleSwitchDialogNo() {
-    setShowSwitchDialog(false);
-    reset();
-    setPhase("chat");
-  }
-
-  function handleSwitchDialogCancel() {
-    setShowSwitchDialog(false);
-  }
-
-  // ── Chat → Form switching ───────────────────────────────────────────────────
-
-  function handleSwitchToFormFromChat() {
-    reset(); // abort any in-flight stream so handleFinish can't hijack the form phase
-    setShowSwitchDialog(false);
-    setPhase("form");
-    setFormPlan(EMPTY_PLAN);
-    setPlan(null);
-  }
-
-  // ── Review ──────────────────────────────────────────────────────────────────
-
-  function handleRevise() {
-    setPhase("chat");
-    setPlan(null);
-  }
-
-  // ── Publish ─────────────────────────────────────────────────────────────────
-
-  async function handlePublish(finalPlan: TaskPlan) {
-    setPublishing(true);
+  async function triggerPlanRegeneration() {
+    if (!summary) return;
+    setRegenerating(true);
     try {
-      const response = await fetch("/api/tasks", {
+      const updatedDesign = summaryToDesignMarkdown(summary);
+      setDesignDocument(updatedDesign);
+      const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(finalPlan),
+        body: JSON.stringify({
+          mode: "generate",
+          messages: [
+            {
+              role: "user",
+              content: `The user edited the design directly. Here is the updated design document:\n\n${updatedDesign}\n\nKeep <design> exactly as above and regenerate <implementation_plan> to match.`,
+            },
+          ],
+        }),
       });
-      if (!response.ok) throw new Error("Failed to publish task.");
-      const payload = (await response.json()) as { data: { id: string } };
-      setPublishedTaskId(payload.data.id);
-      setPhase("published");
+      const accumulated = await readTextStream(res);
+      const plan = extractImplementationPlan(accumulated);
+      if (plan) setImplementationPlan(plan);
+    } catch (err) {
+      console.error("Plan regeneration failed:", err);
     } finally {
-      setPublishing(false);
+      setRegenerating(false);
     }
   }
 
-  // ── AI Refinement ───────────────────────────────────────────────────────────
-
   async function handleRefine(request: string) {
-    if (!plan || refining) return;
+    if (!summary || refining) return;
     setRefining(true);
-    const msg =
-      `Here is the current task plan:\n\n${JSON.stringify(plan, null, 2)}\n\n` +
-      `Update it based on this request: "${request}"\n\n` +
-      `Output only the updated plan in <plan> tags. No other text before or after.`;
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [{ role: "user", content: msg }] }),
+        body: JSON.stringify({
+          mode: "generate",
+          messages: [
+            {
+              role: "user",
+              content: `Here is the current design document:\n\n${designDocument}\n\nHere is the current implementation plan:\n\n${implementationPlan}\n\nUser refinement request: "${request}"\n\nOutput the updated <design> and <implementation_plan>.`,
+            },
+          ],
+        }),
       });
-      if (!res.ok || !res.body) return;
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let accumulated = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        accumulated += decoder.decode(value, { stream: true });
-        const partial = extractPartialPlan(accumulated);
-        if (Object.keys(partial).length > 0) {
-          setPlan((prev) => (prev ? { ...prev, ...partial } : prev));
-        }
+      const accumulated = await readTextStream(res);
+      const design = extractDesign(accumulated);
+      const plan = extractImplementationPlan(accumulated);
+      if (design) {
+        skipNextRegenRef.current = true;
+        setDesignDocument(design);
+        setSummary(parseDesignToSummary(design));
       }
-      const finalPlan = extractPlan(accumulated);
-      if (finalPlan) setPlan(finalPlan);
+      if (plan) setImplementationPlan(plan);
     } catch (err) {
       console.error("Refinement failed:", err);
     } finally {
@@ -392,120 +297,96 @@ export function NewTaskPageClient({ viewer }: { viewer: UserProfile }) {
     }
   }
 
-  // ── Render ───────────────────────────────────────────────────────────────────
-
-  const isPlanGenerating =
-    isLoading &&
-    messages[messages.length - 1]?.role === "assistant" &&
-    messages[messages.length - 1]?.content.includes("<plan>");
+  async function handlePublish() {
+    if (!summary) return;
+    setPublishing(true);
+    try {
+      const payload = {
+        title: summary.title,
+        description: summary.overview,
+        type: summary.type,
+        designDocument,
+        implementationPlan,
+        budget: summary.budget,
+      };
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) throw new Error("Failed to publish task.");
+      const body = (await response.json()) as { data: { id: string } };
+      setPublishedTaskId(body.data.id);
+      setPhase("published");
+    } catch (err) {
+      console.error("Publish failed:", err);
+    } finally {
+      setPublishing(false);
+    }
+  }
 
   return (
     <div className="flex flex-col" style={{ height: "calc(100vh - 56px)" }}>
-
-      {/* ── Top bar ── */}
+      {/* Top bar */}
       <div className="flex-shrink-0 flex items-center justify-between px-5 py-3 border-b border-[var(--border)] bg-[var(--bg-card)]">
         <div className="min-w-0">
-          <h1 className="text-sm font-semibold text-[var(--text-primary)] leading-tight">Post a task</h1>
+          <h1 className="text-sm font-semibold text-[var(--text-primary)] leading-tight">
+            Post a task
+          </h1>
           <p className="text-xs text-[var(--text-muted)] truncate">
-            {viewer.activeOrganizationId ? "Posting to your organization" : `Posting as ${viewer.displayName}`}
+            {viewer.activeOrganizationId
+              ? "Posting to your organization"
+              : `Posting as ${viewer.displayName}`}
           </p>
         </div>
-        {/* Hide indicator on select screen */}
-        {phase !== "select" && <PhaseIndicator current={phase} />}
       </div>
 
-      {/* ── Select phase ── */}
-      {phase === "select" && (
+      {/* Discovery */}
+      {phase === "discovery" && (
         <div
           className="flex-1 min-h-0 flex flex-col"
           style={{ animation: "phase-fade-in 0.25s ease both" }}
         >
-          <ModeSelectScreen onSelect={handleModeSelect} />
-        </div>
-      )}
-
-      {/* ── Chat phase ── */}
-      {phase === "chat" && (
-        <div
-          className="flex-1 min-h-0 flex flex-col"
-          style={{ animation: "phase-fade-in 0.25s ease both" }}
-        >
-          {isPlanGenerating ? (
-            <PlanGeneratingAnimation />
-          ) : (
-            <>
-              <ChatWindow
-                messages={messages}
-                isLoading={isLoading}
-                error={error}
-                onSend={sendMessage}
-                disabled={isLoading}
-                suggestedPrompts={messages.length === 0 ? SUGGESTED_PROMPTS : undefined}
-              />
-              <div className="flex-shrink-0 flex items-center justify-between px-4 pb-3">
-                {messages.length > 0 && (
-                  <button
-                    onClick={reset}
-                    className="text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
-                  >
-                    Start over
-                  </button>
-                )}
-                <button
-                  onClick={handleSwitchToFormFromChat}
-                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors ml-auto"
-                >
-                  Fill out myself instead
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* ── Form phase (manual entry) ── */}
-      {phase === "form" && (
-        <div
-          className="flex-1 min-h-0 overflow-hidden flex flex-col"
-          style={{ animation: "phase-fade-in 0.25s ease both" }}
-        >
-          {showSwitchDialog && (
-            <SwitchDialog
-              onYes={handleSwitchDialogYes}
-              onNo={handleSwitchDialogNo}
-              onCancel={handleSwitchDialogCancel}
-            />
-          )}
-          <TaskPlanReview
-            plan={formPlan}
-            onPublish={handlePublish}
-            onRevise={handleSwitchToChatFromForm}
-            onPlanChange={setFormPlan}
-            hideRefine
-            backLabel="Switch to AI chat"
-            isPublishing={publishing}
+          <DiscoveryChat
+            messages={discovery.messages}
+            isLoading={discovery.isLoading}
+            error={discovery.error}
+            onSend={(content) => void discovery.sendMessage(content, "discovery")}
           />
         </div>
       )}
 
-      {/* ── Review phase (AI-generated plan) ── */}
-      {phase === "review" && plan && (
+      {/* Generating */}
+      {phase === "generating" && (
+        <div
+          className="flex-1 min-h-0 flex flex-col"
+          style={{ animation: "phase-fade-in 0.25s ease both" }}
+        >
+          <DesignGeneratingAnimation />
+        </div>
+      )}
+
+      {/* Review */}
+      {phase === "review" && summary && (
         <div
           className="flex-1 min-h-0 overflow-hidden"
           style={{ animation: "phase-fade-in 0.25s ease both" }}
         >
-          <TaskPlanReview
-            plan={plan}
+          <DesignReview
+            summary={summary}
+            designDocument={designDocument}
+            implementationPlan={implementationPlan}
+            onSummaryChange={setSummary}
             onPublish={handlePublish}
-            onRevise={handleRevise}
             onRefine={handleRefine}
             isPublishing={publishing}
             isRefining={refining}
+            isRegenerating={regenerating}
           />
         </div>
       )}
 
-      {/* ── Published phase ── */}
+      {/* Published */}
       {phase === "published" && (
         <div className="flex-1 min-h-0 flex flex-col">
           <PublishedScreen />

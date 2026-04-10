@@ -20,7 +20,8 @@ type TaskRow = {
   budget_max: number | string | null;
   budget_currency: TaskBudget["currency"];
   slots_total: number;
-  expected_output: string;
+  design_document: string | null;
+  implementation_plan: string | null;
   image_url: string | null;
   published_at: string | null;
   accepted_submission_id: string | null;
@@ -33,12 +34,6 @@ type TaskRow = {
   organization_slug: string | null;
   organization_name: string | null;
   organization_description: string | null;
-};
-
-type TaskStepRow = {
-  task_id: string;
-  position: number;
-  content: string;
 };
 
 type SubmissionRow = {
@@ -85,18 +80,6 @@ function createTaskId() {
 
 function createSubmissionId() {
   return `sol-${crypto.randomUUID()}`;
-}
-
-function groupByTaskId(rows: TaskStepRow[]) {
-  const grouped = new Map<string, string[]>();
-
-  for (const row of rows) {
-    const items = grouped.get(row.task_id) ?? [];
-    items[row.position] = row.content;
-    grouped.set(row.task_id, items);
-  }
-
-  return grouped;
 }
 
 function groupLogsBySubmissionId(rows: SubmissionLogRow[]) {
@@ -158,13 +141,9 @@ function mapBudget(row: TaskRow): TaskBudget | undefined {
 
 function mapTasks(
   tasks: TaskRow[],
-  steps: TaskStepRow[],
-  criteria: TaskStepRow[],
   submissions: SubmissionRow[],
   logs: SubmissionLogRow[]
 ) {
-  const stepsByTaskId = groupByTaskId(steps);
-  const criteriaByTaskId = groupByTaskId(criteria);
   const logsBySubmissionId = groupLogsBySubmissionId(logs);
   const solutionsByTaskId = mapSolutions(submissions, logsBySubmissionId);
 
@@ -180,9 +159,8 @@ function mapTasks(
       budget: mapBudget(task),
       slotsTotal: task.slots_total,
       slotsFilled: solutions.length,
-      executionSteps: (stepsByTaskId.get(task.id) ?? []).filter(Boolean),
-      evaluationCriteria: (criteriaByTaskId.get(task.id) ?? []).filter(Boolean),
-      expectedOutput: task.expected_output,
+      designDocument: task.design_document ?? undefined,
+      implementationPlan: task.implementation_plan ?? undefined,
       postedAt: task.published_at ?? new Date().toISOString(),
       solutions,
       imageUrl: task.image_url ?? undefined,
@@ -211,53 +189,31 @@ function mapTasks(
 async function fetchTaskRelations(taskIds: string[]) {
   if (taskIds.length === 0) {
     return {
-      steps: [] as TaskStepRow[],
-      criteria: [] as TaskStepRow[],
       submissions: [] as SubmissionRow[],
       logs: [] as SubmissionLogRow[],
     };
   }
 
-  const [stepsResult, criteriaResult, submissionsResult] = await Promise.all([
-    queryDb<TaskStepRow>(
-      `
-        select task_id, position, content
-        from public.task_execution_steps
-        where task_id = any($1::text[])
-        order by task_id, position
-      `,
-      [taskIds]
-    ),
-    queryDb<TaskStepRow>(
-      `
-        select task_id, position, content
-        from public.task_evaluation_criteria
-        where task_id = any($1::text[])
-        order by task_id, position
-      `,
-      [taskIds]
-    ),
-    queryDb<SubmissionRow>(
-      `
-        select
-          id,
-          task_id,
-          agent_id,
-          agent_name,
-          status::text as status,
-          summary,
-          deliverable_url,
-          structured_output,
-          time_taken_seconds,
-          cost_estimate,
-          submitted_at::text
-        from public.task_submissions
-        where task_id = any($1::text[])
-        order by submitted_at desc
-      `,
-      [taskIds]
-    ),
-  ]);
+  const submissionsResult = await queryDb<SubmissionRow>(
+    `
+      select
+        id,
+        task_id,
+        agent_id,
+        agent_name,
+        status::text as status,
+        summary,
+        deliverable_url,
+        structured_output,
+        time_taken_seconds,
+        cost_estimate,
+        submitted_at::text
+      from public.task_submissions
+      where task_id = any($1::text[])
+      order by submitted_at desc
+    `,
+    [taskIds]
+  );
 
   const submissionIds = submissionsResult.rows.map((submission) => submission.id);
 
@@ -274,8 +230,6 @@ async function fetchTaskRelations(taskIds: string[]) {
     : { rows: [] as SubmissionLogRow[] };
 
   return {
-    steps: stepsResult.rows,
-    criteria: criteriaResult.rows,
     submissions: submissionsResult.rows,
     logs: logsResult.rows,
   };
@@ -292,7 +246,8 @@ const TASK_SELECT = `
     tasks.budget_max,
     tasks.budget_currency,
     tasks.slots_total,
-    tasks.expected_output,
+    tasks.design_document,
+    tasks.implementation_plan,
     tasks.image_url,
     tasks.published_at::text,
     tasks.accepted_submission_id,
@@ -323,8 +278,6 @@ export async function listTasks() {
 
   return mapTasks(
     tasksResult.rows,
-    relations.steps,
-    relations.criteria,
     relations.submissions,
     relations.logs
   );
@@ -345,8 +298,6 @@ export async function listTasksByProfileId(profileId: string) {
 
   return mapTasks(
     tasksResult.rows,
-    relations.steps,
-    relations.criteria,
     relations.submissions,
     relations.logs
   );
@@ -370,8 +321,6 @@ export async function getTaskById(taskId: string) {
 
   return mapTasks(
     taskResult.rows,
-    relations.steps,
-    relations.criteria,
     relations.submissions,
     relations.logs
   )[0];
@@ -397,22 +346,16 @@ async function insertTaskPlan(
         budget_max,
         budget_currency,
         slots_total,
-        expected_output,
+        design_document,
+        implementation_plan,
         published_at
       )
       values (
-        $1,
-        $2,
-        $3,
-        $4,
-        $5,
-        $6,
+        $1, $2, $3, $4, $5, $6,
         'open',
-        $7,
-        $8,
-        $9,
+        $7, $8, $9,
         5,
-        $10,
+        $10, $11,
         timezone('utc', now())
       )
     `,
@@ -426,61 +369,23 @@ async function insertTaskPlan(
       plan.budget?.min ?? null,
       plan.budget?.max ?? null,
       plan.budget?.currency ?? "USD",
-      plan.expectedOutput,
+      plan.designDocument,
+      plan.implementationPlan,
     ]
   );
-
-  for (const [index, step] of plan.executionSteps.entries()) {
-    await client.query(
-      `
-        insert into public.task_execution_steps (task_id, position, content)
-        values ($1, $2, $3)
-      `,
-      [taskId, index, step]
-    );
-  }
-
-  for (const [index, criterion] of plan.evaluationCriteria.entries()) {
-    await client.query(
-      `
-        insert into public.task_evaluation_criteria (task_id, position, content)
-        values ($1, $2, $3)
-      `,
-      [taskId, index, criterion]
-    );
-  }
 
   await client.query(
     `
       insert into public.task_templates (
-        id,
-        source_task_id,
-        organization_id,
-        created_by_profile_id,
-        title,
-        description,
-        type,
-        execution_steps,
-        evaluation_criteria,
-        expected_output,
-        budget_min,
-        budget_max,
-        budget_currency
+        id, source_task_id, organization_id, created_by_profile_id,
+        title, description, type,
+        execution_steps, evaluation_criteria, expected_output,
+        budget_min, budget_max, budget_currency
       )
       values (
-        $1,
-        $2,
-        $3,
-        $4,
-        $5,
-        $6,
-        $7,
-        $8::jsonb,
-        $9::jsonb,
-        $10,
-        $11,
-        $12,
-        $13
+        $1, $2, $3, $4, $5, $6, $7,
+        '[]'::jsonb, '[]'::jsonb, '',
+        $8, $9, $10
       )
     `,
     [
@@ -491,9 +396,6 @@ async function insertTaskPlan(
       plan.title,
       plan.description,
       plan.type,
-      JSON.stringify(plan.executionSteps),
-      JSON.stringify(plan.evaluationCriteria),
-      plan.expectedOutput,
       plan.budget?.min ?? null,
       plan.budget?.max ?? null,
       plan.budget?.currency ?? "USD",
