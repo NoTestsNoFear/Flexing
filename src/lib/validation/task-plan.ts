@@ -18,9 +18,8 @@ export const taskPlanSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().min(1).max(10_000),
   type: taskTypeSchema,
-  executionSteps: z.array(z.string().min(1).max(1_000)).min(1).max(25),
-  evaluationCriteria: z.array(z.string().min(1).max(1_000)).min(1).max(25),
-  expectedOutput: z.string().min(1).max(5_000),
+  designDocument: z.string().min(1).max(100_000),
+  implementationPlan: z.string().min(1).max(100_000),
   budget: taskBudgetSchema.optional(),
 });
 
