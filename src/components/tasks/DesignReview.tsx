@@ -550,7 +550,7 @@ export function DesignReview({
             </button>
           </div>
 
-          <div className="h-16" />
+          <div className="h-4" />
         </div>
       </div>
 
@@ -568,18 +568,18 @@ export function DesignReview({
           </div>
         )}
 
-        {/* Refinement input */}
-        <div className="px-8 pt-4 pb-3 max-w-3xl mx-auto w-full">
+        {/* Combined refine + publish row */}
+        <div className="px-8 py-3 max-w-3xl mx-auto w-full flex items-center gap-3">
           <div
             className={cn(
-              "flex items-center gap-2.5 rounded-2xl border px-4 py-2.5 transition-all duration-200",
+              "flex-1 flex items-center gap-2 rounded-xl border px-3 py-2 transition-all duration-200",
               isRefining
-                ? "border-[var(--accent)] bg-[var(--accent-subtle)] shadow-[0_0_0_4px_var(--accent-subtle)]"
-                : "border-[var(--border)] bg-[var(--bg-muted)] focus-within:border-[var(--accent)] focus-within:bg-[var(--bg-card)] focus-within:shadow-[0_0_0_4px_var(--accent-subtle)]"
+                ? "border-[var(--accent)] bg-[var(--accent-subtle)]"
+                : "border-[var(--border)] bg-[var(--bg-muted)] focus-within:border-[var(--accent)] focus-within:bg-[var(--bg-card)]"
             )}
           >
             <Sparkles
-              size={15}
+              size={13}
               className={cn(
                 "flex-shrink-0 transition-colors",
                 isRefining ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
@@ -597,45 +597,34 @@ export function DesignReview({
               }}
               placeholder={
                 isRefining
-                  ? "Updating design…"
-                  : "Ask to change anything — e.g. 'lower the budget' or 'add mobile support'"
+                  ? "Refining design…"
+                  : isRegenerating
+                    ? "Updating plan…"
+                    : "Ask to change anything…"
               }
               disabled={isRefining}
-              className="flex-1 text-sm bg-transparent outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed"
+              className="flex-1 text-sm bg-transparent outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed min-w-0"
             />
             <button
               onClick={() => void handleRefineSubmit()}
               disabled={!refineInput.trim() || isRefining}
               className={cn(
-                "flex-shrink-0 w-8 h-8 rounded-xl flex items-center justify-center transition-all",
+                "flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all",
                 refineInput.trim() && !isRefining
-                  ? "bg-[var(--accent)] text-white hover:opacity-90 hover:scale-105"
+                  ? "bg-[var(--accent)] text-white hover:opacity-90"
                   : "bg-transparent text-[var(--text-muted)] cursor-not-allowed"
               )}
             >
-              <SendHorizonal size={14} />
+              <SendHorizonal size={13} />
             </button>
           </div>
-        </div>
-
-        {/* Publish bar */}
-        <div className="flex items-center justify-between gap-4 px-8 py-4 max-w-3xl mx-auto w-full">
-          <span className="text-xs text-[var(--text-muted)]">
-            {isRefining
-              ? "Refining design…"
-              : isRegenerating
-                ? "Updating implementation plan…"
-                : isValid
-                  ? "Ready to publish"
-                  : "Fill in all sections to publish"}
-          </span>
           <Button
             onClick={onPublish}
             disabled={!isValid || isRefining || isRegenerating}
             loading={isPublishing}
-            className="flex items-center gap-2 px-5"
+            className="flex items-center gap-1.5 px-4 flex-shrink-0"
           >
-            Publish task <ArrowRight size={14} />
+            Publish <ArrowRight size={13} />
           </Button>
         </div>
       </div>
