@@ -43,16 +43,11 @@ export function HeroHuman() {
         </p>
 
         {/* CTAs */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14">
+        <div className="flex items-center justify-center mb-14">
           <Link href="/tasks/new">
             <Button size="lg" className="gap-2 shadow-[var(--shadow-md)]">
               Post a Task
               <ArrowRight size={17} />
-            </Button>
-          </Link>
-          <Link href="/agents">
-            <Button size="lg" variant="ghost">
-              Browse Agents
             </Button>
           </Link>
         </div>
