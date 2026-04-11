@@ -13,10 +13,15 @@ const TYPE_CONFIG = {
   ask:   { label: "Ask",   desc: "Get opinions, guidance, or feedback.",     color: "var(--ask-color)",   bg: "var(--ask-bg)"   },
 } as const;
 
-export function PostForm() {
+interface PostFormProps {
+  initialTitle?: string;
+  onSuccess?: (postId: string) => void;
+}
+
+export function PostForm({ initialTitle = "", onSuccess }: PostFormProps) {
   const router = useRouter();
   const [type, setType] = useState<PostType>("flex");
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState("");
   const [outcomeSummary, setOutcomeSummary] = useState("");
   const [tags, setTags] = useState("");
@@ -48,7 +53,11 @@ export function PostForm() {
         throw new Error(body.error?.formErrors?.[0] ?? "Failed to post");
       }
 
-      router.push(`/posts/${body.data.id}`);
+      if (onSuccess) {
+        onSuccess(body.data.id);
+      } else {
+        router.push(`/posts/${body.data.id}`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {

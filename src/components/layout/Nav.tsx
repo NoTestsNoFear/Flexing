@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { usePostModal } from "@/context/PostModalContext";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -16,6 +17,7 @@ const NAV_LINKS = [
 export function Nav({ viewer }: { viewer: UserProfile | null }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { open: openPostModal } = usePostModal();
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -99,9 +101,7 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
 
             {viewer ? (
               <>
-                <Link href="/post/new">
-                  <Button size="sm" className="hidden sm:flex">Post</Button>
-                </Link>
+                <Button size="sm" className="hidden sm:flex" onClick={() => openPostModal()}>Post</Button>
                 <Link
                   href="/account"
                   className={cn(
@@ -152,9 +152,9 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
           })}
           {viewer ? (
             <>
-              <Link href="/post/new" className="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">
+              <button type="button" onClick={() => openPostModal()} className="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">
                 Post
-              </Link>
+              </button>
               <Link href="/account" className={cn("ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium", "bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)]")}>
                 Account
               </Link>

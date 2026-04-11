@@ -1,8 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Zap } from "lucide-react";
+import { usePostModal } from "@/context/PostModalContext";
 
 interface Props {
   isLoggedIn: boolean;
@@ -10,6 +11,7 @@ interface Props {
 
 export function QuickPostBar({ isLoggedIn }: Props) {
   const router = useRouter();
+  const { open } = usePostModal();
   const [value, setValue] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
@@ -18,10 +20,8 @@ export function QuickPostBar({ isLoggedIn }: Props) {
       router.push("/auth/sign-in");
       return;
     }
-    const dest = value.trim()
-      ? `/post/new?q=${encodeURIComponent(value.trim())}`
-      : "/post/new";
-    router.push(dest);
+    open(value.trim());
+    setValue("");
   }
 
   return (
