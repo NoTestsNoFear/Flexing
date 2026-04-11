@@ -10,7 +10,7 @@ import { createClient } from "@/utils/supabase/client";
 import type { UserProfile } from "@/types";
 
 const NAV_LINKS = [
-  { href: "/feed", label: "Feed" },
+  { href: "/feed", label: "Home" },
 ];
 
 export function Nav({ viewer }: { viewer: UserProfile | null }) {

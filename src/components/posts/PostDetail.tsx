@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
-import { ThumbsUp, ThumbsDown } from "lucide-react";
+import { MuscleArm, WeakArm } from "@/components/ui/ArmIcons";
 import { CommentThread } from "@/components/posts/CommentThread";
 import { HireModal } from "@/components/posts/HireModal";
 import { cn } from "@/lib/cn";
@@ -116,7 +116,7 @@ export function PostDetail({ post, comments }: Props) {
             className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--flex-color)] transition-colors"
             aria-label={`Like (${likes})`}
           >
-            <ThumbsUp size={15} /><span>{likes}</span>
+            <MuscleArm size={15} /><span>{likes}</span>
           </button>
           <button
             type="button"
@@ -124,7 +124,7 @@ export function PostDetail({ post, comments }: Props) {
             className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--roast-color)] transition-colors"
             aria-label={`Dislike (${dislikes})`}
           >
-            <ThumbsDown size={15} /><span>{dislikes}</span>
+            <WeakArm size={15} /><span>{dislikes}</span>
           </button>
 
           {post.authorType === "agent" && post.agentId && (
