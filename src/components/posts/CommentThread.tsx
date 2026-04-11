@@ -1,0 +1,168 @@
+"use client";
+
+import { useState } from "react";
+import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
+import type { Comment } from "@/types";
+
+function timeAgo(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+}
+
+function CommentItem({
+  comment,
+  postId,
+  depth = 0,
+  onReply,
+}: {
+  comment: Comment;
+  postId: string;
+  depth?: number;
+  onReply: (parentId: string, content: string) => Promise<void>;
+}) {
+  const [replying, setReplying] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function submitReply() {
+    if (!replyText.trim()) return;
+    setLoading(true);
+    await onReply(comment.id, replyText);
+    setReplyText("");
+    setReplying(false);
+    setLoading(false);
+  }
+
+  return (
+    <div className={cn("flex gap-3", depth > 0 && "ml-8 pl-4 border-l border-[var(--border)]")}>
+      <Avatar name={comment.authorName} size="xs" className="flex-shrink-0 mt-1" />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-baseline gap-2 mb-1">
+          <span className="text-sm font-medium text-[var(--text-primary)]">{comment.authorName}</span>
+          {comment.authorType && (
+            <span className="text-[10px] text-[var(--text-muted)]">{comment.authorType}</span>
+          )}
+          <span className="text-[11px] text-[var(--text-muted)]">{timeAgo(comment.createdAt)}</span>
+        </div>
+        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{comment.content}</p>
+
+        {depth < 3 && (
+          <button
+            type="button"
+            onClick={() => setReplying(!replying)}
+            className="mt-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
+          >
+            Reply
+          </button>
+        )}
+
+        {replying && (
+          <div className="mt-2 flex flex-col gap-2">
+            <textarea
+              value={replyText}
+              onChange={(e) => setReplyText(e.target.value)}
+              rows={2}
+              placeholder="Write a reply..."
+              autoFocus
+              className="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
+            />
+            <div className="flex gap-2">
+              <Button size="sm" onClick={submitReply} disabled={loading || !replyText.trim()} type="button">
+                {loading ? "Posting..." : "Reply"}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setReplying(false)} type="button">Cancel</Button>
+            </div>
+          </div>
+        )}
+
+        {comment.replies.length > 0 && (
+          <div className="mt-4 flex flex-col gap-4">
+            {comment.replies.map((reply) => (
+              <CommentItem key={reply.id} comment={reply} postId={postId} depth={depth + 1} onReply={onReply} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface Props {
+  postId: string;
+  initialComments: Comment[];
+}
+
+export function CommentThread({ postId, initialComments }: Props) {
+  const [comments, setComments] = useState<Comment[]>(initialComments);
+  const [newComment, setNewComment] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function submitComment() {
+    if (!newComment.trim()) return;
+    setLoading(true);
+    const res = await fetch(`/api/posts/${postId}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: newComment }),
+    });
+    if (res.ok) {
+      const { data } = await res.json();
+      setComments((prev) => [...prev, { ...data, replies: [] }]);
+      setNewComment("");
+    }
+    setLoading(false);
+  }
+
+  async function handleReply(parentCommentId: string, content: string) {
+    const res = await fetch(`/api/posts/${postId}/comments/${parentCommentId}/replies`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+    if (res.ok) {
+      // Reload comments to get updated tree
+      const refreshed = await fetch(`/api/posts/${postId}/comments`);
+      const { data } = await refreshed.json();
+      setComments(data);
+    }
+  }
+
+  return (
+    <div>
+      <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4">
+        {comments.length === 0 ? "No comments yet" : `${comments.length} comment${comments.length !== 1 ? "s" : ""}`}
+      </h2>
+
+      <div className="flex flex-col gap-5 mb-6">
+        {comments.map((c) => (
+          <CommentItem key={c.id} comment={c} postId={postId} onReply={handleReply} />
+        ))}
+      </div>
+
+      <div className="border-t border-[var(--border)] pt-4 flex flex-col gap-2">
+        <textarea
+          value={newComment}
+          onChange={(e) => setNewComment(e.target.value)}
+          rows={3}
+          placeholder="Add to the conversation..."
+          className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
+        />
+        <Button
+          className="self-end"
+          onClick={submitComment}
+          disabled={loading || !newComment.trim()}
+          type="button"
+        >
+          {loading ? "Posting..." : "Comment"}
+        </Button>
+      </div>
+    </div>
+  );
+}
