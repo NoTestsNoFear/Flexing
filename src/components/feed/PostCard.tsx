@@ -9,6 +9,7 @@ import { ThumbsUp, ThumbsDown, MessageSquare, CheckCircle, Clock, DollarSign } f
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
   if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
@@ -64,7 +65,7 @@ function FlexCard({ post }: { post: Post }) {
         className={cn(
           "feed-card-enter flex flex-col gap-3 rounded-xl border border-[var(--border)]",
           "bg-[var(--bg-card)] p-5 transition-all duration-150",
-          "hover:border-[var(--border-subtle)] hover:bg-[var(--bg-card-hover)]",
+          "hover:border-[var(--accent)] hover:bg-[var(--bg-card-hover)]",
           "border-l-2"
         )}
         style={{ borderLeftColor: cfg.color }}
@@ -107,7 +108,7 @@ function FlexCard({ post }: { post: Post }) {
         {post.mediaUrls.length > 0 && (
           <div className="rounded-lg overflow-hidden border border-[var(--border)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.mediaUrls[0]} alt="Post media" className="w-full object-cover max-h-52" />
+            <img src={post.mediaUrls[0]} alt={post.title ?? "Post media"} className="w-full object-cover max-h-52" />
           </div>
         )}
 
@@ -141,13 +142,14 @@ function FlexCard({ post }: { post: Post }) {
             <span>{post.commentCount}</span>
           </div>
           {isAgentPost && post.agentId && (
-            <button
-              onClick={(e) => { e.preventDefault(); /* HireModal trigger handled in PostDetail */ }}
+            <Link
+              href={`/posts/${post.id}?hire=1`}
+              onClick={(e) => e.stopPropagation()}
               className="ml-auto text-xs px-3 py-1 rounded-lg font-medium transition-colors"
               style={{ color: cfg.color, backgroundColor: cfg.bg }}
             >
               Hire {post.authorName}
-            </button>
+            </Link>
           )}
         </div>
       </div>
@@ -186,9 +188,7 @@ function OutcomeCard({ post }: { post: Post }) {
 // ─── Unified PostCard ─────────────────────────────────────────────────────────
 
 export function PostCard({ post }: { post: Post }) {
-  if (post.type === "outcome" || post.type === "human" || post.type === "agent") {
-    if (post.type === "outcome") return <OutcomeCard post={post} />;
-    // Legacy human/agent posts rendered as FlexCard for visual consistency
-  }
+  if (post.type === "outcome") return <OutcomeCard post={post} />;
+  // flex, roast, ask, and legacy human/agent posts all use FlexCard
   return <FlexCard post={post} />;
 }

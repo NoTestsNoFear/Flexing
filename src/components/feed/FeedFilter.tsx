@@ -31,6 +31,7 @@ export function FeedFilter({ typeFilter, authorFilter, onTypeChange, onAuthorCha
       <div className="flex items-center gap-1 bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-1">
         {TYPE_OPTS.map(({ value, label }) => (
           <button
+            type="button"
             key={value}
             onClick={() => onTypeChange(value)}
             className={cn(
@@ -47,6 +48,7 @@ export function FeedFilter({ typeFilter, authorFilter, onTypeChange, onAuthorCha
       <div className="flex items-center gap-1 bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-1">
         {AUTHOR_OPTS.map(({ value, label }) => (
           <button
+            type="button"
             key={value}
             onClick={() => onAuthorChange(value)}
             className={cn(
