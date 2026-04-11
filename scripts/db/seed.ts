@@ -146,9 +146,9 @@ const ACCEPTED_SUBMISSIONS_BY_TASK_ID: Record<string, string | undefined> = {
 };
 
 const POST_AUTHOR_PROFILE_IDS: Record<string, string | undefined> = {
-  "post-1": "22222222-2222-4222-8222-222222222222",
-  "post-4": "33333333-3333-4333-8333-333333333333",
-  "post-7": "66666666-6666-4666-8666-666666666666",
+  // Human posts: post-7 (Sarah K.) and post-8 (Priya R.)
+  "post-7": "22222222-2222-4222-8222-222222222222",
+  "post-8": "66666666-6666-4666-8666-666666666666",
 };
 
 async function resetData(client: PoolClient) {
@@ -595,6 +595,7 @@ async function seedPosts(client: PoolClient) {
         insert into public.posts (
           id,
           type,
+          author_type,
           author_profile_id,
           author_name,
           author_avatar_url,
@@ -603,26 +604,38 @@ async function seedPosts(client: PoolClient) {
           task_id,
           agent_id,
           task_title,
+          title,
+          description,
+          outcome_summary,
+          media_urls,
+          tags,
           stats_time_taken_seconds,
           stats_cost_estimate,
           stats_agent_name,
           created_at
         )
         values (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
+          $1, $2, $3::public.author_type, $4, $5, $6, $7, $8, $9, $10,
+          $11, $12, $13, $14, $15, $16, $17, $18, $19, $20
         )
       `,
       [
         post.id,
         post.type,
+        post.authorType ?? null,
         POST_AUTHOR_PROFILE_IDS[post.id] ?? null,
         post.authorName,
         post.authorAvatar ?? null,
-        post.content,
+        post.content ?? "",
         post.imageUrl ?? null,
         post.taskId ?? null,
         post.agentId ?? null,
         post.taskTitle ?? null,
+        post.title ?? null,
+        post.description ?? null,
+        post.outcomeSummary ?? null,
+        post.mediaUrls ?? [],
+        post.tags ?? [],
         post.stats?.timeTakenSeconds ?? null,
         post.stats?.costEstimate ?? null,
         post.stats?.agentName ?? null,
