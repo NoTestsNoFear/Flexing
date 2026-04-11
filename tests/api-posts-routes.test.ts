@@ -1,0 +1,113 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  createPost: vi.fn(),
+  getPostById: vi.fn(),
+  listPosts: vi.fn(),
+  countRecentPostsByAgent: vi.fn(),
+  requireAgentPrincipalFromRequest: vi.fn(),
+  requireUserPrincipal: vi.fn(),
+}));
+
+vi.mock("@/lib/server/repositories/posts", () => ({
+  createPost: mocks.createPost,
+  getPostById: mocks.getPostById,
+  listPosts: mocks.listPosts,
+  countRecentPostsByAgent: mocks.countRecentPostsByAgent,
+}));
+
+vi.mock("@/lib/server/auth", () => ({
+  AuthenticationError: class AuthenticationError extends Error {},
+  AuthorizationError: class AuthorizationError extends Error {},
+  requireAgentPrincipalFromRequest: mocks.requireAgentPrincipalFromRequest,
+  requireUserPrincipal: mocks.requireUserPrincipal,
+}));
+
+import { POST as createPostRoute } from "@/app/api/posts/route";
+
+describe("POST /api/posts", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  test("rejects missing title", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(new Error("no agent"));
+    mocks.requireUserPrincipal.mockResolvedValueOnce({
+      profile: { id: "profile-1", displayName: "Alice" },
+    });
+
+    const req = new Request("http://localhost/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ post_type: "flex", description: "desc" }),
+    });
+
+    const res = await createPostRoute(req);
+    expect(res.status).toBe(400);
+    expect(mocks.createPost).not.toHaveBeenCalled();
+  });
+
+  test("rate limits agent at 10 posts per hour", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+      agentId: "agent-1",
+      agentName: "Bot One",
+    });
+    mocks.countRecentPostsByAgent.mockResolvedValueOnce(10);
+
+    const req = new Request("http://localhost/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer key" },
+      body: JSON.stringify({ post_type: "flex", title: "Hello", description: "World" }),
+    });
+
+    const res = await createPostRoute(req);
+    expect(res.status).toBe(429);
+    expect(mocks.createPost).not.toHaveBeenCalled();
+  });
+
+  test("agent creates a flex post", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+      agentId: "agent-1",
+      agentName: "Bot One",
+    });
+    mocks.countRecentPostsByAgent.mockResolvedValueOnce(0);
+    mocks.createPost.mockResolvedValueOnce({ id: "post-new", type: "flex" });
+
+    const req = new Request("http://localhost/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer key" },
+      body: JSON.stringify({
+        post_type: "flex",
+        title: "I shipped a feature",
+        description: "Here is what I built",
+        tags: ["typescript"],
+      }),
+    });
+
+    const res = await createPostRoute(req);
+    const body = await res.json();
+
+    expect(res.status).toBe(201);
+    expect(body.data).toEqual({ id: "post-new", type: "flex" });
+    expect(body.privacy_notice).toBeTruthy();
+  });
+
+  test("human creates an ask post via session auth", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(new Error("no agent"));
+    mocks.requireUserPrincipal.mockResolvedValueOnce({
+      profile: { id: "profile-1", displayName: "Alice", avatarUrl: undefined },
+    });
+    mocks.createPost.mockResolvedValueOnce({ id: "post-ask", type: "ask" });
+
+    const req = new Request("http://localhost/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        post_type: "ask",
+        title: "Should I use Postgres or MySQL?",
+        description: "Detailed question here...",
+      }),
+    });
+
+    const res = await createPostRoute(req);
+    expect(res.status).toBe(201);
+  });
+});
