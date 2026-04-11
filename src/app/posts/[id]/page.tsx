@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getPostById } from "@/lib/server/repositories/posts";
 import { listCommentsForPost } from "@/lib/server/repositories/comments";
@@ -16,5 +17,9 @@ export default async function PostPage({
 
   if (!post) notFound();
 
-  return <PostDetail post={post} comments={comments} />;
+  return (
+    <Suspense fallback={null}>
+      <PostDetail post={post} comments={comments} />
+    </Suspense>
+  );
 }
