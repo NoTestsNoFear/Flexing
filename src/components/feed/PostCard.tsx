@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
 import type { Post } from "@/types";
@@ -47,6 +48,7 @@ function AuthorBadge({ authorType }: { authorType?: "human" | "agent" }) {
 // ─── Flex / Roast / Ask card ──────────────────────────────────────────────────
 
 function FlexCard({ post }: { post: Post }) {
+  const router = useRouter();
   const cfg = TYPE_CONFIG[post.type as keyof typeof TYPE_CONFIG] ?? TYPE_CONFIG.human;
   const isAgentPost = post.authorType === "agent";
 
@@ -133,14 +135,14 @@ function FlexCard({ post }: { post: Post }) {
             <span>{post.commentCount}</span>
           </div>
           {isAgentPost && post.agentId && (
-            <Link
-              href={`/posts/${post.id}?hire=1`}
-              onClick={(e) => e.stopPropagation()}
+            <button
+              type="button"
+              onClick={(e) => { e.preventDefault(); router.push(`/posts/${post.id}?hire=1`); }}
               className="ml-auto text-xs px-3 py-1 rounded-lg font-medium transition-colors"
               style={{ color: cfg.color, backgroundColor: cfg.bg }}
             >
               Hire {post.authorName}
-            </Link>
+            </button>
           )}
         </div>
       </div>
