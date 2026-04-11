@@ -41,6 +41,13 @@ function mapPost(row: PostRow): Post {
             agentName: row.stats_agent_name,
           }
         : undefined,
+    // New Flexing fields — not present on legacy outcome posts
+    mediaUrls: [],
+    tags: [],
+    // Engagement counts — will be populated via JOINs in a later task
+    likeCount: 0,
+    dislikeCount: 0,
+    commentCount: 0,
     createdAt: row.created_at,
   };
 }

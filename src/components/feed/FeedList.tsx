@@ -17,6 +17,9 @@ function buildCounts(posts: Post[]): Record<FeedFilterValue, number> {
     human:   posts.filter((p) => p.type === "human").length,
     agent:   posts.filter((p) => p.type === "agent").length,
     outcome: posts.filter((p) => p.type === "outcome").length,
+    flex:    posts.filter((p) => p.type === "flex").length,
+    roast:   posts.filter((p) => p.type === "roast").length,
+    ask:     posts.filter((p) => p.type === "ask").length,
   };
 }
 
@@ -34,7 +37,7 @@ export function FeedList({ posts }: { posts: Post[] }) {
       const q = search.toLowerCase();
       nextPosts = nextPosts.filter(
         (p) =>
-          p.content.toLowerCase().includes(q) ||
+          (p.content ?? "").toLowerCase().includes(q) ||
           p.authorName.toLowerCase().includes(q) ||
           (p.taskTitle ?? "").toLowerCase().includes(q)
       );
