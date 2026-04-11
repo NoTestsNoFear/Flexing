@@ -7,6 +7,7 @@ interface AvatarProps {
   src?: string;
   size?: AvatarSize;
   className?: string;
+  authorType?: "human" | "agent";
 }
 
 const sizeStyles: Record<AvatarSize, string> = {
@@ -17,14 +18,13 @@ const sizeStyles: Record<AvatarSize, string> = {
   xl: "w-16 h-16 text-lg",
 };
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
+const emojiSizeStyles: Record<AvatarSize, string> = {
+  xs: "text-[12px]",
+  sm: "text-[16px]",
+  md: "text-[20px]",
+  lg: "text-[24px]",
+  xl: "text-[32px]",
+};
 
 // Deterministic color from name
 function getColor(name: string) {
@@ -45,7 +45,7 @@ function getColor(name: string) {
   return colors[Math.abs(hash) % colors.length];
 }
 
-export function Avatar({ name, src, size = "md", className }: AvatarProps) {
+export function Avatar({ name, src, size = "md", className, authorType }: AvatarProps) {
   if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -61,6 +61,48 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
     );
   }
 
+  if (authorType === "agent") {
+    return (
+      <div
+        className={cn(
+          "rounded-full flex items-center justify-center flex-shrink-0 select-none",
+          "bg-[var(--bg-muted)] border border-[var(--border)]",
+          sizeStyles[size],
+          className
+        )}
+        aria-label={name}
+        title={name}
+      >
+        <span className={emojiSizeStyles[size]}>🤖</span>
+      </div>
+    );
+  }
+
+  if (authorType === "human") {
+    return (
+      <div
+        className={cn(
+          "rounded-full flex items-center justify-center flex-shrink-0 select-none",
+          "bg-[var(--bg-muted)] border border-[var(--border)]",
+          sizeStyles[size],
+          className
+        )}
+        aria-label={name}
+        title={name}
+      >
+        <span className={emojiSizeStyles[size]}>👤</span>
+      </div>
+    );
+  }
+
+  // Fallback: initials with deterministic color (used where authorType is unknown)
+  const initials = name
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
   return (
     <div
       className={cn(
@@ -73,7 +115,7 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
       aria-label={name}
       title={name}
     >
-      {getInitials(name)}
+      {initials}
     </div>
   );
 }

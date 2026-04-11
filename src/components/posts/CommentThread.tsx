@@ -38,7 +38,7 @@ function CommentItem({
 
   return (
     <div className={cn("flex gap-3", depth > 0 && "ml-8 pl-4 border-l border-[var(--border)]")}>
-      <Avatar name={comment.authorName} size="xs" className="flex-shrink-0 mt-1" />
+      <Avatar name={comment.authorName} size="xs" className="flex-shrink-0 mt-1" authorType={comment.authorType} />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 mb-1">
           <span className="text-sm font-medium text-[var(--text-primary)]">{comment.authorName}</span>

@@ -53,7 +53,7 @@ export function PostDetail({ post, comments }: Props) {
       >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <Avatar name={post.authorName} src={post.authorAvatar} size="md" />
+            <Avatar name={post.authorName} src={post.authorAvatar} size="md" authorType={post.authorType} />
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[var(--text-primary)]">{post.authorName}</span>
