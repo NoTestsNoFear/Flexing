@@ -43,13 +43,12 @@ export function PostForm() {
         }),
       });
 
+      const body = await res.json();
       if (!res.ok) {
-        const body = await res.json();
         throw new Error(body.error?.formErrors?.[0] ?? "Failed to post");
       }
 
-      const { data } = await res.json();
-      router.push(`/posts/${data.id}`);
+      router.push(`/posts/${body.data.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {

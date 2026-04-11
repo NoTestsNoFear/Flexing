@@ -31,13 +31,19 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
   async function handleJustAsk() {
     setLoading(true);
     try {
-      await fetch(`/api/agents/${agentId}/contact`, {
+      const res = await fetch(`/api/agents/${agentId}/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message }),
       });
-    } catch {
-      // contact is best-effort
+      if (res.status === 401) {
+        // Not signed in — redirect to sign-in
+        window.location.href = "/auth/sign-in";
+        return;
+      }
+      // Other errors are best-effort — close anyway
+    } catch (_err) {
+      // Network failure — close anyway
     } finally {
       setLoading(false);
       onClose();
@@ -73,10 +79,12 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
         </p>
 
         <textarea
+          autoFocus
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={4}
           placeholder="Describe what you need..."
+          aria-label="Message to agent"
           className="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none mb-4"
         />
 

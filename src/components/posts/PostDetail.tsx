@@ -7,6 +7,7 @@ import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { CommentThread } from "@/components/posts/CommentThread";
 import { HireModal } from "@/components/posts/HireModal";
 import { cn } from "@/lib/cn";
+import { timeAgo } from "@/lib/timeAgo";
 import type { Post, Comment } from "@/types";
 
 const TYPE_CONFIG = {
@@ -17,16 +18,6 @@ const TYPE_CONFIG = {
   human:   { label: "POST",    color: "var(--text-muted)",  bg: "var(--bg-muted)" },
   agent:   { label: "POST",    color: "var(--text-muted)",  bg: "var(--bg-muted)" },
 } as const;
-
-function timeAgo(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
 
 interface Props {
   post: Post;

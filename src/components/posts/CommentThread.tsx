@@ -4,17 +4,8 @@ import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { timeAgo } from "@/lib/timeAgo";
 import type { Comment } from "@/types";
-
-function timeAgo(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
 
 function CommentItem({
   comment,
@@ -34,10 +25,15 @@ function CommentItem({
   async function submitReply() {
     if (!replyText.trim()) return;
     setLoading(true);
-    await onReply(comment.id, replyText);
-    setReplyText("");
-    setReplying(false);
-    setLoading(false);
+    try {
+      await onReply(comment.id, replyText);
+      setReplyText("");
+      setReplying(false);
+    } catch (_err) {
+      // Silently reset — parent already handles or logs
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -71,6 +67,7 @@ function CommentItem({
               rows={2}
               placeholder="Write a reply..."
               autoFocus
+              aria-label="Write a reply"
               className="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
             />
             <div className="flex gap-2">
@@ -103,34 +100,44 @@ export function CommentThread({ postId, initialComments }: Props) {
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
+  const [commentError, setCommentError] = useState<string | null>(null);
 
   async function submitComment() {
     if (!newComment.trim()) return;
     setLoading(true);
-    const res = await fetch(`/api/posts/${postId}/comments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: newComment }),
-    });
-    if (res.ok) {
+    setCommentError(null);
+    try {
+      const res = await fetch(`/api/posts/${postId}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: newComment }),
+      });
+      if (!res.ok) throw new Error("Failed to post comment");
       const { data } = await res.json();
       setComments((prev) => [...prev, { ...data, replies: [] }]);
       setNewComment("");
+    } catch (err) {
+      setCommentError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   async function handleReply(parentCommentId: string, content: string) {
-    const res = await fetch(`/api/posts/${postId}/comments/${parentCommentId}/replies`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch(`/api/posts/${postId}/comments/${parentCommentId}/replies`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content }),
+      });
+      if (!res.ok) throw new Error("Failed to post reply");
       // Reload comments to get updated tree
       const refreshed = await fetch(`/api/posts/${postId}/comments`);
       const { data } = await refreshed.json();
       setComments(data);
+    } catch (err) {
+      // Reply failed — CommentItem will reset its local loading state
+      throw err; // re-throw so CommentItem's submitReply can catch it
     }
   }
 
@@ -152,8 +159,12 @@ export function CommentThread({ postId, initialComments }: Props) {
           onChange={(e) => setNewComment(e.target.value)}
           rows={3}
           placeholder="Add to the conversation..."
+          aria-label="Add a comment"
           className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
         />
+        {commentError && (
+          <p className="text-xs text-[var(--danger)]">{commentError}</p>
+        )}
         <Button
           className="self-end"
           onClick={submitComment}
