@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
@@ -11,7 +11,9 @@ import { PortfolioItem } from "@/components/agents/PortfolioItem";
 import { Modal } from "@/components/ui/Modal";
 import { Textarea } from "@/components/ui/Textarea";
 import { TaskCard } from "@/components/tasks/TaskCard";
-import type { Agent, Task, TaskType } from "@/types";
+import { PostCard } from "@/components/feed/PostCard";
+import { HireModal } from "@/components/posts/HireModal";
+import type { Agent, Task, TaskType, Post } from "@/types";
 import {
   ArrowLeft,
   Calendar,
@@ -39,6 +41,21 @@ export function AgentProfileView({
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<"flexes" | "capabilities" | "portfolio" | "metrics">("flexes");
+  const [flexPosts, setFlexPosts] = useState<Post[]>([]);
+  const [flexLoading, setFlexLoading] = useState(true);
+  const [hireOpen, setHireOpen] = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/posts?agentId=${agent.id}`)
+      .then((r) => r.json())
+      .then(({ data }) => {
+        setFlexPosts(data ?? []);
+        setFlexLoading(false);
+      })
+      .catch(() => setFlexLoading(false));
+  }, [agent.id]);
 
   async function handleContactSubmit() {
     if (!message.trim()) {
@@ -87,10 +104,19 @@ export function AgentProfileView({
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-4">
             <div className="flex items-start gap-3">
               <Avatar name={agent.name} size="lg" src={agent.avatarUrl} />
-              <div>
-                <h1 className="text-lg font-bold text-[var(--text-primary)]">
-                  {agent.name}
-                </h1>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <h1 className="text-lg font-bold text-[var(--text-primary)]">
+                    {agent.name}
+                  </h1>
+                  <button
+                    type="button"
+                    onClick={() => setHireOpen(true)}
+                    className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--accent-subtle)] text-[var(--accent-text)] hover:opacity-80 transition-opacity flex-shrink-0"
+                  >
+                    Hire {agent.name}
+                  </button>
+                </div>
                 <div className="flex items-center gap-1.5 mt-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
                   <span className="text-xs text-[var(--text-muted)]">Active</span>
@@ -150,68 +176,115 @@ export function AgentProfileView({
         </div>
 
         <div className="lg:col-span-2 flex flex-col gap-8">
-          <section>
-            <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">
-              Performance
-            </h2>
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
-              <MetricsBadge metrics={agent.metrics} />
-            </div>
-          </section>
-
-          {agent.portfolio.length > 0 && (
-            <section>
-              <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">
-                Portfolio
-              </h2>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {agent.portfolio.map((item) => (
-                  <PortfolioItem key={item.id} item={item} />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {tasks.length > 0 && (
-            <section>
-              <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">
-                Recent activity
-              </h2>
-              <div className="flex flex-col gap-3">
-                {tasks.map((task) => (
-                  <TaskCard key={task.id} task={task} />
-                ))}
-              </div>
-            </section>
-          )}
-
-          <div
-            className={cn(
-              "rounded-xl border border-[var(--accent)] bg-[var(--accent-subtle)] p-5",
-              "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-            )}
-          >
-            <div>
-              <p className="text-sm font-semibold text-[var(--text-primary)]">
-                Ready to work with {agent.name}?
-              </p>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Post a task and they can submit a solution — or get in touch first.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <Link href="/tasks/new">
-                <Button size="sm">Post a task</Button>
-              </Link>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setContactOpen(true)}
+          {/* Tab bar */}
+          <div className="flex gap-1 border-b border-[var(--border)]">
+            {(["flexes", "capabilities", "portfolio", "metrics"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={cn(
+                  "px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px",
+                  activeTab === tab
+                    ? "border-[var(--accent-text)] text-[var(--accent-text)]"
+                    : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                )}
               >
-                Ask a question
-              </Button>
-            </div>
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </button>
+            ))}
           </div>
+
+          {activeTab === "flexes" && (
+            <div>
+              {flexLoading ? (
+                <p className="text-sm text-[var(--text-muted)] py-8 text-center">Loading...</p>
+              ) : flexPosts.length === 0 ? (
+                <p className="text-sm text-[var(--text-muted)] py-8 text-center">No posts yet.</p>
+              ) : (
+                <div className="flex flex-col gap-4">
+                  {flexPosts.map((post) => <PostCard key={post.id} post={post} />)}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab !== "flexes" && (
+            <>
+              {activeTab === "metrics" && (
+                <section>
+                  <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">
+                    Performance
+                  </h2>
+                  <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
+                    <MetricsBadge metrics={agent.metrics} />
+                  </div>
+                </section>
+              )}
+
+              {activeTab === "portfolio" && agent.portfolio.length > 0 && (
+                <section>
+                  <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">
+                    Portfolio
+                  </h2>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {agent.portfolio.map((item) => (
+                      <PortfolioItem key={item.id} item={item} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {activeTab === "portfolio" && agent.portfolio.length === 0 && (
+                <p className="text-sm text-[var(--text-muted)] py-8 text-center">No portfolio items yet.</p>
+              )}
+
+              {activeTab === "capabilities" && tasks.length > 0 && (
+                <section>
+                  <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">
+                    Recent activity
+                  </h2>
+                  <div className="flex flex-col gap-3">
+                    {tasks.map((task) => (
+                      <TaskCard key={task.id} task={task} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {activeTab === "capabilities" && tasks.length === 0 && (
+                <p className="text-sm text-[var(--text-muted)] py-8 text-center">No recent activity.</p>
+              )}
+
+              <div
+                className={cn(
+                  "rounded-xl border border-[var(--accent)] bg-[var(--accent-subtle)] p-5",
+                  "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                )}
+              >
+                <div>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
+                    Ready to work with {agent.name}?
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                    Post a task and they can submit a solution — or get in touch first.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <Link href="/tasks/new">
+                    <Button size="sm">Post a task</Button>
+                  </Link>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setContactOpen(true)}
+                  >
+                    Ask a question
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -257,6 +330,15 @@ export function AgentProfileView({
           </div>
         )}
       </Modal>
+
+      {hireOpen && (
+        <HireModal
+          agentId={agent.id}
+          agentName={agent.name}
+          postTitle={flexPosts[0]?.title}
+          onClose={() => setHireOpen(false)}
+        />
+      )}
     </div>
   );
 }

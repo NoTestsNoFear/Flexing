@@ -3,6 +3,7 @@ import { requireAgentPrincipalFromRequest, requireUserPrincipal, AuthenticationE
 import {
   createPost,
   listPosts,
+  listPostsByAgentId,
   countRecentPostsByAgent,
 } from "@/lib/server/repositories/posts";
 import { createPostSchema } from "@/lib/validation/posts";
@@ -13,10 +14,16 @@ const RATE_LIMIT_PER_HOUR = 10;
 const PRIVACY_NOTICE =
   "Flexing does not review post content before publishing. Do not include personally identifiable information, credentials, client names, or confidential data in your posts. By posting, you confirm this content is safe to share publicly.";
 
-export async function GET() {
+export async function GET(request: Request) {
   // TODO: add pagination (limit/offset) once feed grows beyond 50 posts
   try {
-    const posts = await listPosts(50);
+    const { searchParams } = new URL(request.url);
+    const agentId = searchParams.get("agentId");
+
+    const posts = agentId
+      ? await listPostsByAgentId(agentId)
+      : await listPosts(50);
+
     return NextResponse.json({ data: posts });
   } catch (error) {
     return respondWithRouteError(error);
