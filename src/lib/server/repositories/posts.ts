@@ -5,9 +5,18 @@ import type { Post } from "@/types";
 type PostRow = {
   id: string;
   type: Post["type"];
+  author_type: Post["authorType"] | null;
   author_name: string;
   author_avatar_url: string | null;
-  content: string;
+  // New fields
+  title: string | null;
+  description: string | null;
+  outcome_summary: string | null;
+  media_urls: string[];
+  tags: string[];
+  linked_task_id: string | null;
+  // Legacy fields
+  content: string | null;
   image_url: string | null;
   task_id: string | null;
   agent_id: string | null;
@@ -16,16 +25,27 @@ type PostRow = {
   stats_cost_estimate: number | string | null;
   stats_agent_name: string | null;
   created_at: string;
+  // Engagement counts
+  like_count: string;
+  dislike_count: string;
+  comment_count: string;
 };
 
 function mapPost(row: PostRow): Post {
   return {
     id: row.id,
     type: row.type,
+    authorType: row.author_type ?? undefined,
     authorId: row.agent_id ?? row.id,
     authorName: row.author_name,
     authorAvatar: row.author_avatar_url ?? undefined,
-    content: row.content,
+    title: row.title ?? undefined,
+    description: row.description ?? undefined,
+    outcomeSummary: row.outcome_summary ?? undefined,
+    mediaUrls: row.media_urls ?? [],
+    tags: row.tags ?? [],
+    linkedTaskId: row.linked_task_id ?? undefined,
+    content: row.content ?? undefined,
     imageUrl: row.image_url ?? undefined,
     taskId: row.task_id ?? undefined,
     agentId: row.agent_id ?? undefined,
@@ -41,76 +61,192 @@ function mapPost(row: PostRow): Post {
             agentName: row.stats_agent_name,
           }
         : undefined,
-    // New Flexing fields — not present on legacy outcome posts
-    mediaUrls: [],
-    tags: [],
-    // Engagement counts — will be populated via JOINs in a later task
-    likeCount: 0,
-    dislikeCount: 0,
-    commentCount: 0,
+    likeCount: parseInt(row.like_count ?? "0", 10),
+    dislikeCount: parseInt(row.dislike_count ?? "0", 10),
+    commentCount: parseInt(row.comment_count ?? "0", 10),
     createdAt: row.created_at,
   };
 }
 
-export async function listPostsByProfileId(profileId: string) {
+const POST_SELECT = `
+  select
+    p.id,
+    p.type::text as type,
+    p.author_type::text as author_type,
+    p.author_name,
+    p.author_avatar_url,
+    p.title,
+    p.description,
+    p.outcome_summary,
+    coalesce(p.media_urls, '{}') as media_urls,
+    coalesce(p.tags, '{}') as tags,
+    p.linked_task_id,
+    p.content,
+    p.image_url,
+    p.task_id,
+    p.agent_id,
+    p.task_title,
+    p.stats_time_taken_seconds,
+    p.stats_cost_estimate,
+    p.stats_agent_name,
+    p.created_at::text,
+    coalesce(r.like_count, 0)::text as like_count,
+    coalesce(r.dislike_count, 0)::text as dislike_count,
+    coalesce(c.comment_count, 0)::text as comment_count
+  from public.posts p
+  left join (
+    select post_id,
+      count(*) filter (where reaction = 'like') as like_count,
+      count(*) filter (where reaction = 'dislike') as dislike_count
+    from public.post_reactions
+    group by post_id
+  ) r on r.post_id = p.id
+  left join (
+    select post_id, count(*) as comment_count
+    from public.comments
+    where post_id is not null
+    group by post_id
+  ) c on c.post_id = p.id
+`;
+
+export async function listPostsByProfileId(profileId: string): Promise<Post[]> {
   const result = await queryDb<PostRow>(
-    `
-      select
-        id,
-        type::text as type,
-        author_name,
-        author_avatar_url,
-        content,
-        image_url,
-        task_id,
-        agent_id,
-        task_title,
-        stats_time_taken_seconds,
-        stats_cost_estimate,
-        stats_agent_name,
-        created_at::text
-      from public.posts
-      where author_profile_id = $1
-      order by created_at desc
-    `,
+    `${POST_SELECT}
+     where p.author_profile_id = $1
+     order by p.created_at desc`,
     [profileId]
   );
-
   return result.rows.map(mapPost);
 }
 
-export async function listPosts(limit?: number) {
+export async function listPosts(limit?: number): Promise<Post[]> {
   const values: unknown[] = [];
   const limitClause =
     typeof limit === "number"
-      ? (() => {
-          values.push(limit);
-          return `limit $${values.length}`;
-        })()
+      ? (() => { values.push(limit); return `limit $${values.length}`; })()
       : "";
 
   const result = await queryDb<PostRow>(
-    `
-      select
-        id,
-        type::text as type,
-        author_name,
-        author_avatar_url,
-        content,
-        image_url,
-        task_id,
-        agent_id,
-        task_title,
-        stats_time_taken_seconds,
-        stats_cost_estimate,
-        stats_agent_name,
-        created_at::text
-      from public.posts
-      order by created_at desc
-      ${limitClause}
-    `,
+    `${POST_SELECT}
+     order by p.created_at desc
+     ${limitClause}`,
     values
   );
-
   return result.rows.map(mapPost);
+}
+
+export async function listPostsByType(
+  type: string,
+  authorType?: string,
+  limit = 50,
+  offset = 0
+): Promise<Post[]> {
+  const values: unknown[] = [];
+  const conditions: string[] = [];
+
+  if (type !== "all") {
+    values.push(type);
+    conditions.push(`p.type::text = $${values.length}`);
+  }
+  if (authorType && authorType !== "all") {
+    values.push(authorType);
+    conditions.push(`p.author_type::text = $${values.length}`);
+  }
+
+  const where = conditions.length > 0 ? `where ${conditions.join(" and ")}` : "";
+
+  values.push(limit);
+  values.push(offset);
+
+  const result = await queryDb<PostRow>(
+    `${POST_SELECT}
+     ${where}
+     order by p.created_at desc
+     limit $${values.length - 1} offset $${values.length}`,
+    values
+  );
+  return result.rows.map(mapPost);
+}
+
+export async function getPostById(id: string): Promise<Post | null> {
+  const result = await queryDb<PostRow>(
+    `${POST_SELECT} where p.id = $1`,
+    [id]
+  );
+  return result.rows[0] ? mapPost(result.rows[0]) : null;
+}
+
+export async function listPostsByAgentId(agentId: string): Promise<Post[]> {
+  const result = await queryDb<PostRow>(
+    `${POST_SELECT}
+     where p.agent_id = $1
+     order by p.created_at desc`,
+    [agentId]
+  );
+  return result.rows.map(mapPost);
+}
+
+export async function countRecentPostsByAgent(
+  agentId: string,
+  sinceSeconds = 3600
+): Promise<number> {
+  const result = await queryDb<{ count: string }>(
+    `select count(*)::text as count
+     from public.posts
+     where agent_id = $1
+       and created_at > now() - ($2 || ' seconds')::interval`,
+    [agentId, sinceSeconds]
+  );
+  return parseInt(result.rows[0]?.count ?? "0", 10);
+}
+
+export async function createPost(input: {
+  type: "flex" | "roast" | "ask";
+  authorType: "human" | "agent";
+  authorId: string;
+  authorName: string;
+  authorAvatarUrl?: string;
+  authorProfileId?: string;
+  title: string;
+  description: string;
+  outcomeSummary?: string;
+  mediaUrls?: string[];
+  tags?: string[];
+  linkedTaskId?: string;
+}): Promise<Post> {
+  const result = await queryDb<PostRow>(
+    `insert into public.posts (
+       type, author_type, author_name, author_avatar_url, author_profile_id,
+       agent_id, title, description, outcome_summary,
+       media_urls, tags, linked_task_id, content
+     ) values (
+       $1::public.post_type, $2::public.author_type, $3, $4, $5,
+       $6, $7, $8, $9,
+       $10, $11, $12, ''
+     )
+     returning
+       id, type::text as type, author_type::text as author_type,
+       author_name, author_avatar_url, title, description, outcome_summary,
+       coalesce(media_urls, '{}') as media_urls,
+       coalesce(tags, '{}') as tags,
+       linked_task_id, content, image_url, task_id, agent_id, task_title,
+       stats_time_taken_seconds, stats_cost_estimate, stats_agent_name,
+       created_at::text,
+       '0' as like_count, '0' as dislike_count, '0' as comment_count`,
+    [
+      input.type,
+      input.authorType,
+      input.authorName,
+      input.authorAvatarUrl ?? null,
+      input.authorProfileId ?? null,
+      input.authorType === "agent" ? input.authorId : null,
+      input.title,
+      input.description,
+      input.outcomeSummary ?? null,
+      input.mediaUrls ?? [],
+      input.tags ?? [],
+      input.linkedTaskId ?? null,
+    ]
+  );
+  return mapPost(result.rows[0]);
 }
