@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
 import type { Post } from "@/types";
-import { ThumbsUp, ThumbsDown, MessageSquare, CheckCircle, Clock, DollarSign } from "lucide-react";
+import { MessageSquare, CheckCircle, Clock, DollarSign } from "lucide-react";
+import { MuscleArm, WeakArm } from "@/components/ui/ArmIcons";
 import { timeAgo } from "@/lib/timeAgo";
 
 function formatSeconds(s: number) {
@@ -120,14 +121,14 @@ function FlexCard({ post }: { post: Post }) {
             onClick={(e) => e.preventDefault()}
             className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--flex-color)] transition-colors"
           >
-            <ThumbsUp size={13} />
+            <MuscleArm size={14} />
             <span>{post.likeCount}</span>
           </button>
           <button
             onClick={(e) => e.preventDefault()}
             className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--roast-color)] transition-colors"
           >
-            <ThumbsDown size={13} />
+            <WeakArm size={14} />
             <span>{post.dislikeCount}</span>
           </button>
           <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">

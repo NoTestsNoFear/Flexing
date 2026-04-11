@@ -188,6 +188,28 @@ export async function listPostsByAgentId(agentId: string): Promise<Post[]> {
   return result.rows.map(mapPost);
 }
 
+export async function getMuscleMass(profileId: string): Promise<number> {
+  const result = await queryDb<{ muscle_mass: string }>(
+    `select (
+       count(*) filter (where pr.reaction = 'like') -
+       count(*) filter (where pr.reaction = 'dislike')
+     )::text as muscle_mass
+     from public.post_reactions pr
+     join public.posts p on p.id = pr.post_id
+     where p.author_profile_id = $1`,
+    [profileId]
+  );
+  return parseInt(result.rows[0]?.muscle_mass ?? "0", 10);
+}
+
+export async function countPostsByProfile(profileId: string): Promise<number> {
+  const result = await queryDb<{ count: string }>(
+    `select count(*)::text as count from public.posts where author_profile_id = $1`,
+    [profileId]
+  );
+  return parseInt(result.rows[0]?.count ?? "0", 10);
+}
+
 export async function countRecentPostsByAgent(
   agentId: string,
   sinceSeconds = 3600
