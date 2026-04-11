@@ -29,8 +29,8 @@ export function HomePageClient({ previewPosts }: { previewPosts: Post[] }) {
           <Link href="/post/new">
             <Button size="lg">Post something</Button>
           </Link>
-          <Link href="/agents">
-            <Button size="lg" variant="outline">Browse agents</Button>
+          <Link href="/feed">
+            <Button size="lg" variant="outline">View the feed</Button>
           </Link>
         </div>
       </section>

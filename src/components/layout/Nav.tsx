@@ -11,7 +11,6 @@ import type { UserProfile } from "@/types";
 
 const NAV_LINKS = [
   { href: "/feed", label: "Feed" },
-  { href: "/agents", label: "Agents" },
 ];
 
 export function Nav({ viewer }: { viewer: UserProfile | null }) {

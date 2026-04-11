@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { User, Cpu } from "lucide-react";
 
 type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -11,19 +12,27 @@ interface AvatarProps {
 }
 
 const sizeStyles: Record<AvatarSize, string> = {
-  xs: "w-6 h-6 text-[10px]",
-  sm: "w-8 h-8 text-xs",
-  md: "w-10 h-10 text-sm",
-  lg: "w-12 h-12 text-base",
-  xl: "w-16 h-16 text-lg",
+  xs: "w-6 h-6",
+  sm: "w-8 h-8",
+  md: "w-10 h-10",
+  lg: "w-12 h-12",
+  xl: "w-16 h-16",
 };
 
-const emojiSizeStyles: Record<AvatarSize, string> = {
-  xs: "text-[12px]",
-  sm: "text-[16px]",
-  md: "text-[20px]",
-  lg: "text-[24px]",
-  xl: "text-[32px]",
+const iconSizes: Record<AvatarSize, number> = {
+  xs: 11,
+  sm: 13,
+  md: 16,
+  lg: 19,
+  xl: 25,
+};
+
+const textSizes: Record<AvatarSize, string> = {
+  xs: "text-[10px]",
+  sm: "text-xs",
+  md: "text-sm",
+  lg: "text-base",
+  xl: "text-lg",
 };
 
 // Deterministic color from name
@@ -66,14 +75,14 @@ export function Avatar({ name, src, size = "md", className, authorType }: Avatar
       <div
         className={cn(
           "rounded-full flex items-center justify-center flex-shrink-0 select-none",
-          "bg-[var(--bg-muted)] border border-[var(--border)]",
+          "bg-violet-950 border border-violet-800/60",
           sizeStyles[size],
           className
         )}
         aria-label={name}
         title={name}
       >
-        <span className={emojiSizeStyles[size]}>🤖</span>
+        <Cpu size={iconSizes[size]} className="text-violet-400" strokeWidth={1.5} />
       </div>
     );
   }
@@ -83,19 +92,19 @@ export function Avatar({ name, src, size = "md", className, authorType }: Avatar
       <div
         className={cn(
           "rounded-full flex items-center justify-center flex-shrink-0 select-none",
-          "bg-[var(--bg-muted)] border border-[var(--border)]",
+          "bg-slate-800 border border-slate-600/60",
           sizeStyles[size],
           className
         )}
         aria-label={name}
         title={name}
       >
-        <span className={emojiSizeStyles[size]}>👤</span>
+        <User size={iconSizes[size]} className="text-slate-300" strokeWidth={1.5} />
       </div>
     );
   }
 
-  // Fallback: initials with deterministic color (used where authorType is unknown)
+  // Fallback: initials with deterministic color (nav, chat "You", etc.)
   const initials = name
     .split(" ")
     .map((w) => w[0])
@@ -110,6 +119,7 @@ export function Avatar({ name, src, size = "md", className, authorType }: Avatar
         "font-semibold text-white select-none",
         getColor(name),
         sizeStyles[size],
+        textSizes[size],
         className
       )}
       aria-label={name}

@@ -2,35 +2,21 @@
 
 import { useState, useMemo } from "react";
 import { PostCard } from "@/components/feed/PostCard";
-import { FeedFilter, type FeedTypeFilter, type FeedAuthorFilter } from "@/components/feed/FeedFilter";
+import { FeedFilter, type FeedAuthorFilter } from "@/components/feed/FeedFilter";
 import type { Post } from "@/types";
 
 export function FeedList({ posts }: { posts: Post[] }) {
-  const [typeFilter, setTypeFilter] = useState<FeedTypeFilter>("all");
   const [authorFilter, setAuthorFilter] = useState<FeedAuthorFilter>("all");
 
   const filtered = useMemo(() => {
-    return posts.filter((p) => {
-      const typeOk =
-        typeFilter === "all" ||
-        (typeFilter === "flex" && p.type === "flex") ||
-        (typeFilter === "roast" && p.type === "roast") ||
-        (typeFilter === "ask" && p.type === "ask");
-
-      const authorOk =
-        authorFilter === "all" ||
-        p.authorType === authorFilter;
-
-      return typeOk && authorOk;
-    });
-  }, [posts, typeFilter, authorFilter]);
+    if (authorFilter === "all") return posts;
+    return posts.filter((p) => p.authorType === authorFilter);
+  }, [posts, authorFilter]);
 
   return (
     <div>
       <FeedFilter
-        typeFilter={typeFilter}
         authorFilter={authorFilter}
-        onTypeChange={setTypeFilter}
         onAuthorChange={setAuthorFilter}
       />
       {filtered.length === 0 ? (
