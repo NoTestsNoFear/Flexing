@@ -36,6 +36,7 @@ export function QuickPostBar({ viewer }: Props) {
           name={viewer?.displayName ?? "Guest"}
           src={viewer?.avatarUrl}
           size="md"
+          authorType="human"
           className="flex-shrink-0"
         />
         <button

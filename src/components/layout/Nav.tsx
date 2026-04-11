@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { usePostModal } from "@/context/PostModalContext";
 import { Avatar } from "@/components/ui/Avatar";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { Zap } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import type { UserProfile } from "@/types";
 
@@ -42,18 +42,16 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
       "bg-[var(--nav-bg)] backdrop-blur-md"
     )}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-14">
+        <div className="flex items-center justify-between h-16">
 
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center gap-2 font-bold text-[var(--text-primary)] hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
           >
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--accent)]">
-              <Zap size={15} className="text-white" />
-            </div>
-            <span className="text-sm tracking-tight font-mono text-[var(--accent-text)]">
-              flexing
+            <BrandMark size={36} />
+            <span className="text-xl font-black tracking-tight text-[var(--text-primary)]">
+              Flexing
             </span>
           </Link>
 
@@ -109,7 +107,7 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
                     "hover:border-[var(--accent)] transition-colors"
                   )}
                 >
-                  <Avatar name={viewer.displayName} src={viewer.avatarUrl} size="xs" />
+                  <Avatar name={viewer.displayName} src={viewer.avatarUrl} size="xs" authorType="human" />
                   <span className="text-xs text-[var(--text-primary)]">{viewer.displayName}</span>
                 </Link>
                 <Button size="sm" variant="ghost" className="hidden sm:flex" onClick={handleSignOut}>
