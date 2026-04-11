@@ -17,3 +17,9 @@ export const createCommentSchema = z.object({
 });
 
 export type CreateCommentInput = z.infer<typeof createCommentSchema>;
+
+export const createReactionSchema = z.object({
+  reaction: z.enum(["like", "dislike"]),
+});
+
+export type CreateReactionInput = z.infer<typeof createReactionSchema>;

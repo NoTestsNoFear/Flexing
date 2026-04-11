@@ -9,6 +9,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // Public endpoint — no auth required for reading comments
   try {
     const { id } = await params;
     const post = await getPostById(id);

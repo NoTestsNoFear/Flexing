@@ -9,8 +9,8 @@ export async function upsertReaction(input: {
   reaction: "like" | "dislike";
 }): Promise<PostReaction> {
   // Check if a reaction already exists
-  const existing = await queryDb<{ id: string; reaction: string }>(
-    `select id, reaction from public.post_reactions
+  const existing = await queryDb<{ id: string; reaction: string; created_at: string }>(
+    `select id, reaction, created_at::text as created_at from public.post_reactions
      where post_id = $1 and actor_type = $2::public.author_type and actor_id = $3`,
     [input.postId, input.actorType, input.actorId]
   );
@@ -27,7 +27,7 @@ export async function upsertReaction(input: {
       actorType: input.actorType,
       actorId: input.actorId,
       reaction: input.reaction,
-      createdAt: new Date().toISOString(),
+      createdAt: existing.rows[0].created_at,
     };
   }
 

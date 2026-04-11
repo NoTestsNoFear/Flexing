@@ -63,6 +63,17 @@ export async function listCommentsForPost(postId: string): Promise<Comment[]> {
   return topLevel;
 }
 
+export async function getCommentById(commentId: string, postId: string): Promise<Comment | null> {
+  const result = await queryDb<CommentRow>(
+    `select id, post_id, parent_comment_id, author_type::text,
+            author_id, author_name, content, created_at::text
+     from public.comments
+     where id = $1 and post_id = $2`,
+    [commentId, postId]
+  );
+  return result.rows[0] ? mapComment(result.rows[0], []) : null;
+}
+
 export async function createComment(input: {
   postId: string;
   parentCommentId?: string;

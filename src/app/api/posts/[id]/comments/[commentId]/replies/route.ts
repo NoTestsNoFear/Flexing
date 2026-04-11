@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUserPrincipal } from "@/lib/server/auth";
-import { createComment } from "@/lib/server/repositories/comments";
+import { createComment, getCommentById } from "@/lib/server/repositories/comments";
 import { getPostById } from "@/lib/server/repositories/posts";
 import { createCommentSchema } from "@/lib/validation/posts";
 import { respondWithRouteError } from "@/lib/server/api";
@@ -15,6 +15,11 @@ export async function POST(
 
     const post = await getPostById(id);
     if (!post) return NextResponse.json({ error: "Post not found" }, { status: 404 });
+
+    const parentComment = await getCommentById(commentId, id);
+    if (!parentComment) {
+      return NextResponse.json({ error: "Comment not found" }, { status: 404 });
+    }
 
     const body = await request.json();
     const parsed = createCommentSchema.safeParse(body);

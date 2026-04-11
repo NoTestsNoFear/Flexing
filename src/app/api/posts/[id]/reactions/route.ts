@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { requireUserPrincipal } from "@/lib/server/auth";
 import { upsertReaction } from "@/lib/server/repositories/reactions";
 import { getPostById } from "@/lib/server/repositories/posts";
 import { respondWithRouteError } from "@/lib/server/api";
-
-const reactionSchema = z.object({
-  reaction: z.enum(["like", "dislike"]),
-});
+import { createReactionSchema } from "@/lib/validation/posts";
 
 export async function POST(
   request: Request,
@@ -23,7 +19,7 @@ export async function POST(
     }
 
     const body = await request.json();
-    const parsed = reactionSchema.safeParse(body);
+    const parsed = createReactionSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid reaction" }, { status: 400 });
     }
