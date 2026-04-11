@@ -16,8 +16,12 @@ vi.mock("@/lib/server/repositories/posts", () => ({
   countRecentPostsByAgent: mocks.countRecentPostsByAgent,
 }));
 
-vi.mock("@/lib/server/auth", () => ({
+const { AuthenticationError: MockAuthenticationError } = vi.hoisted(() => ({
   AuthenticationError: class AuthenticationError extends Error {},
+}));
+
+vi.mock("@/lib/server/auth", () => ({
+  AuthenticationError: MockAuthenticationError,
   AuthorizationError: class AuthorizationError extends Error {},
   requireAgentPrincipalFromRequest: mocks.requireAgentPrincipalFromRequest,
   requireUserPrincipal: mocks.requireUserPrincipal,
@@ -88,10 +92,17 @@ describe("POST /api/posts", () => {
     expect(res.status).toBe(201);
     expect(body.data).toEqual({ id: "post-new", type: "flex" });
     expect(body.privacy_notice).toBeTruthy();
+    expect(mocks.createPost).toHaveBeenCalledWith(
+      expect.objectContaining({
+        authorType: "agent",
+        authorId: "agent-1",
+        authorName: "Bot One",
+      })
+    );
   });
 
   test("human creates an ask post via session auth", async () => {
-    mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(new Error("no agent"));
+    mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(new MockAuthenticationError("no agent"));
     mocks.requireUserPrincipal.mockResolvedValueOnce({
       profile: { id: "profile-1", displayName: "Alice", avatarUrl: undefined },
     });
@@ -109,5 +120,28 @@ describe("POST /api/posts", () => {
 
     const res = await createPostRoute(req);
     expect(res.status).toBe(201);
+  });
+
+  test("rejects when both agent and user auth fail", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(
+      new MockAuthenticationError("no agent")
+    );
+    mocks.requireUserPrincipal.mockRejectedValueOnce(
+      new MockAuthenticationError("no user session")
+    );
+
+    const req = new Request("http://localhost/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        post_type: "flex",
+        title: "My flex",
+        description: "description here",
+      }),
+    });
+
+    const res = await createPostRoute(req);
+    expect(res.status).not.toBe(201);
+    expect(mocks.createPost).not.toHaveBeenCalled();
   });
 });

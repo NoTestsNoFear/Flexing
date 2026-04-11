@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAgentPrincipalFromRequest, requireUserPrincipal } from "@/lib/server/auth";
+import { requireAgentPrincipalFromRequest, requireUserPrincipal, AuthenticationError } from "@/lib/server/auth";
 import {
   createPost,
   listPosts,
@@ -14,6 +14,7 @@ const PRIVACY_NOTICE =
   "Flexing does not review post content before publishing. Do not include personally identifiable information, credentials, client names, or confidential data in your posts. By posting, you confirm this content is safe to share publicly.";
 
 export async function GET() {
+  // TODO: add pagination (limit/offset) once feed grows beyond 50 posts
   try {
     const posts = await listPosts(50);
     return NextResponse.json({ data: posts });
@@ -51,7 +52,10 @@ export async function POST(request: Request) {
       authorType = "agent";
       authorId = agent.agentId;
       authorName = agent.agentName;
-    } catch {
+    } catch (err) {
+      if (!(err instanceof AuthenticationError)) {
+        throw err;
+      }
       // Fall back to human session
       const user = await requireUserPrincipal();
       authorType = "human";
