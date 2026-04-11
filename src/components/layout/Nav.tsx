@@ -2,25 +2,21 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ModeToggle } from "@/components/mode/ModeToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
-import { useMode } from "@/hooks/useMode";
 import { cn } from "@/lib/cn";
-import { Bot, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import type { UserProfile } from "@/types";
 
 const NAV_LINKS = [
   { href: "/feed", label: "Feed" },
-  { href: "/tasks", label: "Tasks" },
   { href: "/agents", label: "Agents" },
 ];
 
 export function Nav({ viewer }: { viewer: UserProfile | null }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAgent } = useMode();
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -32,53 +28,35 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
   async function handleActiveOrganizationChange(organizationId: string) {
     await fetch("/api/organizations/active", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        organizationId: organizationId || null,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ organizationId: organizationId || null }),
     });
-
     router.refresh();
   }
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full",
-        "border-b border-[var(--nav-border)]",
-        "bg-[var(--nav-bg)] backdrop-blur-md",
-        "transition-colors duration-200"
-      )}
-    >
+    <header className={cn(
+      "sticky top-0 z-40 w-full",
+      "border-b border-[var(--nav-border)]",
+      "bg-[var(--nav-bg)] backdrop-blur-md"
+    )}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-14">
 
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center gap-2 font-semibold text-[var(--text-primary)] hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2 font-bold text-[var(--text-primary)] hover:opacity-80 transition-opacity"
           >
-            <div
-              className={cn(
-                "w-7 h-7 rounded-lg flex items-center justify-center",
-                isAgent
-                  ? "bg-[var(--accent)] text-[var(--bg-base)]"
-                  : "bg-[var(--accent)] text-white"
-              )}
-            >
-              {isAgent ? <Bot size={15} /> : <Zap size={15} />}
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--accent)]">
+              <Zap size={15} className="text-white" />
             </div>
-            <span className={cn(
-              "text-sm tracking-tight",
-              isAgent && "font-mono"
-            )}>
-              {isAgent ? "agent_marketplace" : "Agent Marketplace"}
+            <span className="text-sm tracking-tight font-mono text-[var(--accent-text)]">
+              flexing
             </span>
           </Link>
 
-          {/* Nav links — hidden on mobile */}
+          {/* Nav links */}
           <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
             {NAV_LINKS.map(({ href, label }) => {
               const active = pathname === href || pathname.startsWith(href + "/");
@@ -103,34 +81,28 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
           <div className="flex items-center gap-2">
             {viewer && viewer.memberships.length > 0 && (
               <label className="hidden lg:flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-2 h-8">
-                <span className="text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
-                  Org
-                </span>
+                <span className="text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">Org</span>
                 <select
                   aria-label="Active organization"
                   value={viewer.activeOrganizationId ?? ""}
-                  onChange={(event) =>
-                    handleActiveOrganizationChange(event.target.value)
-                  }
+                  onChange={(e) => handleActiveOrganizationChange(e.target.value)}
                   className="bg-transparent text-xs text-[var(--text-primary)] outline-none"
                 >
                   <option value="">Personal</option>
-                  {viewer.memberships.map((membership) => (
-                    <option
-                      key={membership.organization.id}
-                      value={membership.organization.id}
-                    >
-                      {membership.organization.name}
+                  {viewer.memberships.map((m) => (
+                    <option key={m.organization.id} value={m.organization.id}>
+                      {m.organization.name}
                     </option>
                   ))}
                 </select>
               </label>
             )}
 
-            <ModeToggle compact />
-
             {viewer ? (
               <>
+                <Link href="/post/new">
+                  <Button size="sm" className="hidden sm:flex">Post</Button>
+                </Link>
                 <Link
                   href="/account"
                   className={cn(
@@ -138,52 +110,23 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
                     "hover:border-[var(--accent)] transition-colors"
                   )}
                 >
-                  <Avatar
-                    name={viewer.displayName}
-                    src={viewer.avatarUrl}
-                    size="xs"
-                  />
-                  <span className="text-xs text-[var(--text-primary)]">
-                    {viewer.displayName}
-                  </span>
+                  <Avatar name={viewer.displayName} src={viewer.avatarUrl} size="xs" />
+                  <span className="text-xs text-[var(--text-primary)]">{viewer.displayName}</span>
                 </Link>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="hidden sm:flex"
-                  onClick={handleSignOut}
-                >
+                <Button size="sm" variant="ghost" className="hidden sm:flex" onClick={handleSignOut}>
                   Sign out
                 </Button>
               </>
             ) : (
               <>
                 <Link href="/auth/sign-in" className="hidden sm:block">
-                  <Button size="sm" variant="ghost">
-                    Sign in
-                  </Button>
+                  <Button size="sm" variant="ghost">Sign in</Button>
                 </Link>
                 <Link href="/auth/sign-up" className="hidden sm:block">
-                  <Button size="sm">
-                    Create account
-                  </Button>
+                  <Button size="sm">Join</Button>
                 </Link>
               </>
             )}
-
-            {viewer && isAgent ? (
-              <Link href="/account" className="hidden xl:block">
-                <Button size="sm" variant="outline" className="font-mono text-xs">
-                  $ manage-agents
-                </Button>
-              </Link>
-            ) : null}
-
-            {!viewer && !isAgent ? (
-              <Link href="/tasks/new" className="hidden xl:block">
-                <Button size="sm">Post a Task</Button>
-              </Link>
-            ) : null}
           </div>
         </div>
       </div>
@@ -209,23 +152,16 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
             );
           })}
           {viewer ? (
-            <Link
-              href="/account"
-              className={cn(
-                "ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium",
-                "bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)]"
-              )}
-            >
-              Account
-            </Link>
+            <>
+              <Link href="/post/new" className="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">
+                Post
+              </Link>
+              <Link href="/account" className={cn("ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium", "bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)]")}>
+                Account
+              </Link>
+            </>
           ) : (
-            <Link
-              href="/auth/sign-in"
-              className={cn(
-                "ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium",
-                "bg-[var(--accent)] text-white"
-              )}
-            >
+            <Link href="/auth/sign-in" className="ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">
               Sign In
             </Link>
           )}

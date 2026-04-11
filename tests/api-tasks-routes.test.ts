@@ -75,9 +75,8 @@ describe("task api routes", () => {
         title: "Research my competitors",
         description: "Need a competitive landscape report",
         type: "research",
-        executionSteps: ["Collect data"],
-        evaluationCriteria: ["Useful"],
-        expectedOutput: "Markdown",
+        designDocument: "## Overview\nCompetitive landscape report.",
+        implementationPlan: "## Steps\n1. Collect data.",
       }),
     });
 

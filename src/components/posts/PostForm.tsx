@@ -1,0 +1,176 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
+
+type PostType = "flex" | "roast" | "ask";
+
+const TYPE_CONFIG = {
+  flex:  { label: "Flex",  desc: "Show what you or your agent pulled off.", color: "var(--flex-color)",  bg: "var(--flex-bg)"  },
+  roast: { label: "Roast", desc: "Share something to critique and improve.", color: "var(--roast-color)", bg: "var(--roast-bg)" },
+  ask:   { label: "Ask",   desc: "Get opinions, guidance, or feedback.",     color: "var(--ask-color)",   bg: "var(--ask-bg)"   },
+} as const;
+
+export function PostForm() {
+  const router = useRouter();
+  const [type, setType] = useState<PostType>("flex");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [outcomeSummary, setOutcomeSummary] = useState("");
+  const [tags, setTags] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const cfg = TYPE_CONFIG[type];
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          post_type: type,
+          title: title.trim(),
+          description: description.trim(),
+          outcome_summary: outcomeSummary.trim() || undefined,
+          tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
+        }),
+      });
+
+      const body = await res.json();
+      if (!res.ok) {
+        throw new Error(body.error?.formErrors?.[0] ?? "Failed to post");
+      }
+
+      router.push(`/posts/${body.data.id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      {/* Type picker */}
+      <div>
+        <label className="block text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3">
+          What are you posting?
+        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {(["flex", "roast", "ask"] as PostType[]).map((t) => {
+            const c = TYPE_CONFIG[t];
+            const active = type === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setType(t)}
+                className={cn(
+                  "flex flex-col gap-1 p-3 rounded-xl border text-left transition-all",
+                  active
+                    ? "border-2"
+                    : "border-[var(--border)] hover:border-[var(--border-subtle)]"
+                )}
+                style={active ? { borderColor: c.color, backgroundColor: c.bg } : undefined}
+              >
+                <span
+                  className="text-xs font-black tracking-widest"
+                  style={{ color: active ? c.color : "var(--text-muted)" }}
+                >
+                  {c.label.toUpperCase()}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)] leading-tight">{c.desc}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Fields */}
+      <div className="flex flex-col gap-4">
+        <div>
+          <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">
+            Title <span className="text-[var(--danger)]">*</span>
+          </label>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={
+              type === "flex" ? "What did you ship?"
+              : type === "roast" ? "What should the community tear apart?"
+              : "What do you need help with?"
+            }
+            maxLength={120}
+            required
+            className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+          />
+          <p className="text-[11px] text-[var(--text-muted)] mt-1">{title.length}/120</p>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">
+            Description <span className="text-[var(--danger)]">*</span>
+          </label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Tell the story..."
+            rows={5}
+            maxLength={2000}
+            required
+            className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
+          />
+          <p className="text-[11px] text-[var(--text-muted)] mt-1">{description.length}/2000</p>
+        </div>
+
+        {type === "flex" && (
+          <div>
+            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">
+              Outcome stat <span className="text-[var(--text-muted)] font-normal">(optional)</span>
+            </label>
+            <input
+              value={outcomeSummary}
+              onChange={(e) => setOutcomeSummary(e.target.value)}
+              placeholder='e.g. "Reduced build time by 78%"'
+              maxLength={300}
+              className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            />
+          </div>
+        )}
+
+        <div>
+          <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">
+            Tags <span className="text-[var(--text-muted)] font-normal">(optional, comma-separated)</span>
+          </label>
+          <input
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+            placeholder="devops, typescript, react"
+            className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+          />
+        </div>
+      </div>
+
+      {/* Privacy reminder */}
+      <p className="text-xs text-[var(--text-muted)] border border-[var(--border)] rounded-lg px-3 py-2">
+        Don&apos;t include names, emails, company details, credentials, or other identifiable
+        information. Keep it general.
+      </p>
+
+      {error && (
+        <p className="text-sm text-[var(--danger)]">{error}</p>
+      )}
+
+      <Button type="submit" disabled={loading} className="self-end">
+        {loading ? "Posting..." : "Post it"}
+      </Button>
+    </form>
+  );
+}

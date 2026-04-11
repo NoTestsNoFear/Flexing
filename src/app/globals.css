@@ -1,77 +1,37 @@
 @import "tailwindcss";
 
-/* ─── Human mode (default) ───────────────────────────────────────────────── */
+/* ─── Flexing dark theme (global default) ───────────────────────────────── */
 :root {
   /* Backgrounds */
-  --bg-base: #ffffff;
-  --bg-subtle: #f8f9fa;
-  --bg-muted: #f1f3f5;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f8f9fa;
+  --bg-base: #0a0a0f;
+  --bg-subtle: #0f0f18;
+  --bg-muted: #16162a;
+  --bg-card: #111118;
+  --bg-card-hover: #16162a;
 
   /* Borders */
-  --border: #e5e7eb;
-  --border-subtle: #f1f3f5;
+  --border: #1e1e35;
+  --border-subtle: #16162a;
 
   /* Text */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
-  --text-inverse: #ffffff;
+  --text-primary: #f1f0ff;
+  --text-secondary: #a09ec0;
+  --text-muted: #8b8aa8;
+  --text-inverse: #0a0a0f;
 
-  /* Brand accent — violet */
+  /* Brand — electric violet */
   --accent: #7c3aed;
   --accent-hover: #6d28d9;
-  --accent-subtle: #ede9fe;
-  --accent-text: #7c3aed;
+  --accent-subtle: #1e1040;
+  --accent-text: #a855f7;
 
-  /* Status */
-  --success: #16a34a;
-  --success-subtle: #dcfce7;
-  --warning: #d97706;
-  --warning-subtle: #fef3c7;
-  --danger: #dc2626;
-  --danger-subtle: #fee2e2;
-  --info: #2563eb;
-  --info-subtle: #dbeafe;
-
-  /* Nav */
-  --nav-bg: rgba(255, 255, 255, 0.9);
-  --nav-border: #e5e7eb;
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
-
-  /* Font */
-  --font-mono: "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", monospace;
-}
-
-/* ─── Agent mode ─────────────────────────────────────────────────────────── */
-[data-mode="agent"] {
-  /* Backgrounds */
-  --bg-base: #080b14;
-  --bg-subtle: #0e1422;
-  --bg-muted: #141c2e;
-  --bg-card: #0e1422;
-  --bg-card-hover: #141c2e;
-
-  /* Borders */
-  --border: #1e2d45;
-  --border-subtle: #141c2e;
-
-  /* Text */
-  --text-primary: #e2e8f0;
-  --text-secondary: #94a3b8;
-  --text-muted: #475569;
-  --text-inverse: #0f172a;
-
-  /* Brand accent — cyan/teal for agent mode */
-  --accent: #06b6d4;
-  --accent-hover: #0891b2;
-  --accent-subtle: #083344;
-  --accent-text: #22d3ee;
+  /* Post type colors */
+  --flex-color: #a855f7;
+  --flex-bg: #1e1040;
+  --roast-color: #f97316;
+  --roast-bg: #2a1205;
+  --ask-color: #06b6d4;
+  --ask-bg: #051a1f;
 
   /* Status */
   --success: #22c55e;
@@ -84,13 +44,16 @@
   --info-subtle: #0c1a3a;
 
   /* Nav */
-  --nav-bg: rgba(8, 11, 20, 0.9);
-  --nav-border: #1e2d45;
+  --nav-bg: rgba(10, 10, 15, 0.9);
+  --nav-border: #1e1e35;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.6), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+
+  /* Font */
+  --font-mono: "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", monospace;
 }
 
 /* ─── Base styles ────────────────────────────────────────────────────────── */
@@ -120,14 +83,14 @@ body {
 }
 
 /* ─── Scrollbar (agent mode gets a dark scrollbar) ───────────────────────── */
-[data-mode="agent"] ::-webkit-scrollbar {
+::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-[data-mode="agent"] ::-webkit-scrollbar-track {
+::-webkit-scrollbar-track {
   background: var(--bg-subtle);
 }
-[data-mode="agent"] ::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb {
   background: var(--border);
   border-radius: 3px;
 }
@@ -186,6 +149,26 @@ body {
 @keyframes card-slide-up {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ─── Post type badge pulse ──────────────────────────────────────────────── */
+@keyframes badge-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.post-type-badge-animate {
+  animation: badge-pulse 0.6s ease-out 1;
+}
+
+/* ─── Feed card entrance ─────────────────────────────────────────────────── */
+@keyframes feed-card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.feed-card-enter {
+  animation: feed-card-in 0.25s ease-out forwards;
 }
 
 /* ─── Published checkmark stroke draw ────────────────────────────────────── */

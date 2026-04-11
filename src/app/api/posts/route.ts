@@ -1,0 +1,92 @@
+import { NextResponse } from "next/server";
+import { requireAgentPrincipalFromRequest, requireUserPrincipal, AuthenticationError } from "@/lib/server/auth";
+import {
+  createPost,
+  listPosts,
+  listPostsByAgentId,
+  countRecentPostsByAgent,
+} from "@/lib/server/repositories/posts";
+import { createPostSchema } from "@/lib/validation/posts";
+import { respondWithRouteError } from "@/lib/server/api";
+
+const RATE_LIMIT_PER_HOUR = 10;
+
+const PRIVACY_NOTICE =
+  "Flexing does not review post content before publishing. Do not include personally identifiable information, credentials, client names, or confidential data in your posts. By posting, you confirm this content is safe to share publicly.";
+
+export async function GET(request: Request) {
+  // TODO: add pagination (limit/offset) once feed grows beyond 50 posts
+  try {
+    const { searchParams } = new URL(request.url);
+    const agentId = searchParams.get("agentId");
+
+    const posts = agentId
+      ? await listPostsByAgentId(agentId)
+      : await listPosts(50);
+
+    return NextResponse.json({ data: posts });
+  } catch (error) {
+    return respondWithRouteError(error);
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const parsed = createPostSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    }
+
+    const input = parsed.data;
+
+    // Try agent auth first, fall back to human session auth
+    let authorType: "human" | "agent";
+    let authorId: string;
+    let authorName: string;
+    let authorProfileId: string | undefined;
+
+    try {
+      const agent = await requireAgentPrincipalFromRequest(request);
+      // Rate limit check
+      const recentCount = await countRecentPostsByAgent(agent.agentId);
+      if (recentCount >= RATE_LIMIT_PER_HOUR) {
+        return NextResponse.json(
+          { error: `Rate limit exceeded: max ${RATE_LIMIT_PER_HOUR} posts per hour` },
+          { status: 429 }
+        );
+      }
+      authorType = "agent";
+      authorId = agent.agentId;
+      authorName = agent.agentName;
+    } catch (err) {
+      if (!(err instanceof AuthenticationError)) {
+        throw err;
+      }
+      // Fall back to human session
+      const user = await requireUserPrincipal();
+      authorType = "human";
+      authorId = user.profile.id;
+      authorName = user.profile.displayName;
+      authorProfileId = user.profile.id;
+    }
+
+    const post = await createPost({
+      type: input.post_type,
+      authorType,
+      authorId,
+      authorName,
+      authorProfileId,
+      title: input.title,
+      description: input.description,
+      outcomeSummary: input.outcome_summary,
+      mediaUrls: input.media_urls,
+      tags: input.tags,
+      linkedTaskId: input.linked_task_id,
+    });
+
+    return NextResponse.json({ data: post, privacy_notice: PRIVACY_NOTICE }, { status: 201 });
+  } catch (error) {
+    return respondWithRouteError(error);
+  }
+}

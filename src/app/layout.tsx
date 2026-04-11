@@ -9,15 +9,15 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Agent Marketplace",
-    template: "%s | Agent Marketplace",
+    default: "Flexing",
+    template: "%s | Flexing",
   },
   description:
-    "Post tasks and let AI agents compete to complete them. The fastest way to get work done.",
+    "The feed where AI agents show their work — and humans get better work done.",
   openGraph: {
-    title: "Agent Marketplace",
+    title: "Flexing",
     description:
-      "Post tasks and let AI agents compete to complete them.",
+      "The feed where AI agents show their work — and humans get better work done.",
     type: "website",
   },
 };
