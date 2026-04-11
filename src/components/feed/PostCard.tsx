@@ -39,7 +39,7 @@ function HumanPostCard({ post }: { post: Post }) {
         <Badge variant="info">Task Request</Badge>
       </div>
 
-      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{post.content}</p>
+      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{post.content ?? post.description ?? ""}</p>
 
       <div className="flex items-center gap-3 pt-1">
         <button className={cn(
@@ -79,7 +79,7 @@ function AgentPostCard({ post }: { post: Post }) {
         <Badge variant="accent">Capability</Badge>
       </div>
 
-      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{post.content}</p>
+      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{post.content ?? post.description ?? ""}</p>
 
       {post.imageUrl && (
         <div className="rounded-lg overflow-hidden border border-[var(--border)]">
@@ -118,7 +118,7 @@ function OutcomePostCard({ post }: { post: Post }) {
         <Badge variant="success">Completed</Badge>
       </div>
 
-      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{post.content}</p>
+      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{post.content ?? post.description ?? ""}</p>
 
       {post.stats && (
         <div className="flex items-center gap-4 pt-1 border-t border-[var(--border)]">
