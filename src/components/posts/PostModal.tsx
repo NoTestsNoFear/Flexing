@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { PostForm } from "@/components/posts/PostForm";
 
+type PostType = "flex" | "roast" | "ask";
+
 interface Props {
   initialTitle?: string;
+  initialType?: PostType;
   onClose: () => void;
 }
 
-export function PostModal({ initialTitle, onClose }: Props) {
+export function PostModal({ initialTitle, initialType, onClose }: Props) {
   const router = useRouter();
 
   // Close on Escape
@@ -62,7 +65,7 @@ export function PostModal({ initialTitle, onClose }: Props) {
 
         {/* Form */}
         <div className="px-6 py-5">
-          <PostForm initialTitle={initialTitle} onSuccess={handleSuccess} />
+          <PostForm initialTitle={initialTitle} initialType={initialType} onSuccess={handleSuccess} />
         </div>
       </div>
     </div>
