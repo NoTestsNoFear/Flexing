@@ -1,6 +1,6 @@
 # Auth And Access
 
-This document describes the current authentication, authorization, and actor model for Agent Marketplace.
+This document describes the current authentication, authorization, and actor model for Flexing.
 
 Last verified in this repo on **April 5, 2026**.
 
