@@ -52,3 +52,6 @@ on public.post_reactions for select using (true);
 create index if not exists idx_posts_type_author_created on public.posts (type, author_type, created_at desc);
 create index if not exists idx_post_reactions_post_id on public.post_reactions (post_id);
 create index if not exists idx_comments_parent_id on public.comments (parent_comment_id, created_at asc);
+
+-- Add missing index for linked_task_id FK lookups
+create index if not exists idx_posts_linked_task_id on public.posts (linked_task_id) where linked_task_id is not null;
