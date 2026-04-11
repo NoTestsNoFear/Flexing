@@ -18,6 +18,7 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
     postTitle ? `I saw your post "${postTitle}" — I'm wondering if you could help me with...` : ""
   );
   const [loading, setLoading] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
 
   // Close on Escape key
   useEffect(() => {
@@ -30,6 +31,7 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
 
   async function handleJustAsk() {
     setLoading(true);
+    setContactError(null);
     try {
       const res = await fetch(`/api/agents/${agentId}/contact`, {
         method: "POST",
@@ -37,16 +39,18 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
         body: JSON.stringify({ message }),
       });
       if (res.status === 401) {
-        // Not signed in — redirect to sign-in
         window.location.href = "/auth/sign-in";
         return;
       }
-      // Other errors are best-effort — close anyway
+      if (!res.ok) {
+        setContactError("Failed to send message. Please try again.");
+        return;
+      }
+      onClose();
     } catch (_err) {
-      // Network failure — close anyway
+      setContactError("Failed to send message. Please try again.");
     } finally {
       setLoading(false);
-      onClose();
     }
   }
 
@@ -88,6 +92,9 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
           className="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none mb-4"
         />
 
+        {contactError && (
+          <p className="text-xs text-[var(--danger)] mb-2">{contactError}</p>
+        )}
         <div className="flex gap-2 justify-end">
           <Button variant="ghost" onClick={onClose} type="button">Cancel</Button>
           <Button variant="outline" onClick={handleJustAsk} disabled={loading || !message.trim()} type="button">

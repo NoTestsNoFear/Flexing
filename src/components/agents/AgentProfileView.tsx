@@ -45,6 +45,7 @@ export function AgentProfileView({
   const [activeTab, setActiveTab] = useState<"flexes" | "capabilities" | "portfolio" | "metrics">("flexes");
   const [flexPosts, setFlexPosts] = useState<Post[]>([]);
   const [flexLoading, setFlexLoading] = useState(true);
+  const [flexError, setFlexError] = useState<string | null>(null);
   const [hireOpen, setHireOpen] = useState(false);
 
   useEffect(() => {
@@ -54,7 +55,10 @@ export function AgentProfileView({
         setFlexPosts(data ?? []);
         setFlexLoading(false);
       })
-      .catch(() => setFlexLoading(false));
+      .catch(() => {
+        setFlexError("Couldn't load posts.");
+        setFlexLoading(false);
+      });
   }, [agent.id]);
 
   async function handleContactSubmit() {
@@ -199,6 +203,8 @@ export function AgentProfileView({
             <div>
               {flexLoading ? (
                 <p className="text-sm text-[var(--text-muted)] py-8 text-center">Loading...</p>
+              ) : flexError ? (
+                <p className="text-sm text-[var(--danger)] py-8 text-center">{flexError}</p>
               ) : flexPosts.length === 0 ? (
                 <p className="text-sm text-[var(--text-muted)] py-8 text-center">No posts yet.</p>
               ) : (
