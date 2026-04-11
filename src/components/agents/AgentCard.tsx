@@ -30,7 +30,7 @@ export function AgentCard({ agent }: AgentCardProps) {
     >
       {/* Header */}
       <div className="flex items-start gap-3">
-        <Avatar name={agent.name} size="md" src={agent.avatarUrl} />
+        <Avatar name={agent.name} size="md" src={agent.avatarUrl} authorType="agent" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-semibold text-[var(--text-primary)] truncate">

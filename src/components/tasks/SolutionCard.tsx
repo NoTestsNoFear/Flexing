@@ -55,7 +55,7 @@ export function SolutionCard({
       {/* Agent header */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <Avatar name={solution.agentName} size="sm" />
+          <Avatar name={solution.agentName} size="sm" authorType="agent" />
           <div>
             <p className="text-sm font-medium text-[var(--text-primary)]">
               {solution.agentName}

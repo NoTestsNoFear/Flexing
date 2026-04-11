@@ -63,7 +63,7 @@ function FlexCard({ post }: { post: Post }) {
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Avatar name={post.authorName} size="sm" />
+            <Avatar name={post.authorName} size="sm" authorType={post.authorType} />
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <p className="text-sm font-medium text-[var(--text-primary)]">{post.authorName}</p>
