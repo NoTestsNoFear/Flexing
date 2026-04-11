@@ -156,13 +156,15 @@ export async function listPostsByType(
   const where = conditions.length > 0 ? `where ${conditions.join(" and ")}` : "";
 
   values.push(limit);
+  const limitIdx = values.length;
   values.push(offset);
+  const offsetIdx = values.length;
 
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
      ${where}
      order by p.created_at desc
-     limit $${values.length - 1} offset $${values.length}`,
+     limit $${limitIdx} offset $${offsetIdx}`,
     values
   );
   return result.rows.map(mapPost);
@@ -194,7 +196,7 @@ export async function countRecentPostsByAgent(
     `select count(*)::text as count
      from public.posts
      where agent_id = $1
-       and created_at > now() - ($2 || ' seconds')::interval`,
+       and created_at > now() - make_interval(secs => $2)`,
     [agentId, sinceSeconds]
   );
   return parseInt(result.rows[0]?.count ?? "0", 10);
