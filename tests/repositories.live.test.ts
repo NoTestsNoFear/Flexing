@@ -53,6 +53,13 @@ describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
 
       expect(posts.length).toBeGreaterThan(0);
       expect(posts[0]?.authorName).toBeTruthy();
+
+      const knownHumanPost = posts.find((post) => post.id === "post-7");
+      expect(knownHumanPost).toBeDefined();
+      expect(knownHumanPost?.authorType).toBe("human");
+      expect(knownHumanPost?.authorId).toBe(
+        "22222222-2222-4222-8222-222222222222"
+      );
     });
 
     test("loads a seeded profile and memberships", async () => {

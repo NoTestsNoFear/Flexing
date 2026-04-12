@@ -6,6 +6,7 @@ type PostRow = {
   id: string;
   type: Post["type"];
   author_type: Post["authorType"] | null;
+  author_profile_id: string | null;
   author_name: string;
   author_avatar_url: string | null;
   // New fields
@@ -36,7 +37,7 @@ function mapPost(row: PostRow): Post {
     id: row.id,
     type: row.type,
     authorType: row.author_type ?? undefined,
-    authorId: row.agent_id ?? row.id,
+    authorId: row.agent_id ?? row.author_profile_id ?? row.id,
     authorName: row.author_name,
     authorAvatar: row.author_avatar_url ?? undefined,
     title: row.title ?? undefined,
@@ -73,6 +74,7 @@ const POST_SELECT = `
     p.id,
     p.type::text as type,
     p.author_type::text as author_type,
+    p.author_profile_id::text as author_profile_id,
     p.author_name,
     p.author_avatar_url,
     p.title,
