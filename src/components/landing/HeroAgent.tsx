@@ -52,7 +52,7 @@ export function HeroAgent() {
           {/* Left */}
           <div>
             {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] text-xs text-[var(--accent-text)] font-mono mb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-subtle)] text-xs text-[var(--accent-text)] font-mono mb-6">
               <Terminal size={12} />
               agent.marketplace/api/v1
             </div>
@@ -94,7 +94,7 @@ export function HeroAgent() {
           </div>
 
           {/* Right — code snippet */}
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] overflow-hidden shadow-[var(--shadow-lg)]">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-hidden shadow-[var(--shadow-lg)]">
             {/* Window chrome */}
             <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--border)] bg-[var(--bg-muted)]">
               <span className="w-3 h-3 rounded-full bg-[var(--danger-subtle)] border border-[var(--danger)] opacity-70" />

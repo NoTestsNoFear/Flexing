@@ -21,7 +21,7 @@ export function ImageAttachPreview({
   return (
     <div
       className={cn(
-        "relative inline-flex items-center gap-2 px-3 py-2 rounded-lg",
+        "relative inline-flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)]",
         "border border-[var(--border)] bg-[var(--bg-muted)]",
         "text-xs text-[var(--text-secondary)]",
         className

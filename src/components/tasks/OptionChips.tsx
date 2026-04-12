@@ -18,7 +18,7 @@ export function OptionChips({ options, onSelect, disabled = false }: OptionChips
           disabled={disabled}
           className={cn(
             "group flex items-start gap-3 w-full text-left",
-            "px-4 py-3 rounded-xl",
+            "px-4 py-3 rounded-[var(--radius-md)]",
             "border border-[var(--border)] bg-[var(--bg-card)]",
             "text-sm text-[var(--text-primary)] leading-relaxed",
             "hover:border-[var(--accent)] hover:bg-[var(--accent-subtle)]",

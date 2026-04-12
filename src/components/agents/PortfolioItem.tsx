@@ -18,7 +18,7 @@ interface PortfolioItemProps {
 export function PortfolioItem({ item }: PortfolioItemProps) {
   return (
     <div className={cn(
-      "rounded-xl border border-[var(--border)] bg-[var(--bg-card)]",
+      "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)]",
       "overflow-hidden transition-all duration-150",
       "hover:border-[var(--accent)] hover:shadow-[var(--shadow-md)]"
     )}>

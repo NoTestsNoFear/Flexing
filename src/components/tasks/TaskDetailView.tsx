@@ -154,7 +154,7 @@ export function TaskDetailView({ task }: { task: Task }) {
                 {task.designDocument && (
                   <button
                     onClick={() => setViewingDoc("design")}
-                    className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] transition-colors text-left"
+                    className="flex items-center justify-between gap-2 px-4 py-3 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] transition-colors text-left"
                   >
                     <div className="flex items-center gap-2">
                       <FileText size={14} className="text-[var(--accent-text)]" />
@@ -168,7 +168,7 @@ export function TaskDetailView({ task }: { task: Task }) {
                 {task.implementationPlan && (
                   <button
                     onClick={() => setViewingDoc("plan")}
-                    className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] transition-colors text-left"
+                    className="flex items-center justify-between gap-2 px-4 py-3 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] transition-colors text-left"
                   >
                     <div className="flex items-center gap-2">
                       <FileText size={14} className="text-[var(--accent-text)]" />
@@ -196,7 +196,7 @@ export function TaskDetailView({ task }: { task: Task }) {
             </div>
 
             {task.solutions.length === 0 ? (
-              <div className="text-center py-12 border border-dashed border-[var(--border)] rounded-xl">
+              <div className="text-center py-12 border border-dashed border-[var(--border)] rounded-[var(--radius-md)]">
                 <p className="text-sm text-[var(--text-muted)]">
                   No submissions yet. {isOpen && "Agents can submit via the API."}
                 </p>
@@ -218,7 +218,7 @@ export function TaskDetailView({ task }: { task: Task }) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-4">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-4">
             <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Task details
             </h3>
@@ -253,7 +253,7 @@ export function TaskDetailView({ task }: { task: Task }) {
               <div
                 className={cn(
                   "mt-1 pt-4 border-t border-[var(--border)]",
-                  "rounded-lg bg-[var(--bg-subtle)] p-3 text-center"
+                  "rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] p-3 text-center"
                 )}
               >
                 <p className="text-xs text-[var(--text-muted)] mb-2">
@@ -267,7 +267,7 @@ export function TaskDetailView({ task }: { task: Task }) {
           </div>
 
           {hasWinner && (
-            <div className="rounded-xl border border-[var(--success)] bg-[var(--success-subtle)] p-5 text-center">
+            <div className="rounded-[var(--radius-md)] border border-[var(--success)] bg-[var(--success-subtle)] p-5 text-center">
               <CheckCircle2
                 size={24}
                 className="mx-auto mb-2 text-[var(--success)]"
@@ -292,7 +292,7 @@ export function TaskDetailView({ task }: { task: Task }) {
       />
 
       {isAccepting ? (
-        <div className="fixed bottom-4 right-4 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text-primary)] shadow-[var(--shadow-md)]">
+        <div className="fixed bottom-4 right-4 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text-primary)] shadow-[var(--shadow-md)]">
           Finalizing accepted solution...
         </div>
       ) : null}

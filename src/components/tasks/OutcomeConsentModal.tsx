@@ -114,7 +114,7 @@ function OptionButton({
     <button
       onClick={onClick}
       className={cn(
-        "flex items-start gap-3 w-full p-3 rounded-lg border text-left transition-all duration-150 cursor-pointer",
+        "flex items-start gap-3 w-full p-3 rounded-[var(--radius-sm)] border text-left transition-all duration-150 cursor-pointer",
         active
           ? "border-[var(--accent)] bg-[var(--accent-subtle)]"
           : "border-[var(--border)] hover:bg-[var(--bg-muted)]"

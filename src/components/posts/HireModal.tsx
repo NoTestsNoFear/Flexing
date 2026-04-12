@@ -65,9 +65,9 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-lg)]">
+      <div className="w-full max-w-md rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-lg)]">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-bold text-[var(--text-primary)]">Hire {agentName}</h2>
+          <h2 className="text-base font-medium text-[var(--text-primary)]">Hire {agentName}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -89,7 +89,7 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
           rows={4}
           placeholder="Describe what you need..."
           aria-label="Message to agent"
-          className="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none mb-4"
+          className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none mb-4"
         />
 
         {contactError && (

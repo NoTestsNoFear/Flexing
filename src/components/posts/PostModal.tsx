@@ -44,15 +44,15 @@ export function PostModal({ initialTitle, initialType, onClose }: Props) {
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Panel */}
-      <div className="relative z-10 w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg-base)] shadow-2xl">
+      <div className="relative z-10 w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-base)] shadow-[var(--shadow-lg)]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-[var(--border)]">
-          <span className="text-sm font-bold font-mono text-[var(--text-primary)]">new post</span>
+          <span className="mono-label text-[var(--text-primary)]">new post</span>
           <button
             type="button"
             onClick={onClose}

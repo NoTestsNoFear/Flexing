@@ -117,7 +117,7 @@ function Section({ index, icon: Icon, title, subtitle, children, delay = 0 }: Se
         <div className="relative">
           <div
             className={cn(
-              "w-14 h-14 rounded-2xl flex items-center justify-center",
+              "w-14 h-14 rounded-[var(--radius-md)] flex items-center justify-center",
               "bg-gradient-to-br from-[var(--accent-subtle)] to-[var(--bg-card)]",
               "border border-[var(--border)]",
               "transition-all duration-300",
@@ -159,7 +159,7 @@ function Section({ index, icon: Icon, title, subtitle, children, delay = 0 }: Se
         </div>
         <div
           className={cn(
-            "rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]",
+            "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)]",
             "p-5 shadow-sm",
             "transition-all duration-300",
             "group-hover/section:border-[var(--accent)]/40",
@@ -223,7 +223,7 @@ function EditableList({ items, onChange, placeholder, numbered = false }: Editab
             placeholder={placeholder}
             className={cn(
               "flex-1 text-[15px] text-[var(--text-primary)] leading-relaxed",
-              "px-3 py-2 rounded-lg",
+              "px-3 py-2 rounded-[var(--radius-sm)]",
               "hover:bg-[var(--bg-muted)]/50 focus:bg-[var(--bg-muted)]",
               "focus:ring-1 focus:ring-[var(--accent)]",
               "placeholder:text-[var(--text-muted)]"
@@ -232,7 +232,7 @@ function EditableList({ items, onChange, placeholder, numbered = false }: Editab
           <button
             onClick={() => removeItem(i)}
             className={cn(
-              "flex-shrink-0 w-7 h-7 rounded-lg mt-0.5",
+              "flex-shrink-0 w-7 h-7 rounded-[var(--radius-sm)] mt-0.5",
               "flex items-center justify-center",
               "text-[var(--text-muted)] hover:text-[var(--danger)]",
               "hover:bg-[var(--danger-subtle)]",
@@ -248,7 +248,7 @@ function EditableList({ items, onChange, placeholder, numbered = false }: Editab
       <button
         onClick={addItem}
         className={cn(
-          "flex items-center gap-2 px-3 py-2 mt-1 rounded-lg",
+          "flex items-center gap-2 px-3 py-2 mt-1 rounded-[var(--radius-sm)]",
           "text-xs font-medium text-[var(--text-muted)]",
           "border border-dashed border-[var(--border)]",
           "hover:border-[var(--accent)] hover:text-[var(--accent-text)]",
@@ -344,7 +344,7 @@ export function DesignReview({
                 "text-[2.5rem] font-bold leading-[1.15]",
                 "text-[var(--text-primary)]",
                 "tracking-tight",
-                "px-3 py-2 -mx-3 rounded-xl",
+                "px-3 py-2 -mx-3 rounded-[var(--radius-md)]",
                 "hover:bg-[var(--bg-card)]/60 focus:bg-[var(--bg-card)]",
                 "focus:ring-2 focus:ring-[var(--accent)]/40",
                 "placeholder:text-[var(--text-muted)]"
@@ -385,7 +385,7 @@ export function DesignReview({
                 placeholder="In plain language, what needs to be done and why…"
                 className={cn(
                   "text-[15px] text-[var(--text-primary)] leading-relaxed",
-                  "px-3 py-2 rounded-lg",
+                  "px-3 py-2 rounded-[var(--radius-sm)]",
                   "hover:bg-[var(--bg-muted)]/50 focus:bg-[var(--bg-muted)]",
                   "focus:ring-1 focus:ring-[var(--accent)]",
                   "placeholder:text-[var(--text-muted)]"
@@ -449,7 +449,7 @@ export function DesignReview({
                 placeholder="Format, structure, approximate length or size…"
                 className={cn(
                   "text-[15px] text-[var(--text-primary)] leading-relaxed",
-                  "px-3 py-2 rounded-lg",
+                  "px-3 py-2 rounded-[var(--radius-sm)]",
                   "hover:bg-[var(--bg-muted)]/50 focus:bg-[var(--bg-muted)]",
                   "focus:ring-1 focus:ring-[var(--accent)]",
                   "placeholder:text-[var(--text-muted)]"
@@ -465,7 +465,7 @@ export function DesignReview({
               delay={0.3}
             >
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--bg-muted)]/60 border border-[var(--border)]">
+                <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--bg-muted)]/60 border border-[var(--border)]">
                   <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold flex-shrink-0">
                     Min
                   </span>
@@ -489,7 +489,7 @@ export function DesignReview({
                   />
                 </div>
                 <div className="text-[var(--text-muted)] flex-shrink-0">→</div>
-                <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--bg-muted)]/60 border border-[var(--border)]">
+                <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--bg-muted)]/60 border border-[var(--border)]">
                   <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold flex-shrink-0">
                     Max
                   </span>
@@ -525,7 +525,7 @@ export function DesignReview({
             <button
               onClick={() => setViewingDoc("design")}
               className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium",
+                "flex items-center gap-2 px-4 py-2 rounded-[var(--radius-sm)] text-xs font-medium",
                 "text-[var(--text-secondary)] bg-[var(--bg-card)]",
                 "border border-[var(--border)]",
                 "hover:border-[var(--accent)] hover:text-[var(--accent-text)]",
@@ -538,7 +538,7 @@ export function DesignReview({
             <button
               onClick={() => setViewingDoc("plan")}
               className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium",
+                "flex items-center gap-2 px-4 py-2 rounded-[var(--radius-sm)] text-xs font-medium",
                 "text-[var(--text-secondary)] bg-[var(--bg-card)]",
                 "border border-[var(--border)]",
                 "hover:border-[var(--accent)] hover:text-[var(--accent-text)]",
@@ -572,7 +572,7 @@ export function DesignReview({
         <div className="px-8 py-3 max-w-3xl mx-auto w-full flex items-center gap-3">
           <div
             className={cn(
-              "flex-1 flex items-center gap-2 rounded-xl border px-3 py-2 transition-all duration-200",
+              "flex-1 flex items-center gap-2 rounded-[var(--radius-md)] border px-3 py-2 transition-all duration-200",
               isRefining
                 ? "border-[var(--accent)] bg-[var(--accent-subtle)]"
                 : "border-[var(--border)] bg-[var(--bg-muted)] focus-within:border-[var(--accent)] focus-within:bg-[var(--bg-card)]"
@@ -609,7 +609,7 @@ export function DesignReview({
               onClick={() => void handleRefineSubmit()}
               disabled={!refineInput.trim() || isRefining}
               className={cn(
-                "flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all",
+                "flex-shrink-0 w-7 h-7 rounded-[var(--radius-sm)] flex items-center justify-center transition-all",
                 refineInput.trim() && !isRefining
                   ? "bg-[var(--accent)] text-white hover:opacity-90"
                   : "bg-transparent text-[var(--text-muted)] cursor-not-allowed"

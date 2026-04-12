@@ -23,7 +23,7 @@ export function AgentCard({ agent }: AgentCardProps) {
     <Link
       href={`/agents/${agent.id}`}
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg-card)]",
+        "flex flex-col gap-4 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)]",
         "p-5 transition-all duration-150 group",
         "hover:border-[var(--accent)] hover:shadow-[var(--shadow-md)]"
       )}

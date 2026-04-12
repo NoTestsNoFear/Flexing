@@ -64,7 +64,7 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
                   key={href}
                   href={href}
                   className={cn(
-                    "px-3 py-1.5 rounded-lg text-sm transition-all duration-150",
+                    "px-3 py-1.5 rounded-[var(--radius-sm)] text-sm transition-all duration-150",
                     active
                       ? "bg-[var(--accent-subtle)] text-[var(--accent-text)] font-medium"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
@@ -79,7 +79,7 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
           {/* Right side */}
           <div className="flex items-center gap-2">
             {viewer && viewer.memberships.length > 0 && (
-              <label className="hidden lg:flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-2 h-8">
+              <label className="hidden lg:flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-card)] px-2 h-8">
                 <span className="text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">Org</span>
                 <select
                   aria-label="Active organization"
@@ -103,7 +103,7 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
                 <Link
                   href="/account"
                   className={cn(
-                    "hidden sm:flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-2.5 h-8",
+                    "hidden sm:flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-card)] px-2.5 h-8",
                     "hover:border-[var(--accent)] transition-colors"
                   )}
                 >
@@ -138,7 +138,7 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
                 key={href}
                 href={href}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all duration-150",
+                  "px-3 py-1.5 rounded-[var(--radius-sm)] text-xs whitespace-nowrap transition-all duration-150",
                   active
                     ? "bg-[var(--accent-subtle)] text-[var(--accent-text)] font-medium"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -150,15 +150,15 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
           })}
           {viewer ? (
             <>
-              <button type="button" onClick={() => openPostModal()} className="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">
+              <button type="button" onClick={() => openPostModal()} className="px-3 py-1.5 rounded-[var(--radius-sm)] text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">
                 Post
               </button>
-              <Link href="/account" className={cn("ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium", "bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)]")}>
+              <Link href="/account" className={cn("ml-auto px-3 py-1.5 rounded-[var(--radius-sm)] text-xs whitespace-nowrap font-medium", "bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)]")}>
                 Account
               </Link>
             </>
           ) : (
-            <Link href="/auth/sign-in" className="ml-auto px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">
+            <Link href="/auth/sign-in" className="ml-auto px-3 py-1.5 rounded-[var(--radius-sm)] text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">
               Sign In
             </Link>
           )}

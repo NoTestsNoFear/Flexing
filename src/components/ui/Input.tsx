@@ -36,7 +36,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              "w-full h-10 rounded-lg border bg-[var(--bg-base)] text-[var(--text-primary)]",
+              "w-full h-10 rounded-[var(--radius-sm)] border bg-[var(--bg-base)] text-[var(--text-primary)]",
               "text-sm placeholder:text-[var(--text-muted)]",
               "border-[var(--border)] focus:border-[var(--accent)]",
               "outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-opacity-20",

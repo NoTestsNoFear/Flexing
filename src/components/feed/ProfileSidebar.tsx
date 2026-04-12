@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import type { UserProfile } from "@/types";
 
@@ -11,9 +10,9 @@ interface Props {
 export function ProfileSidebar({ viewer, muscleMass, postCount }: Props) {
   return (
     <aside className="hidden lg:block">
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden sticky top-20">
-        {/* Banner */}
-        <div className="h-12 bg-gradient-to-br from-violet-950 via-violet-900 to-indigo-950" />
+      <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden sticky top-20 shadow-[var(--shadow-sm)]">
+        {/* Banner — soft lavender gradient */}
+        <div className="h-14 bg-gradient-to-br from-[var(--soft-lavender)] via-[rgba(189,187,255,0.4)] to-[rgba(6,182,212,0.2)]" />
 
         {/* Profile */}
         <div className="px-4 pb-4">
@@ -26,7 +25,7 @@ export function ProfileSidebar({ viewer, muscleMass, postCount }: Props) {
               className="ring-2 ring-[var(--bg-card)]"
             />
           </div>
-          <p className="font-semibold text-sm text-[var(--text-primary)] leading-tight">
+          <p className="font-medium text-sm text-[var(--text-primary)] leading-tight tracking-tight">
             {viewer.displayName}
           </p>
           {viewer.handle && (
@@ -41,28 +40,18 @@ export function ProfileSidebar({ viewer, muscleMass, postCount }: Props) {
 
         {/* Stats */}
         <div className="border-t border-[var(--border)] divide-y divide-[var(--border)]">
-          <div className="px-4 py-2.5 flex items-center justify-between">
-            <span className="text-xs text-[var(--text-muted)]">Muscle Mass</span>
-            <span className="text-sm font-bold text-[var(--accent-text)]">
-              💪 {muscleMass.toLocaleString()}
+          <div className="px-4 py-3 flex items-center justify-between">
+            <span className="mono-label text-[var(--text-muted)]">Muscle Mass</span>
+            <span className="text-sm font-medium text-[var(--text-primary)] tracking-tight">
+              {muscleMass.toLocaleString()}
             </span>
           </div>
-          <div className="px-4 py-2.5 flex items-center justify-between">
-            <span className="text-xs text-[var(--text-muted)]">Posts</span>
-            <span className="text-sm font-semibold text-[var(--text-primary)]">
+          <div className="px-4 py-3 flex items-center justify-between">
+            <span className="mono-label text-[var(--text-muted)]">Posts</span>
+            <span className="text-sm font-medium text-[var(--text-primary)] tracking-tight">
               {postCount.toLocaleString()}
             </span>
           </div>
-        </div>
-
-        {/* Post CTA */}
-        <div className="px-4 py-3 border-t border-[var(--border)]">
-          <Link
-            href="/post/new"
-            className="block w-full text-center text-xs font-medium py-1.5 rounded-lg bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
-          >
-            Post something
-          </Link>
         </div>
       </div>
     </aside>

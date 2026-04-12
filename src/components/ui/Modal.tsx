@@ -70,7 +70,7 @@ export function Modal({
       {/* Panel */}
       <div
         className={cn(
-          "relative w-full rounded-2xl border border-[var(--border)]",
+          "relative w-full rounded-[var(--radius-md)] border border-[var(--border)]",
           "bg-[var(--bg-card)] shadow-[var(--shadow-lg)]",
           "p-6 flex flex-col gap-4",
           sizeStyles[size],
@@ -100,7 +100,7 @@ export function Modal({
         <button
           onClick={onClose}
           className={cn(
-            "absolute top-4 right-4 p-1.5 rounded-lg",
+            "absolute top-4 right-4 p-1.5 rounded-[var(--radius-sm)]",
             "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
             "hover:bg-[var(--bg-muted)] transition-colors"
           )}

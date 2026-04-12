@@ -24,12 +24,12 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[var(--border)] bg-[var(--bg-card)]",
+        "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)]",
         "shadow-[var(--shadow-sm)]",
         "transition-all duration-150",
         hover && [
           "cursor-pointer",
-          "hover:border-[var(--accent)] hover:shadow-[var(--shadow-md)]",
+          "hover:shadow-[var(--shadow-md)]",
           "hover:bg-[var(--bg-card-hover)]",
         ],
         paddingStyles[padding],

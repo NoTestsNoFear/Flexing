@@ -362,7 +362,7 @@ function EmptyState({
   action?: { label: string; href?: string; onClick?: () => void };
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-center gap-3 rounded-xl border border-dashed border-[var(--border)]">
+    <div className="flex flex-col items-center justify-center py-12 text-center gap-3 rounded-[var(--radius-md)] border border-dashed border-[var(--border)]">
       <span className="text-[var(--text-muted)]">{icon}</span>
       <p className="text-sm text-[var(--text-muted)]">{text}</p>
       {action && (

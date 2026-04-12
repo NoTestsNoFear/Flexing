@@ -46,7 +46,7 @@ function Select({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "h-10 rounded-lg border border-[var(--border)] bg-[var(--bg-base)]",
+        "h-10 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-base)]",
         "text-sm text-[var(--text-primary)] px-3 pr-8",
         "focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)] focus:ring-opacity-20",
         "transition-all duration-150 cursor-pointer appearance-none",
@@ -101,7 +101,7 @@ export function TaskFilters({ value, onChange }: TaskFiltersProps) {
         <button
           onClick={reset}
           className={cn(
-            "flex items-center gap-1.5 px-3 h-10 rounded-lg text-sm",
+            "flex items-center gap-1.5 px-3 h-10 rounded-[var(--radius-sm)] text-sm",
             "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
             "border border-[var(--border)] hover:bg-[var(--bg-muted)]",
             "transition-colors whitespace-nowrap"

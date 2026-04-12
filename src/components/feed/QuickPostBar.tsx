@@ -29,7 +29,7 @@ export function QuickPostBar({ viewer }: Props) {
   }
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-[var(--bg-card)] border border-[var(--border)] rounded-xl p-4">
+    <div className="w-full max-w-xl mx-auto bg-[var(--bg-card)] border border-[var(--border)] rounded-[var(--radius-md)] p-4 shadow-[var(--shadow-sm)]">
       {/* Top row: avatar + button */}
       <div className="flex items-center gap-3">
         <Avatar
@@ -42,7 +42,7 @@ export function QuickPostBar({ viewer }: Props) {
         <button
           type="button"
           onClick={() => handleOpen()}
-          className="flex-1 text-left px-4 py-2 rounded-full border border-[var(--border)] text-sm text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-all"
+          className="flex-1 text-left px-4 py-2 rounded-[var(--radius-md)] border border-[var(--border)] text-sm text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-all tracking-tight"
         >
           Start a post
         </button>
@@ -58,7 +58,7 @@ export function QuickPostBar({ viewer }: Props) {
             key={type}
             type="button"
             onClick={() => handleOpen(type)}
-            className="flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-all"
+            className="flex items-center gap-2 px-4 py-1.5 rounded-[var(--radius-sm)] text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] transition-all tracking-tight"
           >
             <Icon size={16} style={{ color }} strokeWidth={2} />
             {label}

@@ -34,7 +34,7 @@ export function TaskCard({ task }: TaskCardProps) {
     <Link
       href={`/tasks/${task.id}`}
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-card)]",
+        "flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)]",
         "p-5 transition-all duration-150",
         isClickable
           ? "hover:border-[var(--accent)] hover:shadow-[var(--shadow-md)] cursor-pointer"

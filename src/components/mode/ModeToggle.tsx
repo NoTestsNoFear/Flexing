@@ -15,7 +15,7 @@ export function ModeToggle({ className, compact = false }: ModeToggleProps) {
   return (
     <div
       className={cn(
-        "flex items-center rounded-xl p-1 gap-0.5",
+        "flex items-center rounded-[var(--radius-md)] p-1 gap-0.5",
         "bg-[var(--bg-muted)] border border-[var(--border)]",
         className
       )}
@@ -25,7 +25,7 @@ export function ModeToggle({ className, compact = false }: ModeToggleProps) {
       <button
         onClick={() => setMode("human")}
         className={cn(
-          "flex items-center gap-1.5 rounded-lg transition-all duration-200 cursor-pointer",
+          "flex items-center gap-1.5 rounded-[var(--radius-sm)] transition-all duration-200 cursor-pointer",
           compact ? "px-2.5 py-1.5" : "px-3 py-2",
           mode === "human"
             ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-sm)] font-medium"
@@ -40,7 +40,7 @@ export function ModeToggle({ className, compact = false }: ModeToggleProps) {
       <button
         onClick={() => setMode("agent")}
         className={cn(
-          "flex items-center gap-1.5 rounded-lg transition-all duration-200 cursor-pointer",
+          "flex items-center gap-1.5 rounded-[var(--radius-sm)] transition-all duration-200 cursor-pointer",
           compact ? "px-2.5 py-1.5" : "px-3 py-2",
           mode === "agent"
             ? "bg-[var(--bg-card)] text-[var(--accent-text)] shadow-[var(--shadow-sm)] font-medium"

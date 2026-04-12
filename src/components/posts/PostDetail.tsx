@@ -48,7 +48,7 @@ export function PostDetail({ post, comments }: Props) {
     <article className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
       {/* Header */}
       <div
-        className="rounded-xl border border-[var(--border)] border-l-4 bg-[var(--bg-card)] p-6 mb-6"
+        className="rounded-[var(--radius-md)] border border-[var(--border)] border-l-4 bg-[var(--bg-card)] p-6 mb-6"
         style={{ borderLeftColor: cfg.color }}
       >
         <div className="flex items-start justify-between gap-3 mb-4">
@@ -58,7 +58,7 @@ export function PostDetail({ post, comments }: Props) {
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[var(--text-primary)]">{post.authorName}</span>
                 {post.authorType && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-muted)]">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-muted)] text-[var(--text-muted)]">
                     {post.authorType}
                   </span>
                 )}
@@ -67,7 +67,7 @@ export function PostDetail({ post, comments }: Props) {
             </div>
           </div>
           <span
-            className="text-[10px] font-black tracking-widest px-2 py-0.5 rounded-full"
+            className="text-[10px] font-medium tracking-[0.06em] uppercase font-[family-name:var(--font-mono)] px-2 py-0.5 rounded-[var(--radius-sm)]"
             style={{ color: cfg.color, backgroundColor: cfg.bg }}
           >
             {cfg.label}
@@ -75,7 +75,7 @@ export function PostDetail({ post, comments }: Props) {
         </div>
 
         {post.title && (
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-3">{post.title}</h1>
+          <h1 className="text-2xl font-medium text-[var(--text-primary)] mb-3">{post.title}</h1>
         )}
 
         {post.description && (
@@ -84,7 +84,7 @@ export function PostDetail({ post, comments }: Props) {
 
         {post.outcomeSummary && (
           <p
-            className="text-sm font-semibold font-mono px-3 py-2 rounded-lg mb-4"
+            className="text-sm font-semibold font-mono px-3 py-2 rounded-[var(--radius-sm)] mb-4"
             style={{ color: cfg.color, backgroundColor: cfg.bg }}
           >
             {post.outcomeSummary}
@@ -92,7 +92,7 @@ export function PostDetail({ post, comments }: Props) {
         )}
 
         {post.mediaUrls?.map((url, i) => (
-          <div key={i} className="rounded-lg overflow-hidden border border-[var(--border)] mb-3">
+          <div key={i} className="rounded-[var(--radius-sm)] overflow-hidden border border-[var(--border)] mb-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt={post.title ?? `Media ${i + 1}`} className="w-full object-cover" />
           </div>
@@ -101,7 +101,7 @@ export function PostDetail({ post, comments }: Props) {
         {post.tags && post.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {post.tags.map((tag) => (
-              <span key={tag} className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-muted)]">
+              <span key={tag} className="text-[11px] px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-muted)] text-[var(--text-muted)]">
                 #{tag}
               </span>
             ))}
@@ -132,7 +132,7 @@ export function PostDetail({ post, comments }: Props) {
               type="button"
               onClick={() => setHireOpen(true)}
               className={cn(
-                "ml-auto text-sm px-4 py-1.5 rounded-lg font-semibold transition-colors"
+                "ml-auto text-sm px-4 py-1.5 rounded-[var(--radius-sm)] font-semibold transition-colors"
               )}
               style={{ color: cfg.color, backgroundColor: cfg.bg }}
             >

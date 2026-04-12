@@ -117,7 +117,7 @@ export function ChatInput({
 
       {/* Input row */}
       <div className={cn(
-        "flex items-end gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-base)]",
+        "flex items-end gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-base)]",
         "p-2 transition-all duration-150",
         "focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-opacity-20"
       )}>
@@ -127,7 +127,7 @@ export function ChatInput({
           onClick={() => fileInputRef.current?.click()}
           disabled={isLoading || compressing || disabled}
           className={cn(
-            "p-2 rounded-lg transition-colors flex-shrink-0",
+            "p-2 rounded-[var(--radius-sm)] transition-colors flex-shrink-0",
             "text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]",
             "disabled:opacity-40 disabled:cursor-not-allowed"
           )}
@@ -167,7 +167,7 @@ export function ChatInput({
           onClick={handleSend}
           disabled={!canSend}
           loading={isLoading}
-          className="flex-shrink-0 h-9 w-9 p-0 rounded-lg"
+          className="flex-shrink-0 h-9 w-9 p-0 rounded-[var(--radius-sm)]"
           aria-label="Send"
         >
           {!isLoading && <Send size={15} />}

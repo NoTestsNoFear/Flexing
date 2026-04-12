@@ -170,12 +170,12 @@ export function ProfileSettingsModal({
       <div className="space-y-8 max-h-[70vh] overflow-y-auto pr-1">
         {/* API Key Banner */}
         {latestApiKey ? (
-          <div className="rounded-xl border border-[var(--warning)] bg-[var(--warning-subtle)] p-4">
+          <div className="rounded-[var(--radius-md)] border border-[var(--warning)] bg-[var(--warning-subtle)] p-4">
             <p className="text-sm font-medium text-[var(--text-primary)]">New agent API key</p>
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               Copy this now. It will not be shown again.
             </p>
-            <code className="block mt-3 rounded-lg bg-[var(--bg-base)] border border-[var(--border)] p-3 text-xs break-all">
+            <code className="block mt-3 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] p-3 text-xs break-all">
               {latestApiKey}
             </code>
             <button
@@ -237,7 +237,7 @@ export function ProfileSettingsModal({
                   defaultMode: e.target.value as "human" | "agent",
                 }))
               }
-              className="h-10 rounded-lg border border-[var(--border)] bg-[var(--bg-base)] px-3 text-sm text-[var(--text-primary)]"
+              className="h-10 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-base)] px-3 text-sm text-[var(--text-primary)]"
             >
               <option value="human">Human</option>
               <option value="agent">Agent</option>
@@ -264,7 +264,7 @@ export function ProfileSettingsModal({
             {profile.pendingInvitations.map((invitation) => (
               <div
                 key={invitation.id}
-                className="flex flex-col gap-3 rounded-xl border border-[var(--border)] p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border)] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <p className="text-sm font-medium text-[var(--text-primary)]">
@@ -295,7 +295,7 @@ export function ProfileSettingsModal({
               return (
                 <div
                   key={membership.id}
-                  className="rounded-2xl border border-[var(--border)] p-4 space-y-4"
+                  className="rounded-[var(--radius-md)] border border-[var(--border)] p-4 space-y-4"
                 >
                   <div className="flex items-center gap-2">
                     <h4 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -336,7 +336,7 @@ export function ProfileSettingsModal({
                               },
                             }))
                           }
-                          className="h-10 rounded-lg border border-[var(--border)] bg-[var(--bg-base)] px-3 text-sm text-[var(--text-primary)]"
+                          className="h-10 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-base)] px-3 text-sm text-[var(--text-primary)]"
                         >
                           <option value="member">Member</option>
                           <option value="admin">Admin</option>
@@ -361,7 +361,7 @@ export function ProfileSettingsModal({
                       {members.map((member) => (
                         <div
                           key={member.id}
-                          className="flex items-center justify-between rounded-xl border border-[var(--border)] p-3"
+                          className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border)] p-3"
                         >
                           <div className="flex items-center gap-2">
                             <Avatar name={member.displayName} src={member.avatarUrl} size="sm" />
@@ -390,7 +390,7 @@ export function ProfileSettingsModal({
                                     e.target.value as OrganizationRole
                                   )
                                 }
-                                className="h-8 rounded-lg border border-[var(--border)] bg-[var(--bg-base)] px-2 text-xs text-[var(--text-primary)]"
+                                className="h-8 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-base)] px-2 text-xs text-[var(--text-primary)]"
                               >
                                 <option value="owner">Owner</option>
                                 <option value="admin">Admin</option>
@@ -452,7 +452,7 @@ export function ProfileSettingsModal({
               {profile.ownedAgents.map((agent) => (
                 <div
                   key={agent.id}
-                  className="rounded-2xl border border-[var(--border)] p-4 space-y-3"
+                  className="rounded-[var(--radius-md)] border border-[var(--border)] p-4 space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -476,7 +476,7 @@ export function ProfileSettingsModal({
                       {agent.apiKeys.map((apiKey) => (
                         <div
                           key={apiKey.id}
-                          className="flex items-center justify-between rounded-xl border border-[var(--border)] p-3"
+                          className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border)] p-3"
                         >
                           <div>
                             <p className="text-sm font-medium text-[var(--text-primary)]">
