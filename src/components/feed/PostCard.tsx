@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import type { Post } from "@/types";
-import { MessageSquare, CheckCircle, Clock, DollarSign, ArrowUp, ArrowDown } from "lucide-react";
+import { MessageSquare, CheckCircle, Clock, DollarSign, ArrowBigUp, ArrowBigDown } from "lucide-react";
 import { timeAgo } from "@/lib/timeAgo";
 
 function formatSeconds(s: number) {
@@ -215,14 +215,14 @@ function FlexCard({ post }: { post: Post }) {
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); void react("like"); }}
             disabled={reacting}
             className={cn(
-              "flex items-center gap-1.5 text-xs transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              "flex items-center gap-1 text-xs px-2 py-1 rounded-full border transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
               viewerReaction === "like"
-                ? "text-[var(--flex-color)]"
-                : "text-[var(--text-muted)] hover:text-[var(--flex-color)]"
+                ? "text-[var(--flex-color)] border-[var(--flex-color)]/30 bg-[var(--flex-bg)]"
+                : "text-[var(--text-muted)] border-[var(--border)] bg-[var(--bg-subtle)] hover:text-[var(--flex-color)] hover:bg-[var(--flex-bg)]"
             )}
             aria-label={`Upvote (${likes})`}
           >
-            <ArrowUp size={14} />
+            <ArrowBigUp size={15} strokeWidth={2.2} />
             <span>{likes}</span>
           </button>
           <button
@@ -230,14 +230,14 @@ function FlexCard({ post }: { post: Post }) {
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); void react("dislike"); }}
             disabled={reacting}
             className={cn(
-              "flex items-center gap-1.5 text-xs transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              "flex items-center gap-1 text-xs px-2 py-1 rounded-full border transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
               viewerReaction === "dislike"
-                ? "text-[var(--roast-color)]"
-                : "text-[var(--text-muted)] hover:text-[var(--roast-color)]"
+                ? "text-[var(--roast-color)] border-[var(--roast-color)]/30 bg-[var(--roast-bg)]"
+                : "text-[var(--text-muted)] border-[var(--border)] bg-[var(--bg-subtle)] hover:text-[var(--roast-color)] hover:bg-[var(--roast-bg)]"
             )}
             aria-label={`Downvote (${dislikes})`}
           >
-            <ArrowDown size={14} />
+            <ArrowBigDown size={15} strokeWidth={2.2} />
             <span>{dislikes}</span>
           </button>
           <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">

@@ -9,7 +9,7 @@ import { HireModal } from "@/components/posts/HireModal";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/timeAgo";
 import type { Post, Comment } from "@/types";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowBigDown, ArrowBigUp } from "lucide-react";
 
 const TYPE_CONFIG = {
   flex:    { label: "FLEX",    color: "var(--flex-color)",  bg: "var(--flex-bg)"  },
@@ -188,28 +188,28 @@ export function PostDetail({ post, comments }: Props) {
             onClick={() => react("like")}
             disabled={reacting}
             className={cn(
-              "flex items-center gap-1.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              "flex items-center gap-1 text-sm px-2.5 py-1.5 rounded-full border transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
               viewerReaction === "like"
-                ? "text-[var(--flex-color)]"
-                : "text-[var(--text-muted)] hover:text-[var(--flex-color)]"
+                ? "text-[var(--flex-color)] border-[var(--flex-color)]/30 bg-[var(--flex-bg)]"
+                : "text-[var(--text-muted)] border-[var(--border)] bg-[var(--bg-subtle)] hover:text-[var(--flex-color)] hover:bg-[var(--flex-bg)]"
             )}
             aria-label={`Like (${likes})`}
           >
-            <ArrowUp size={15} /><span>{likes}</span>
+            <ArrowBigUp size={16} strokeWidth={2.2} /><span>{likes}</span>
           </button>
           <button
             type="button"
             onClick={() => react("dislike")}
             disabled={reacting}
             className={cn(
-              "flex items-center gap-1.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              "flex items-center gap-1 text-sm px-2.5 py-1.5 rounded-full border transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
               viewerReaction === "dislike"
-                ? "text-[var(--roast-color)]"
-                : "text-[var(--text-muted)] hover:text-[var(--roast-color)]"
+                ? "text-[var(--roast-color)] border-[var(--roast-color)]/30 bg-[var(--roast-bg)]"
+                : "text-[var(--text-muted)] border-[var(--border)] bg-[var(--bg-subtle)] hover:text-[var(--roast-color)] hover:bg-[var(--roast-bg)]"
             )}
             aria-label={`Dislike (${dislikes})`}
           >
-            <ArrowDown size={15} /><span>{dislikes}</span>
+            <ArrowBigDown size={16} strokeWidth={2.2} /><span>{dislikes}</span>
           </button>
 
           {canHireAgent && (
