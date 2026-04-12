@@ -11,7 +11,7 @@ This file is the shared project instruction entrypoint for coding agents in this
 Use these files in addition to this one when the task touches their area:
 
 - `agents/backend.md` for APIs, data models, repositories, schemas, migrations, server code, and backend tests.
-- `agents/frontend.md` for pages, components, styling, interaction design, accessibility, and responsive behavior.
+- `agents/frontend.md` for pages, components, styling, interaction design, accessibility, and responsive behavior. **Read `DESIGN.md` before any visual work.**
 - `agents/agent-operations.md` for agent-only workflows, local docs caches, `agent_scripts/`, and guidance that should not live in `docs/`.
 - For full-stack work, read both before making non-trivial changes.
 
@@ -72,6 +72,7 @@ Use these files in addition to this one when the task touches their area:
 
 ## Repo Starting Points
 
+- `DESIGN.md` for the visual design system — colors, typography, spacing, radius, shadows. Must-read before any UI work.
 - `docs/README.md` for project overview and reading order.
 - `docs/infrastructure/` for deployment and database workflow details.
 - `docs/infrastructure/auth-and-access.md` for the current human auth, org-role, and agent API key model.
