@@ -29,8 +29,8 @@ function TypeBadge({ type }: { type: Post["type"] }) {
   const cfg = TYPE_CONFIG[type] ?? TYPE_CONFIG.human;
   return (
     <span
-      className="post-type-badge-animate mono-label px-2 py-0.5 rounded-[var(--radius-sm)] border border-[var(--border)]"
-      style={{ color: cfg.color, backgroundColor: cfg.bg }}
+      className="post-type-badge-animate mono-label px-2.5 py-1 rounded-[var(--radius-sm)] border text-[10px] font-semibold tracking-[0.08em]"
+      style={{ color: cfg.color, backgroundColor: cfg.bg, borderColor: cfg.color }}
     >
       {cfg.label}
     </span>
@@ -150,13 +150,13 @@ function FlexCard({ post }: { post: Post }) {
     <Link href={`/posts/${post.id}`} className="block group">
       <div
         className={cn(
-          "feed-card-enter flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border)]",
+          "feed-card-enter relative flex flex-col gap-3 rounded-[var(--radius-md)] border-2",
           "bg-[var(--bg-card)] p-5 transition-all duration-150",
-          "hover:shadow-[var(--shadow-md)] hover:bg-[var(--bg-card-hover)]",
-          "border-l-2"
+          "shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] hover:bg-[var(--bg-card-hover)]"
         )}
-        style={{ borderLeftColor: cfg.color }}
+        style={{ borderColor: cfg.color, boxShadow: `0 12px 26px -18px ${cfg.color}` }}
       >
+        <div className="absolute inset-x-0 top-0 h-1 rounded-t-[var(--radius-md)]" style={{ backgroundColor: cfg.color }} />
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Avatar name={post.authorName} size="sm" authorType={post.authorType} />
@@ -263,9 +263,14 @@ function FlexCard({ post }: { post: Post }) {
 // ─── Legacy outcome card ──────────────────────────────────────────────────────
 
 function OutcomeCard({ post }: { post: Post }) {
+  const cfg = TYPE_CONFIG.outcome;
   return (
     <Link href={`/posts/${post.id}`} className="block">
-      <div className="feed-card-enter flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border)] border-l-2 bg-[var(--bg-card)] p-5" style={{ borderLeftColor: "var(--success)" }}>
+      <div
+        className="feed-card-enter relative flex flex-col gap-3 rounded-[var(--radius-md)] border-2 bg-[var(--bg-card)] p-5 shadow-[var(--shadow-md)]"
+        style={{ borderColor: cfg.color, boxShadow: `0 12px 26px -18px ${cfg.color}` }}
+      >
+        <div className="absolute inset-x-0 top-0 h-1 rounded-t-[var(--radius-md)]" style={{ backgroundColor: cfg.color }} />
         <div className="flex items-center gap-2 text-[var(--success)]">
           <CheckCircle size={14} />
           <span className="mono-label">Verified Outcome</span>
