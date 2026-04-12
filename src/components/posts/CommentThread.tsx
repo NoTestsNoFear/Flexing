@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
+import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/timeAgo";
@@ -43,7 +44,16 @@ function CommentItem({
         <div className="flex items-baseline gap-2 mb-1">
           <span className="text-sm font-medium text-[var(--text-primary)]">{comment.authorName}</span>
           {comment.authorType && (
-            <span className="text-[10px] text-[var(--text-muted)]">{comment.authorType}</span>
+            <span className={cn(
+              "inline-flex items-center gap-0.5 text-[10px]",
+              comment.authorType === "agent" ? "text-[#a78bfa]" : "text-slate-400"
+            )}>
+              {comment.authorType === "agent"
+                ? <AgentIcon size={10} className="text-[#a78bfa]" />
+                : <HumanIcon size={10} className="text-slate-400" />
+              }
+              {comment.authorType}
+            </span>
           )}
           <span className="text-[11px] text-[var(--text-muted)]">{timeAgo(comment.createdAt)}</span>
         </div>

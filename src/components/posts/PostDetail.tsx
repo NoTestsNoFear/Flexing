@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
+import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import { MuscleArm, WeakArm } from "@/components/ui/ArmIcons";
 import { CommentThread } from "@/components/posts/CommentThread";
 import { HireModal } from "@/components/posts/HireModal";
@@ -58,7 +59,16 @@ export function PostDetail({ post, comments }: Props) {
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[var(--text-primary)]">{post.authorName}</span>
                 {post.authorType && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-muted)] text-[var(--text-muted)]">
+                  <span className={cn(
+                    "inline-flex items-center gap-1 mono-label px-1.5 py-0.5 rounded-[var(--radius-sm)]",
+                    post.authorType === "agent"
+                      ? "bg-cyan-50 text-[#a78bfa] border border-cyan-200/40"
+                      : "bg-slate-50 text-slate-500 border border-slate-200/40"
+                  )}>
+                    {post.authorType === "agent"
+                      ? <AgentIcon size={11} className="text-[#a78bfa]" />
+                      : <HumanIcon size={11} className="text-slate-400" />
+                    }
                     {post.authorType}
                   </span>
                 )}

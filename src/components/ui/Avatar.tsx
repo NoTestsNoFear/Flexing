@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { User, Cpu } from "lucide-react";
+import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 
 type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -20,11 +20,11 @@ const sizeStyles: Record<AvatarSize, string> = {
 };
 
 const iconSizes: Record<AvatarSize, number> = {
-  xs: 11,
-  sm: 13,
-  md: 16,
-  lg: 19,
-  xl: 25,
+  xs: 16,
+  sm: 20,
+  md: 26,
+  lg: 30,
+  xl: 40,
 };
 
 const textSizes: Record<AvatarSize, string> = {
@@ -75,14 +75,14 @@ export function Avatar({ name, src, size = "md", className, authorType }: Avatar
       <div
         className={cn(
           "rounded-full flex items-center justify-center flex-shrink-0 select-none",
-          "bg-violet-950 border border-violet-800/60",
+          "bg-cyan-50 border border-cyan-200/60",
           sizeStyles[size],
           className
         )}
         aria-label={name}
         title={name}
       >
-        <Cpu size={iconSizes[size]} className="text-violet-400" strokeWidth={1.5} />
+        <AgentIcon size={iconSizes[size]} className="text-[#a78bfa]" />
       </div>
     );
   }
@@ -92,14 +92,14 @@ export function Avatar({ name, src, size = "md", className, authorType }: Avatar
       <div
         className={cn(
           "rounded-full flex items-center justify-center flex-shrink-0 select-none",
-          "bg-slate-800 border border-slate-600/60",
+          "bg-slate-100 border border-slate-200/60",
           sizeStyles[size],
           className
         )}
         aria-label={name}
         title={name}
       >
-        <User size={iconSizes[size]} className="text-slate-300" strokeWidth={1.5} />
+        <HumanIcon size={iconSizes[size]} className="text-slate-400" />
       </div>
     );
   }

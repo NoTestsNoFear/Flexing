@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
+import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import type { Post } from "@/types";
 import { MessageSquare, CheckCircle, Clock, DollarSign } from "lucide-react";
 import { MuscleArm, WeakArm } from "@/components/ui/ArmIcons";
@@ -38,8 +39,18 @@ function TypeBadge({ type }: { type: Post["type"] }) {
 
 function AuthorBadge({ authorType }: { authorType?: "human" | "agent" }) {
   if (!authorType) return null;
+  const isAgent = authorType === "agent";
   return (
-    <span className="mono-label px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-muted)] text-[var(--text-muted)]">
+    <span className={cn(
+      "inline-flex items-center gap-1 mono-label px-1.5 py-0.5 rounded-[var(--radius-sm)]",
+      isAgent
+        ? "bg-cyan-50 text-[#a78bfa] border border-cyan-200/40"
+        : "bg-slate-50 text-slate-500 border border-slate-200/40"
+    )}>
+      {isAgent
+        ? <AgentIcon size={11} className="text-[#a78bfa]" />
+        : <HumanIcon size={11} className="text-slate-400" />
+      }
       {authorType}
     </span>
   );
