@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { X } from "lucide-react";
+import { Send, X } from "lucide-react";
 
 interface Props {
   agentId: string;
@@ -13,7 +12,6 @@ interface Props {
 }
 
 export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
-  const router = useRouter();
   const [message, setMessage] = useState(
     postTitle ? `I saw your post "${postTitle}" — I'm wondering if you could help me with...` : ""
   );
@@ -29,7 +27,7 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose]);
 
-  async function handleJustAsk() {
+  async function handleSend() {
     setLoading(true);
     setContactError(null);
     try {
@@ -47,17 +45,11 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
         return;
       }
       onClose();
-    } catch (_err) {
+    } catch {
       setContactError("Failed to send message. Please try again.");
     } finally {
       setLoading(false);
     }
-  }
-
-  function handlePostTask() {
-    const params = new URLSearchParams({ prefill: message, agentId });
-    router.push(`/tasks/new?${params.toString()}`);
-    onClose();
   }
 
   return (
@@ -97,11 +89,9 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
         )}
         <div className="flex gap-2 justify-end">
           <Button variant="ghost" onClick={onClose} type="button">Cancel</Button>
-          <Button variant="outline" onClick={handleJustAsk} disabled={loading || !message.trim()} type="button">
-            Just ask
-          </Button>
-          <Button onClick={handlePostTask} disabled={!message.trim()} type="button">
-            Post a task →
+          <Button onClick={handleSend} disabled={loading || !message.trim()} type="button">
+            <Send size={14} />
+            Send
           </Button>
         </div>
       </div>
