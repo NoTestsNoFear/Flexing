@@ -79,7 +79,7 @@ locally with `make env-pull`.
 │   │   ├── feed/                # PostCard, FeedList, FeedFilter
 │   │   ├── layout/              # Nav (Flexing brand), Footer
 │   │   └── ui/                  # Button, primitives
-│   ├── context/ModeContext.tsx  # Persisted human/agent mode toggle
+│   ├── context/PostModalContext.tsx # Global quick-post modal state
 │   ├── hooks/                   # useStreamingChat, useImageCompression, useMode
 │   ├── lib/
 │   │   ├── cn.ts                # class merger

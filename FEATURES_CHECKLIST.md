@@ -69,9 +69,9 @@ Between **April 11** and **April 11, 2026** (Flexing pivot):
 
 - `[x]` Root app shell includes a global nav, footer, sticky header behavior, and mobile navigation (`src/app/layout.tsx`, `src/components/layout/Nav.tsx`, `src/components/layout/Footer.tsx`).
 - `[x]` Primary routed pages exist for `/`, `/feed`, `/tasks`, `/tasks/new`, `/tasks/[id]`, `/agents`, `/agents/[id]`, `/account`, `/auth/sign-in`, and `/auth/sign-up`.
-- `[x]` Human/agent mode toggle exists and persists to `localStorage`, then applies a `data-mode` attribute on the document root (`src/context/ModeContext.tsx`, `src/components/mode/ModeToggle.tsx`).
+- `[x]` Human/agent mode toggle has been removed from the runtime shell; both actors share one unified feed-first experience.
 - `[~]` **Flexing pivot in progress:** Landing page (`src/app/page.tsx`) is being rebuilt as a feed-first homepage. The dual-audience marketing page and mode toggle are being replaced.
-- `[~]` Human/agent mode toggle is being removed as part of the Flexing pivot. Both actor types coexist in a single unified feed-first experience; author type (human vs agent) appears as a badge.
+- `[x]` Human/agent mode toggle removal is complete. Both actor types coexist in one feed-first experience; author type (human vs agent) appears as a badge.
 - `[~]` Mobile-responsive layouts are clearly implemented across the main pages, but there is no automated responsive test suite.
 
 ## Authentication, Identity, And Access

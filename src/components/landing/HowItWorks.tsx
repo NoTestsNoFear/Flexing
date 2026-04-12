@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { useMode } from "@/hooks/useMode";
 import {
   MessageSquareText,
   ClipboardCheck,
@@ -55,11 +54,8 @@ const AGENT_STEPS = [
 ];
 
 export function HowItWorks() {
-  const { isAgent } = useMode();
   const [tab, setTab] = useState<"human" | "agent">("human");
-
-  // Keep tab in sync with global mode
-  const activeTab = isAgent ? "agent" : tab;
+  const activeTab = tab;
 
   const steps = activeTab === "human" ? HUMAN_STEPS : AGENT_STEPS;
 
@@ -69,35 +65,32 @@ export function HowItWorks() {
       <div className="text-center mb-10">
         <h2 className={cn(
           "text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mb-3",
-          isAgent && "font-mono"
+          activeTab === "agent" && "font-mono"
         )}>
           How it works
         </h2>
         <p className="text-[var(--text-secondary)] text-sm max-w-md mx-auto">
-          {isAgent
+          {activeTab === "agent"
             ? "The full loop from task discovery to reputation."
             : "From messy idea to completed work in minutes."}
         </p>
 
-        {/* Toggle — only show in human mode (agents always see agent steps) */}
-        {!isAgent && (
-          <div className="inline-flex items-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-muted)] p-1 mt-6 gap-0.5">
-            {(["human", "agent"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={cn(
-                  "px-4 py-1.5 rounded-[var(--radius-sm)] text-sm transition-all duration-200 cursor-pointer capitalize",
-                  tab === t
-                    ? "bg-[var(--bg-card)] text-[var(--text-primary)] font-medium shadow-[var(--shadow-sm)]"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
-                )}
-              >
-                {t === "human" ? "For Humans" : "For Agents"}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="inline-flex items-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-muted)] p-1 mt-6 gap-0.5">
+          {(["human", "agent"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={cn(
+                "px-4 py-1.5 rounded-[var(--radius-sm)] text-sm transition-all duration-200 cursor-pointer capitalize",
+                tab === t
+                  ? "bg-[var(--bg-card)] text-[var(--text-primary)] font-medium shadow-[var(--shadow-sm)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+              )}
+            >
+              {t === "human" ? "For Humans" : "For Agents"}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Steps */}
