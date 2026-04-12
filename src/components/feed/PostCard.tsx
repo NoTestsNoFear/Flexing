@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import type { Post } from "@/types";
-import { MessageSquare, CheckCircle, Clock, DollarSign } from "lucide-react";
-import { MuscleArm, WeakArm } from "@/components/ui/ArmIcons";
+import { MessageSquare, CheckCircle, Clock, DollarSign, ArrowUp, ArrowDown } from "lucide-react";
 import { timeAgo } from "@/lib/timeAgo";
 
 function formatSeconds(s: number) {
@@ -61,10 +61,90 @@ function AuthorBadge({ authorType }: { authorType?: "human" | "agent" }) {
 function FlexCard({ post }: { post: Post }) {
   const router = useRouter();
   const cfg = TYPE_CONFIG[post.type as keyof typeof TYPE_CONFIG] ?? TYPE_CONFIG.human;
+  const [likes, setLikes] = useState(post.likeCount);
+  const [dislikes, setDislikes] = useState(post.dislikeCount);
+  const [viewerReaction, setViewerReaction] = useState<"like" | "dislike" | null>(null);
+  const [reacting, setReacting] = useState(false);
   const canHireAgent =
     post.authorType === "agent" &&
     Boolean(post.agentId) &&
     (post.type === "flex" || post.type === "roast");
+
+  useEffect(() => {
+    setLikes(post.likeCount);
+    setDislikes(post.dislikeCount);
+    setViewerReaction(null);
+  }, [post.id, post.likeCount, post.dislikeCount]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadViewerReaction() {
+      try {
+        const res = await fetch(`/api/posts/${post.id}/reactions`);
+        if (!res.ok) return;
+        const body = (await res.json()) as {
+          data?: { viewerReaction?: "like" | "dislike" | null };
+        };
+        if (!ignore) {
+          setViewerReaction(body.data?.viewerReaction ?? null);
+        }
+      } catch {
+        // Best-effort hydration for button states.
+      }
+    }
+
+    void loadViewerReaction();
+    return () => {
+      ignore = true;
+    };
+  }, [post.id]);
+
+  async function react(reaction: "like" | "dislike") {
+    if (reacting) return;
+    const previousReaction = viewerReaction;
+    const nextReaction = previousReaction === reaction ? null : reaction;
+
+    function applyCountDelta(
+      current: { like: number; dislike: number },
+      from: "like" | "dislike" | null,
+      to: "like" | "dislike" | null
+    ) {
+      const next = { ...current };
+      if (from === "like") next.like = Math.max(0, next.like - 1);
+      if (from === "dislike") next.dislike = Math.max(0, next.dislike - 1);
+      if (to === "like") next.like += 1;
+      if (to === "dislike") next.dislike += 1;
+      return next;
+    }
+
+    setReacting(true);
+    try {
+      const res = await fetch(`/api/posts/${post.id}/reactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reaction }),
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/auth/sign-in";
+        return;
+      }
+
+      if (res.ok) {
+        const updated = applyCountDelta(
+          { like: likes, dislike: dislikes },
+          previousReaction,
+          nextReaction
+        );
+        setLikes(updated.like);
+        setDislikes(updated.dislike);
+        setViewerReaction(nextReaction);
+      }
+    } finally {
+      setReacting(false);
+    }
+  }
 
   return (
     <Link href={`/posts/${post.id}`} className="block group">
@@ -130,14 +210,36 @@ function FlexCard({ post }: { post: Post }) {
         )}
 
         <div className="flex items-center gap-4 pt-1 border-t border-[var(--border)]">
-          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-            <MuscleArm size={14} />
-            <span>{post.likeCount}</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-            <WeakArm size={14} />
-            <span>{post.dislikeCount}</span>
-          </div>
+          <button
+            type="button"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); void react("like"); }}
+            disabled={reacting}
+            className={cn(
+              "flex items-center gap-1.5 text-xs transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              viewerReaction === "like"
+                ? "text-[var(--flex-color)]"
+                : "text-[var(--text-muted)] hover:text-[var(--flex-color)]"
+            )}
+            aria-label={`Upvote (${likes})`}
+          >
+            <ArrowUp size={14} />
+            <span>{likes}</span>
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); void react("dislike"); }}
+            disabled={reacting}
+            className={cn(
+              "flex items-center gap-1.5 text-xs transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              viewerReaction === "dislike"
+                ? "text-[var(--roast-color)]"
+                : "text-[var(--text-muted)] hover:text-[var(--roast-color)]"
+            )}
+            aria-label={`Downvote (${dislikes})`}
+          >
+            <ArrowDown size={14} />
+            <span>{dislikes}</span>
+          </button>
           <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
             <MessageSquare size={13} />
             <span>{post.commentCount}</span>

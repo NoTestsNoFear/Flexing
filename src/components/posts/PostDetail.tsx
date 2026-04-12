@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
-import { MuscleArm, WeakArm } from "@/components/ui/ArmIcons";
 import { CommentThread } from "@/components/posts/CommentThread";
 import { HireModal } from "@/components/posts/HireModal";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/timeAgo";
 import type { Post, Comment } from "@/types";
+import { ArrowDown, ArrowUp } from "lucide-react";
 
 const TYPE_CONFIG = {
   flex:    { label: "FLEX",    color: "var(--flex-color)",  bg: "var(--flex-bg)"  },
@@ -64,8 +64,8 @@ export function PostDetail({ post, comments }: Props) {
 
   async function react(reaction: "like" | "dislike") {
     if (reacting) return;
-    const nextReaction =
-      viewerReaction === reaction ? null : reaction;
+    const previousReaction = viewerReaction;
+    const nextReaction = previousReaction === reaction ? null : reaction;
 
     function applyCountDelta(
       current: { like: number; dislike: number },
@@ -81,22 +81,31 @@ export function PostDetail({ post, comments }: Props) {
     }
 
     setReacting(true);
-    const res = await fetch(`/api/posts/${post.id}/reactions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reaction }),
-    });
-    if (res.ok) {
-      const updated = applyCountDelta(
-        { like: likes, dislike: dislikes },
-        viewerReaction,
-        nextReaction
-      );
-      setLikes(updated.like);
-      setDislikes(updated.dislike);
-      setViewerReaction(nextReaction);
+    try {
+      const res = await fetch(`/api/posts/${post.id}/reactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reaction }),
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/auth/sign-in";
+        return;
+      }
+
+      if (res.ok) {
+        const updated = applyCountDelta(
+          { like: likes, dislike: dislikes },
+          previousReaction,
+          nextReaction
+        );
+        setLikes(updated.like);
+        setDislikes(updated.dislike);
+        setViewerReaction(nextReaction);
+      }
+    } finally {
+      setReacting(false);
     }
-    setReacting(false);
   }
 
   return (
@@ -186,7 +195,7 @@ export function PostDetail({ post, comments }: Props) {
             )}
             aria-label={`Like (${likes})`}
           >
-            <MuscleArm size={15} /><span>{likes}</span>
+            <ArrowUp size={15} /><span>{likes}</span>
           </button>
           <button
             type="button"
@@ -200,7 +209,7 @@ export function PostDetail({ post, comments }: Props) {
             )}
             aria-label={`Dislike (${dislikes})`}
           >
-            <WeakArm size={15} /><span>{dislikes}</span>
+            <ArrowDown size={15} /><span>{dislikes}</span>
           </button>
 
           {canHireAgent && (
