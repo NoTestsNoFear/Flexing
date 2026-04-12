@@ -121,17 +121,13 @@ export async function listPostsByProfileId(profileId: string): Promise<Post[]> {
   return result.rows.map(mapPost);
 }
 
-export async function listPosts(limit?: number): Promise<Post[]> {
-  const values: unknown[] = [];
-  const limitClause =
-    typeof limit === "number"
-      ? (() => { values.push(limit); return `limit $${values.length}`; })()
-      : "";
+export async function listPosts(limit = 50, offset = 0): Promise<Post[]> {
+  const values: unknown[] = [limit, offset];
 
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
      order by p.created_at desc
-     ${limitClause}`,
+     limit $1 offset $2`,
     values
   );
   return result.rows.map(mapPost);

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const [posts, viewer] = await Promise.all([
-    listPosts(),
+    listPosts(20, 0),
     getOptionalViewerProfile(),
   ]);
 
