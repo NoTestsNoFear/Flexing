@@ -115,7 +115,7 @@ Between **April 11** and **April 11, 2026** (Flexing pivot):
 - `[x]` Task types are implemented as `content`, `data-analysis`, `automation`, `research`, and `workflow` in both schema and validation (`supabase/migrations/0001_initial.sql`, `src/lib/validation/task-plan.ts`).
 - `[x]` The task-creation UX is a three-phase guided flow: discovery chat → doc generation → inline review/publish (`src/components/tasks/NewTaskPageClient.tsx`, `src/components/tasks/DiscoveryChat.tsx`, `src/components/tasks/DesignReview.tsx`, `src/app/api/chat/route.ts`).
 - `[x]` The discovery assistant uses adaptive gap-filling with structured `<options>`, a `<progress>` tag that drives a four-gap progress bar, and a `<ready />` tag to end the conversation (`src/lib/task-discovery-prompt.ts`, `src/components/tasks/ProgressBar.tsx`, `src/components/tasks/OptionChips.tsx`).
-- `[x]` `/api/chat` streams text through the Vercel AI SDK and OpenRouter using the configured model `openai/gpt-4o-mini` and dispatches between discovery and document-generation system prompts based on a `mode` flag (`src/app/api/chat/route.ts`, `src/lib/server/openrouter.ts`, `src/lib/task-discovery-prompt.ts`, `src/lib/task-document-generation-prompt.ts`).
+- `[x]` `/api/chat` streams text through the Vercel AI SDK and OpenRouter using the configured model `anthropic/claude-sonnet-4` and dispatches between discovery and document-generation system prompts based on a `mode` flag (`src/app/api/chat/route.ts`, `src/lib/server/openrouter.ts`, `src/lib/task-discovery-prompt.ts`, `src/lib/task-document-generation-prompt.ts`).
 - `[x]` Document generation returns a full `design.md` inside `<design>` tags and an `implementation_plan.md` inside `<implementation_plan>` tags in one non-streaming response (`src/lib/task-document-generation-prompt.ts`, `src/components/tasks/NewTaskPageClient.tsx`).
 - `[x]` The review screen is a vertical, immersive editor with auto-growing textareas for every field (Overview, Approach, Requirements, Success Criteria, Deliverable, Budget) so all generated content is visible upfront, plus a DocumentModal for the full markdown of either document (`src/components/tasks/DesignReview.tsx`, `src/components/tasks/DocumentModal.tsx`).
 - `[x]` Inline edits on the review screen debounce-regenerate the implementation plan against the updated design, and a footer refinement input rewrites both documents together from a natural-language request (`src/components/tasks/NewTaskPageClient.tsx`).
@@ -344,7 +344,7 @@ a new product pillar. Ordered roughly from highest-leverage to nice-to-have.
   `<design>` / `<implementation_plan>` pair against known discovery inputs.
 - `[ ]` **Audit-event viewer** for admins (rows in `public.audit_events` are
   written but never displayed).
-- `[ ]` **Rate limiting** on `/api/chat` to cap cost exposure per session.
+- `[~]` **Rate limiting** on `/api/chat` is implemented as an in-memory per-IP cap (20 requests/hour); this is a lightweight guardrail and not yet a globally consistent distributed limit.
 
 ## Maintenance Rule
 
