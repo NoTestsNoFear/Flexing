@@ -19,6 +19,7 @@ export function BrandMark({ size = 40, className }: BrandMarkProps) {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-label="Flexing"
+      suppressHydrationWarning
     >
       {/* Antenna */}
       <line x1="50" y1="14" x2="50" y2="22" stroke="#000" strokeWidth="3" strokeLinecap="round" />
