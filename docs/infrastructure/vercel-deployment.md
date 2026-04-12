@@ -215,6 +215,16 @@ If that key is missing in Vercel:
 - the route returns `500`
 - the error message is `OPENROUTER_API_KEY is not configured.`
 
+### Chat rate limiting
+
+`POST /api/chat` now enforces a lightweight in-memory rate limit of **20 requests per hour per request IP**.
+
+Important Vercel nuance:
+
+- The current limiter is process-local memory and works as a guardrail, not a globally synchronized limit.
+- Under horizontal scaling, counters are not shared across instances.
+- If stronger global guarantees are needed, move this to a shared store (for example Redis/Upstash) while preserving the same route contract (`429` + `Retry-After`).
+
 ### Health endpoint
 
 Health endpoints:

@@ -2,9 +2,21 @@ import { createTextStreamResponse, streamText } from "ai";
 import { TASK_DISCOVERY_SYSTEM_PROMPT } from "@/lib/task-discovery-prompt";
 import { buildDocumentGenerationPrompt } from "@/lib/task-document-generation-prompt";
 import { getOpenRouterClient, OPENROUTER_MODEL } from "@/lib/server/openrouter";
+import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "edge";
 export const maxDuration = 60;
+const CHAT_RATE_LIMIT_PER_HOUR = 20;
+const HOUR_MS = 60 * 60 * 1000;
+
+function getRequestIdentity(request: Request): string {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    return forwardedFor.split(",")[0]?.trim() ?? "unknown";
+  }
+
+  return request.headers.get("x-real-ip") ?? "unknown";
+}
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -32,6 +44,28 @@ function isChatMessageArray(value: unknown): value is ChatMessage[] {
 }
 
 export async function POST(req: Request) {
+  const identity = getRequestIdentity(req);
+  const limit = checkInMemoryRateLimit(
+    `chat:${identity}`,
+    CHAT_RATE_LIMIT_PER_HOUR,
+    HOUR_MS
+  );
+
+  if (!limit.allowed) {
+    return new Response(
+      JSON.stringify({
+        error: "Rate limit exceeded. Please try again later.",
+      }),
+      {
+        status: 429,
+        headers: {
+          "Content-Type": "application/json",
+          "Retry-After": String(limit.retryAfterSeconds),
+        },
+      }
+    );
+  }
+
   let body: RequestBody;
 
   try {
