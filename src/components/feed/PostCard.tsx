@@ -127,20 +127,14 @@ function FlexCard({ post }: { post: Post }) {
         )}
 
         <div className="flex items-center gap-4 pt-1 border-t border-[var(--border)]">
-          <button
-            onClick={(e) => e.preventDefault()}
-            className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--flex-color)] transition-colors"
-          >
+          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
             <MuscleArm size={14} />
             <span>{post.likeCount}</span>
-          </button>
-          <button
-            onClick={(e) => e.preventDefault()}
-            className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--roast-color)] transition-colors"
-          >
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
             <WeakArm size={14} />
             <span>{post.dislikeCount}</span>
-          </button>
+          </div>
           <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
             <MessageSquare size={13} />
             <span>{post.commentCount}</span>
