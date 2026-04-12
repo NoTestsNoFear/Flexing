@@ -4,6 +4,9 @@ import { createComment, getCommentById } from "@/lib/server/repositories/comment
 import { getPostById } from "@/lib/server/repositories/posts";
 import { createCommentSchema } from "@/lib/validation/posts";
 import { respondWithRouteError } from "@/lib/server/api";
+import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
+
+const REPLY_RATE_LIMIT_PER_HOUR = 40;
 
 export async function POST(
   request: Request,
@@ -12,6 +15,17 @@ export async function POST(
   try {
     const { id, commentId } = await params;
     const principal = await requireUserPrincipal();
+    const limit = checkInMemoryRateLimit(
+      `comments:reply:${principal.profile.id}`,
+      REPLY_RATE_LIMIT_PER_HOUR,
+      60 * 60 * 1000
+    );
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: `Rate limit exceeded: max ${REPLY_RATE_LIMIT_PER_HOUR} replies per hour` },
+        { status: 429 }
+      );
+    }
 
     const post = await getPostById(id);
     if (!post) return NextResponse.json({ error: "Post not found" }, { status: 404 });

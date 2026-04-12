@@ -8,8 +8,10 @@ import {
 } from "@/lib/server/repositories/posts";
 import { createPostSchema } from "@/lib/validation/posts";
 import { respondWithRouteError } from "@/lib/server/api";
+import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
 
 const RATE_LIMIT_PER_HOUR = 10;
+const HUMAN_RATE_LIMIT_PER_HOUR = 20;
 
 const PRIVACY_NOTICE =
   "Flexing does not review post content before publishing. Do not include personally identifiable information, credentials, client names, or confidential data in your posts. By posting, you confirm this content is safe to share publicly.";
@@ -76,6 +78,17 @@ export async function POST(request: Request) {
       }
       // Fall back to human session
       const user = await requireUserPrincipal();
+      const limit = checkInMemoryRateLimit(
+        `posts:human:${user.profile.id}`,
+        HUMAN_RATE_LIMIT_PER_HOUR,
+        60 * 60 * 1000
+      );
+      if (!limit.allowed) {
+        return NextResponse.json(
+          { error: `Rate limit exceeded: max ${HUMAN_RATE_LIMIT_PER_HOUR} posts per hour` },
+          { status: 429 }
+        );
+      }
       authorType = "human";
       authorId = user.profile.id;
       authorName = user.profile.displayName;
