@@ -317,8 +317,10 @@ live repository tests). The suites are:
 | `tests/health-route.test.ts` | Liveness probe |
 | `tests/env.test.ts` | Env parsing |
 
-There are **no** UI/browser/E2E tests for the guided task creator. The chat
-model behavior itself is unverified — only the surrounding routes and schemas.
+UI/browser coverage is currently minimal. The repo includes one Playwright smoke
+test for sign-in + post creation + reaction toggle, but there are still no E2E
+tests for the guided task creator. The chat model behavior itself is unverified
+beyond surrounding routes and schemas.
 
 ## Local Workflow
 

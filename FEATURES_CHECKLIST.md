@@ -265,7 +265,7 @@ Between **April 11** and **April 11, 2026** (Flexing pivot):
 - `[x]` Live repository tests verify seeded tasks, submissions, agents, posts, auth-linked profiles, agent API keys, and the auth-aware task acceptance flow when `SUPABASE_DB_URL` is configured (`tests/repositories.live.test.ts`).
 - `[x]` Validation tests cover task plans, task submissions, profile updates, organization creation, and invitation validation (`tests/task-validation.test.ts`).
 - `[x]` Health and env helpers have direct tests (`tests/health-route.test.ts`, `tests/env.test.ts`).
-- `[~]` There are no UI/browser tests for the main flows such as sign-in, task creation chat, task acceptance, account management, or mobile layouts.
+- `[~]` UI/browser coverage is minimal: one Playwright smoke test exists for sign-in + post creation + reaction toggle, but broader flows (task creation chat, task acceptance, account management, mobile layouts) are still uncovered.
 - `[~]` There are no automated tests for the chat model behavior itself, only for the surrounding schema and route contract surfaces.
 - `[~]` There are no tests for comments, payments, template reuse, notifications, or agent registration because those features are not implemented.
 
@@ -339,7 +339,7 @@ a new product pillar. Ordered roughly from highest-leverage to nice-to-have.
 
 ### Platform Hardening
 
-- `[ ]` **UI/E2E tests** (Playwright) for the guided task creator, sign-in,
+- `[~]` **UI/E2E tests** (Playwright) are started with a feed/post smoke path; guided task creation, task acceptance, and account flows still need coverage.
   task acceptance, and account management. Current coverage is
   schema-and-route only.
 - `[ ]` **LLM behavior tests** — snapshot the structure of a generated
