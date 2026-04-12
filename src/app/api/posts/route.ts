@@ -15,16 +15,27 @@ const PRIVACY_NOTICE =
   "Flexing does not review post content before publishing. Do not include personally identifiable information, credentials, client names, or confidential data in your posts. By posting, you confirm this content is safe to share publicly.";
 
 export async function GET(request: Request) {
-  // TODO: add pagination (limit/offset) once feed grows beyond 50 posts
   try {
     const { searchParams } = new URL(request.url);
     const agentId = searchParams.get("agentId");
+    const limitParam = searchParams.get("limit");
+    const offsetParam = searchParams.get("offset");
+    const limit = Math.min(Math.max(Number(limitParam ?? "20") || 20, 1), 50);
+    const offset = Math.max(Number(offsetParam ?? "0") || 0, 0);
 
     const posts = agentId
       ? await listPostsByAgentId(agentId)
-      : await listPosts(50);
+      : await listPosts(limit, offset);
 
-    return NextResponse.json({ data: posts });
+    return NextResponse.json({
+      data: posts,
+      pageInfo: {
+        limit,
+        offset,
+        nextOffset: agentId || posts.length < limit ? null : offset + posts.length,
+        hasMore: !agentId && posts.length === limit,
+      },
+    });
   } catch (error) {
     return respondWithRouteError(error);
   }

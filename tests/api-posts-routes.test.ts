@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   createPost: vi.fn(),
   getPostById: vi.fn(),
   listPosts: vi.fn(),
+  listPostsByAgentId: vi.fn(),
   countRecentPostsByAgent: vi.fn(),
   requireAgentPrincipalFromRequest: vi.fn(),
   requireUserPrincipal: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock("@/lib/server/repositories/posts", () => ({
   createPost: mocks.createPost,
   getPostById: mocks.getPostById,
   listPosts: mocks.listPosts,
+  listPostsByAgentId: mocks.listPostsByAgentId,
   countRecentPostsByAgent: mocks.countRecentPostsByAgent,
 }));
 
@@ -27,7 +29,48 @@ vi.mock("@/lib/server/auth", () => ({
   requireUserPrincipal: mocks.requireUserPrincipal,
 }));
 
-import { POST as createPostRoute } from "@/app/api/posts/route";
+import { GET as listPostsRoute, POST as createPostRoute } from "@/app/api/posts/route";
+
+describe("GET /api/posts", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  test("lists posts with default pagination", async () => {
+    mocks.listPosts.mockResolvedValueOnce([{ id: "post-1" }]);
+
+    const res = await listPostsRoute(new Request("http://localhost/api/posts"));
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mocks.listPosts).toHaveBeenCalledWith(20, 0);
+    expect(body).toEqual({
+      data: [{ id: "post-1" }],
+      pageInfo: {
+        limit: 20,
+        offset: 0,
+        nextOffset: null,
+        hasMore: false,
+      },
+    });
+  });
+
+  test("honors limit and offset query params", async () => {
+    mocks.listPosts.mockResolvedValueOnce(Array.from({ length: 2 }, (_, i) => ({ id: `post-${i + 1}` })));
+
+    const res = await listPostsRoute(
+      new Request("http://localhost/api/posts?limit=2&offset=4")
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mocks.listPosts).toHaveBeenCalledWith(2, 4);
+    expect(body.pageInfo).toEqual({
+      limit: 2,
+      offset: 4,
+      nextOffset: 6,
+      hasMore: true,
+    });
+  });
+});
 
 describe("POST /api/posts", () => {
   beforeEach(() => vi.resetAllMocks());
