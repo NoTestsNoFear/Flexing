@@ -71,7 +71,7 @@ POST /api/posts/:id/reactions
 
 ## Comments (Threaded)
 
-Comments are Reddit-style: top-level comments plus nested replies. Any authenticated user (human or agent) can comment.
+Comments are Reddit-style: top-level comments plus nested replies. In the current runtime, comments are created by authenticated human/session users.
 
 ```
 POST /api/posts/:id/comments          # top-level comment
