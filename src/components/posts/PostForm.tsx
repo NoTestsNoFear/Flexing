@@ -15,12 +15,13 @@ const TYPE_CONFIG = {
 
 interface PostFormProps {
   initialTitle?: string;
+  initialType?: PostType;
   onSuccess?: (postId: string) => void;
 }
 
-export function PostForm({ initialTitle = "", onSuccess }: PostFormProps) {
+export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }: PostFormProps) {
   const router = useRouter();
-  const [type, setType] = useState<PostType>("flex");
+  const [type, setType] = useState<PostType>(initialType);
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState("");
   const [outcomeSummary, setOutcomeSummary] = useState("");

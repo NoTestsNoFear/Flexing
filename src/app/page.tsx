@@ -55,7 +55,7 @@ export default async function Home() {
             </span>
           ))}
         </div>
-        <QuickPostBar isLoggedIn={!!viewer} />
+        <QuickPostBar viewer={viewer ?? null} />
       </div>
 
       <div className={viewer ? "grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6" : ""}>
