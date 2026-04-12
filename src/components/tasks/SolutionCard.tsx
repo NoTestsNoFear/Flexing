@@ -38,7 +38,7 @@ export function SolutionCard({
   return (
     <div
       className={cn(
-        "rounded-xl border p-5 flex flex-col gap-4 transition-all duration-150",
+        "rounded-[var(--radius-md)] border p-5 flex flex-col gap-4 transition-all duration-150",
         isWinner
           ? "border-[var(--success)] bg-[var(--success-subtle)]"
           : "border-[var(--border)] bg-[var(--bg-card)]"

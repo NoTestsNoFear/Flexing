@@ -44,7 +44,7 @@ export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) 
       {/* Bubble */}
       <div
         className={cn(
-          "max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+          "max-w-[80%] rounded-[var(--radius-md)] px-4 py-3 text-sm leading-relaxed",
           isUser
             ? "bg-[var(--accent)] text-white rounded-tr-sm"
             : "bg-[var(--bg-muted)] text-[var(--text-primary)] rounded-tl-sm border border-[var(--border)]"

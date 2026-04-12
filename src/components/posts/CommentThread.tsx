@@ -68,7 +68,7 @@ function CommentItem({
               placeholder="Write a reply..."
               autoFocus
               aria-label="Write a reply"
-              className="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
+              className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
             />
             <div className="flex gap-2">
               <Button size="sm" onClick={submitReply} disabled={loading || !replyText.trim()} type="button">
@@ -160,7 +160,7 @@ export function CommentThread({ postId, initialComments }: Props) {
           rows={3}
           placeholder="Add to the conversation..."
           aria-label="Add a comment"
-          className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
+          className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
         />
         {commentError && (
           <p className="text-xs text-[var(--danger)]">{commentError}</p>

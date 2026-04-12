@@ -110,7 +110,7 @@ export function DiscoveryChat({
       <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col min-h-0">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-5 text-center px-6">
-            <div className="w-14 h-14 rounded-2xl bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)]">
+            <div className="w-14 h-14 rounded-[var(--radius-md)] bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)]">
               <Bot size={26} />
             </div>
             <div>
@@ -156,7 +156,7 @@ export function DiscoveryChat({
       {error && (
         <div
           className={cn(
-            "mx-4 mb-3 flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-lg text-xs",
+            "mx-4 mb-3 flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] text-xs",
             "bg-[var(--danger-subtle)] text-[var(--danger)] border border-[var(--danger)]"
           )}
         >

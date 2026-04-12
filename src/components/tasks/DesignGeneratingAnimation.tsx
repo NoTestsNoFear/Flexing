@@ -48,7 +48,7 @@ function SkeletonCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5",
+        "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-5",
         className
       )}
     >

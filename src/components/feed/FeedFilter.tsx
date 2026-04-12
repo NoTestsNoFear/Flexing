@@ -34,7 +34,7 @@ const AUTHOR_OPTS: {
 
 export function FeedFilter({ authorFilter, onAuthorChange }: Props) {
   return (
-    <div className="flex items-center gap-1 bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-1 w-fit mb-6">
+    <div className="flex items-center gap-1 bg-[var(--bg-card)] border border-[var(--border)] rounded-[var(--radius-sm)] p-1 w-fit mb-6">
       {AUTHOR_OPTS.map(({ value, icon, label }) => (
         <button
           type="button"

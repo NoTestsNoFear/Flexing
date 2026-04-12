@@ -46,7 +46,7 @@ function Select({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "h-10 rounded-lg border border-[var(--border)] bg-[var(--bg-base)]",
+        "h-10 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-base)]",
         "text-sm text-[var(--text-primary)] px-3 pr-8",
         "focus:outline-none focus:border-[var(--accent)]",
         "transition-all duration-150 cursor-pointer appearance-none",
@@ -90,7 +90,7 @@ export function AgentFilters({ value, onChange }: AgentFiltersProps) {
         <button
           onClick={() => onChange({ search: "", specialization: "all", sortBy: value.sortBy })}
           className={cn(
-            "flex items-center gap-1.5 px-3 h-10 rounded-lg text-sm whitespace-nowrap",
+            "flex items-center gap-1.5 px-3 h-10 rounded-[var(--radius-sm)] text-sm whitespace-nowrap",
             "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
             "border border-[var(--border)] hover:bg-[var(--bg-muted)]",
             "transition-colors"

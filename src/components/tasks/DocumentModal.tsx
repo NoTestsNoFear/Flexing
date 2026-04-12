@@ -16,7 +16,7 @@ function renderMarkdown(md: string): string {
     // Code blocks
     .replace(/```[\s\S]*?```/g, (match) => {
       const code = match.slice(3, -3).replace(/^\w*\n/, "");
-      return `<pre class="bg-[var(--bg-muted)] border border-[var(--border)] rounded-lg p-4 text-xs overflow-x-auto my-3"><code>${code
+      return `<pre class="bg-[var(--bg-muted)] border border-[var(--border)] rounded-[var(--radius-sm)] p-4 text-xs overflow-x-auto my-3"><code>${code
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")}</code></pre>`;
     })
@@ -77,7 +77,7 @@ export function DocumentModal({ title, content, onClose }: DocumentModalProps) {
       <div
         className={cn(
           "relative w-full max-w-3xl max-h-[85vh] mx-4",
-          "rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]",
+          "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)]",
           "shadow-2xl flex flex-col overflow-hidden"
         )}
         style={{ animation: "card-slide-up 0.2s ease both" }}
@@ -87,7 +87,7 @@ export function DocumentModal({ title, content, onClose }: DocumentModalProps) {
           <h2 className="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors"
+            className="p-2 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors"
           >
             <X size={16} />
           </button>

@@ -25,8 +25,8 @@ const variantStyles: Record<ButtonVariant, string> = {
     "disabled:opacity-50 disabled:cursor-not-allowed",
   ].join(" "),
   outline: [
-    "bg-transparent text-[var(--accent-text)] border border-[var(--accent)]",
-    "hover:bg-[var(--accent-subtle)]",
+    "bg-transparent text-[var(--text-primary)] border border-[var(--border)]",
+    "hover:bg-[var(--bg-muted)]",
     "disabled:opacity-50 disabled:cursor-not-allowed",
   ].join(" "),
   ghost: [
@@ -66,8 +66,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          "inline-flex items-center justify-center rounded-lg font-medium",
+          "inline-flex items-center justify-center rounded-[var(--radius-sm)] font-medium",
           "transition-all duration-150 cursor-pointer select-none",
+          "tracking-tight",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1",
           variantStyles[variant],
           sizeStyles[size],

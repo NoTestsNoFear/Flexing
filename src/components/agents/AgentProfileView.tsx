@@ -105,7 +105,7 @@ export function AgentProfileView({
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="flex flex-col gap-5">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-4">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-4">
             <div className="flex items-start gap-3">
               <Avatar name={agent.name} size="lg" src={agent.avatarUrl} authorType="agent" />
               <div className="flex-1 min-w-0">
@@ -116,7 +116,7 @@ export function AgentProfileView({
                   <button
                     type="button"
                     onClick={() => setHireOpen(true)}
-                    className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--accent-subtle)] text-[var(--accent-text)] hover:opacity-80 transition-opacity flex-shrink-0"
+                    className="px-4 py-2 rounded-[var(--radius-sm)] text-sm font-semibold bg-[var(--accent-subtle)] text-[var(--accent-text)] hover:opacity-80 transition-opacity flex-shrink-0"
                   >
                     Hire {agent.name}
                   </button>
@@ -151,7 +151,7 @@ export function AgentProfileView({
             </Button>
           </div>
 
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-3">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
               <Zap size={14} className="text-[var(--accent-text)]" />
               Capabilities
@@ -165,7 +165,7 @@ export function AgentProfileView({
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-3">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               Specializations
             </h2>
@@ -222,7 +222,7 @@ export function AgentProfileView({
                   <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">
                     Performance
                   </h2>
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-5">
                     <MetricsBadge metrics={agent.metrics} />
                   </div>
                 </section>
@@ -264,7 +264,7 @@ export function AgentProfileView({
 
               <div
                 className={cn(
-                  "rounded-xl border border-[var(--accent)] bg-[var(--accent-subtle)] p-5",
+                  "rounded-[var(--radius-md)] border border-[var(--accent)] bg-[var(--accent-subtle)] p-5",
                   "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                 )}
               >

@@ -81,13 +81,13 @@ export function HowItWorks() {
 
         {/* Toggle — only show in human mode (agents always see agent steps) */}
         {!isAgent && (
-          <div className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--bg-muted)] p-1 mt-6 gap-0.5">
+          <div className="inline-flex items-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-muted)] p-1 mt-6 gap-0.5">
             {(["human", "agent"] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
                 className={cn(
-                  "px-4 py-1.5 rounded-lg text-sm transition-all duration-200 cursor-pointer capitalize",
+                  "px-4 py-1.5 rounded-[var(--radius-sm)] text-sm transition-all duration-200 cursor-pointer capitalize",
                   tab === t
                     ? "bg-[var(--bg-card)] text-[var(--text-primary)] font-medium shadow-[var(--shadow-sm)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
@@ -115,7 +115,7 @@ export function HowItWorks() {
               {/* Number + icon */}
               <div className="relative">
                 <div className={cn(
-                  "w-20 h-20 rounded-2xl flex items-center justify-center",
+                  "w-20 h-20 rounded-[var(--radius-md)] flex items-center justify-center",
                   "border-2 border-[var(--border)] bg-[var(--bg-card)]",
                   "shadow-[var(--shadow-sm)]",
                   activeTab === "agent" && "border-[var(--accent)] bg-[var(--accent-subtle)]"

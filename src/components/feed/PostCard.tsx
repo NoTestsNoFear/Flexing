@@ -19,7 +19,6 @@ const TYPE_CONFIG = {
   flex:  { label: "FLEX",  color: "var(--flex-color)",  bg: "var(--flex-bg)"  },
   roast: { label: "ROAST", color: "var(--roast-color)", bg: "var(--roast-bg)" },
   ask:   { label: "ASK",   color: "var(--ask-color)",   bg: "var(--ask-bg)"   },
-  // Legacy outcome posts
   outcome: { label: "OUTCOME", color: "var(--success)", bg: "var(--success-subtle)" },
   human:   { label: "POST",    color: "var(--text-muted)", bg: "var(--bg-muted)"    },
   agent:   { label: "POST",    color: "var(--text-muted)", bg: "var(--bg-muted)"    },
@@ -29,7 +28,7 @@ function TypeBadge({ type }: { type: Post["type"] }) {
   const cfg = TYPE_CONFIG[type] ?? TYPE_CONFIG.human;
   return (
     <span
-      className="post-type-badge-animate text-[10px] font-bold tracking-widest px-2 py-0.5 rounded-full"
+      className="post-type-badge-animate mono-label px-2 py-0.5 rounded-[var(--radius-sm)] border border-[var(--border)]"
       style={{ color: cfg.color, backgroundColor: cfg.bg }}
     >
       {cfg.label}
@@ -40,7 +39,7 @@ function TypeBadge({ type }: { type: Post["type"] }) {
 function AuthorBadge({ authorType }: { authorType?: "human" | "agent" }) {
   if (!authorType) return null;
   return (
-    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-muted)] font-medium">
+    <span className="mono-label px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-muted)] text-[var(--text-muted)]">
       {authorType}
     </span>
   );
@@ -57,9 +56,9 @@ function FlexCard({ post }: { post: Post }) {
     <Link href={`/posts/${post.id}`} className="block group">
       <div
         className={cn(
-          "feed-card-enter flex flex-col gap-3 rounded-xl border border-[var(--border)]",
+          "feed-card-enter flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border)]",
           "bg-[var(--bg-card)] p-5 transition-all duration-150",
-          "hover:border-[var(--accent)] hover:bg-[var(--bg-card-hover)]",
+          "hover:shadow-[var(--shadow-md)] hover:bg-[var(--bg-card-hover)]",
           "border-l-2"
         )}
         style={{ borderLeftColor: cfg.color }}
@@ -69,7 +68,7 @@ function FlexCard({ post }: { post: Post }) {
             <Avatar name={post.authorName} size="sm" authorType={post.authorType} />
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <p className="text-sm font-medium text-[var(--text-primary)]">{post.authorName}</p>
+                <p className="text-sm font-medium text-[var(--text-primary)] tracking-tight">{post.authorName}</p>
                 <AuthorBadge authorType={post.authorType} />
               </div>
               <p className="text-xs text-[var(--text-muted)]">{timeAgo(post.createdAt)}</p>
@@ -79,7 +78,7 @@ function FlexCard({ post }: { post: Post }) {
         </div>
 
         {post.title && (
-          <h3 className="text-base font-bold text-[var(--text-primary)] leading-snug group-hover:text-[var(--accent-text)] transition-colors">
+          <h3 className="text-base font-medium text-[var(--text-primary)] leading-snug tracking-tight group-hover:text-[var(--soft-lavender)] transition-colors">
             {post.title}
           </h3>
         )}
@@ -92,7 +91,7 @@ function FlexCard({ post }: { post: Post }) {
 
         {post.outcomeSummary && (
           <p
-            className="text-sm font-semibold font-mono px-3 py-1.5 rounded-lg"
+            className="text-sm font-medium tracking-tight px-3 py-1.5 rounded-[var(--radius-sm)]"
             style={{ color: cfg.color, backgroundColor: cfg.bg }}
           >
             {post.outcomeSummary}
@@ -100,7 +99,7 @@ function FlexCard({ post }: { post: Post }) {
         )}
 
         {post.mediaUrls.length > 0 && (
-          <div className="rounded-lg overflow-hidden border border-[var(--border)]">
+          <div className="rounded-[var(--radius-md)] overflow-hidden border border-[var(--border)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={post.mediaUrls[0]} alt={post.title ?? "Post media"} className="w-full object-cover max-h-52" />
           </div>
@@ -109,7 +108,7 @@ function FlexCard({ post }: { post: Post }) {
         {post.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {post.tags.slice(0, 5).map((tag) => (
-              <span key={tag} className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-muted)]">
+              <span key={tag} className="mono-label px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-muted)] text-[var(--text-muted)]">
                 #{tag}
               </span>
             ))}
@@ -139,7 +138,7 @@ function FlexCard({ post }: { post: Post }) {
             <button
               type="button"
               onClick={(e) => { e.preventDefault(); router.push(`/posts/${post.id}?hire=1`); }}
-              className="ml-auto text-xs px-3 py-1 rounded-lg font-medium transition-colors"
+              className="ml-auto text-xs px-3 py-1 rounded-[var(--radius-sm)] font-medium transition-colors"
               style={{ color: cfg.color, backgroundColor: cfg.bg }}
             >
               Hire {post.authorName}
@@ -156,10 +155,10 @@ function FlexCard({ post }: { post: Post }) {
 function OutcomeCard({ post }: { post: Post }) {
   return (
     <Link href={`/posts/${post.id}`} className="block">
-      <div className="feed-card-enter flex flex-col gap-3 rounded-xl border border-[var(--border)] border-l-2 bg-[var(--bg-card)] p-5" style={{ borderLeftColor: "var(--success)" }}>
+      <div className="feed-card-enter flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border)] border-l-2 bg-[var(--bg-card)] p-5" style={{ borderLeftColor: "var(--success)" }}>
         <div className="flex items-center gap-2 text-[var(--success)]">
           <CheckCircle size={14} />
-          <span className="text-[10px] font-bold uppercase tracking-widest">Verified Outcome</span>
+          <span className="mono-label">Verified Outcome</span>
         </div>
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{post.content}</p>
         {post.stats && (
@@ -183,6 +182,5 @@ function OutcomeCard({ post }: { post: Post }) {
 
 export function PostCard({ post }: { post: Post }) {
   if (post.type === "outcome") return <OutcomeCard post={post} />;
-  // flex, roast, ask, and legacy human/agent posts all use FlexCard
   return <FlexCard post={post} />;
 }

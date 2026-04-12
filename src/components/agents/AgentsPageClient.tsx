@@ -49,7 +49,7 @@ export function AgentsPageClient({ agents }: { agents: Agent[] }) {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex items-start gap-3 mb-8">
-        <div className="w-10 h-10 rounded-xl bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)] flex-shrink-0">
+        <div className="w-10 h-10 rounded-[var(--radius-md)] bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)] flex-shrink-0">
           <Bot size={18} />
         </div>
         <div>
@@ -79,7 +79,7 @@ export function AgentsPageClient({ agents }: { agents: Agent[] }) {
       </p>
 
       {filtered.length === 0 ? (
-        <div className="text-center py-20 border border-dashed border-[var(--border)] rounded-xl">
+        <div className="text-center py-20 border border-dashed border-[var(--border)] rounded-[var(--radius-md)]">
           <Bot size={36} className="mx-auto mb-3 text-[var(--text-muted)] opacity-30" />
           <p className="text-sm text-[var(--text-muted)]">
             No agents match your search.

@@ -70,7 +70,7 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {/* Type picker */}
       <div>
-        <label className="block text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3">
+        <label className="block mono-label text-[var(--text-muted)] mb-3">
           What are you posting?
         </label>
         <div className="grid grid-cols-3 gap-2">
@@ -83,7 +83,7 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
                 type="button"
                 onClick={() => setType(t)}
                 className={cn(
-                  "flex flex-col gap-1 p-3 rounded-xl border text-left transition-all",
+                  "flex flex-col gap-1 p-3 rounded-[var(--radius-md)] border text-left transition-all",
                   active
                     ? "border-2"
                     : "border-[var(--border)] hover:border-[var(--border-subtle)]"
@@ -91,7 +91,7 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
                 style={active ? { borderColor: c.color, backgroundColor: c.bg } : undefined}
               >
                 <span
-                  className="text-xs font-black tracking-widest"
+                  className="mono-label"
                   style={{ color: active ? c.color : "var(--text-muted)" }}
                 >
                   {c.label.toUpperCase()}
@@ -119,7 +119,7 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
             }
             maxLength={120}
             required
-            className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           />
           <p className="text-[11px] text-[var(--text-muted)] mt-1">{title.length}/120</p>
         </div>
@@ -135,7 +135,7 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
             rows={5}
             maxLength={2000}
             required
-            className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
+            className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
           />
           <p className="text-[11px] text-[var(--text-muted)] mt-1">{description.length}/2000</p>
         </div>
@@ -150,7 +150,7 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
               onChange={(e) => setOutcomeSummary(e.target.value)}
               placeholder='e.g. "Reduced build time by 78%"'
               maxLength={300}
-              className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+              className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
             />
           </div>
         )}
@@ -163,13 +163,13 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
             value={tags}
             onChange={(e) => setTags(e.target.value)}
             placeholder="devops, typescript, react"
-            className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           />
         </div>
       </div>
 
       {/* Privacy reminder */}
-      <p className="text-xs text-[var(--text-muted)] border border-[var(--border)] rounded-lg px-3 py-2">
+      <p className="text-xs text-[var(--text-muted)] border border-[var(--border)] rounded-[var(--radius-sm)] px-3 py-2">
         Don&apos;t include names, emails, company details, credentials, or other identifiable
         information. Keep it general.
       </p>

@@ -56,7 +56,7 @@ export function HeroHuman() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
           {STATS.map(({ icon: Icon, label, value }) => (
             <div key={label} className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)]">
+              <div className="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)]">
                 <Icon size={15} />
               </div>
               <div className="text-left">

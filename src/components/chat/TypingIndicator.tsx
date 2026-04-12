@@ -13,7 +13,7 @@ export function TypingIndicator() {
       </div>
 
       {/* Bubble — identical shape to assistant ChatMessage bubble */}
-      <div className="bg-[var(--bg-muted)] border border-[var(--border)] rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-center gap-1.5">
+      <div className="bg-[var(--bg-muted)] border border-[var(--border)] rounded-[var(--radius-md)] rounded-tl-sm px-4 py-3.5 flex items-center gap-1.5">
         {[0, 1, 2].map((i) => (
           <span
             key={i}

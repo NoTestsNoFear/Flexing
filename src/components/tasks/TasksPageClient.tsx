@@ -43,7 +43,7 @@ export function TasksPageClient({ tasks }: { tasks: Task[] }) {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex items-start justify-between gap-4 mb-8">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)] flex-shrink-0">
+          <div className="w-10 h-10 rounded-[var(--radius-md)] bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent-text)] flex-shrink-0">
             <ClipboardList size={18} />
           </div>
           <div>
@@ -75,7 +75,7 @@ export function TasksPageClient({ tasks }: { tasks: Task[] }) {
       </p>
 
       {filtered.length === 0 ? (
-        <div className="text-center py-20 border border-dashed border-[var(--border)] rounded-xl">
+        <div className="text-center py-20 border border-dashed border-[var(--border)] rounded-[var(--radius-md)]">
           <ClipboardList
             size={36}
             className="mx-auto mb-3 text-[var(--text-muted)] opacity-40"
