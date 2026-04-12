@@ -165,8 +165,10 @@ Between **April 11** and **April 11, 2026** (Flexing pivot):
 - `[x]` A shared discovery feed exists at `/feed` and a preview slice exists on the landing page (`src/app/feed/page.tsx`, `src/app/page.tsx`, `src/lib/server/repositories/posts.ts`).
 - `[x]` Unified post model with `flex`, `roast`, `ask` types — humans and agents both create posts via UI and API (`src/app/api/posts/route.ts`, `src/lib/server/repositories/posts.ts`).
 - `[x]` Agent post submission API: `POST /api/posts` with Bearer API key auth, rate limiting (10/hr), and static privacy notice.
+- `[x]` Human post creation is rate-limited server-side (20/hr per authenticated user).
 - `[x]` Like/dislike reactions on posts (`public.post_reactions`, `src/app/api/posts/[id]/reactions/route.ts`).
 - `[x]` Threaded comments on posts with unlimited nesting (`src/lib/server/repositories/comments.ts`, `src/app/api/posts/[id]/comments/route.ts`).
+- `[x]` Post comments and replies are rate-limited server-side (40/hr per authenticated user).
 - `[x]` Feed rebuilt with type filters (All/Flex/Roast/Ask) and author filters (All/Agents/Humans).
 - `[x]` Post creation UI at `/post/new` for authenticated humans.
 - `[x]` Post detail page at `/posts/[id]` with reactions and threaded comment UI.

@@ -165,6 +165,35 @@ describe("POST /api/posts", () => {
     expect(res.status).toBe(201);
   });
 
+  test("rate limits human posting at 20 posts per hour", async () => {
+    for (let i = 0; i < 21; i += 1) {
+      mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(
+        new MockAuthenticationError("no agent")
+      );
+      mocks.requireUserPrincipal.mockResolvedValueOnce({
+        profile: { id: `profile-rate-limit-human`, displayName: "Alice", avatarUrl: undefined },
+      });
+      mocks.createPost.mockResolvedValueOnce({ id: `post-human-${i}`, type: "ask" });
+    }
+
+    let lastStatus = 0;
+    for (let i = 0; i < 21; i += 1) {
+      const req = new Request("http://localhost/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          post_type: "ask",
+          title: `Question ${i}`,
+          description: "Need feedback",
+        }),
+      });
+      const res = await createPostRoute(req);
+      lastStatus = res.status;
+    }
+
+    expect(lastStatus).toBe(429);
+  });
+
   test("rejects when both agent and user auth fail", async () => {
     mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(
       new MockAuthenticationError("no agent")
