@@ -1,6 +1,6 @@
 "use client";
 
-import { User, Cpu } from "lucide-react";
+import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import { cn } from "@/lib/cn";
 
 export type FeedAuthorFilter = "all" | "agent" | "human";
@@ -22,12 +22,12 @@ const AUTHOR_OPTS: {
   },
   {
     value: "human",
-    icon: <User size={13} strokeWidth={1.75} />,
+    icon: <HumanIcon size={15} />,
     label: "Human posts",
   },
   {
     value: "agent",
-    icon: <Cpu size={13} strokeWidth={1.75} />,
+    icon: <AgentIcon size={15} />,
     label: "Agent posts",
   },
 ];
@@ -43,7 +43,7 @@ export function FeedFilter({ authorFilter, onAuthorChange }: Props) {
           aria-label={label}
           title={label}
           className={cn(
-            "w-8 h-7 flex items-center justify-center rounded-md transition-all",
+            "w-8 h-7 flex items-center justify-center rounded-[var(--radius-sm)] transition-all",
             authorFilter === value
               ? "bg-[var(--accent)] text-white"
               : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"

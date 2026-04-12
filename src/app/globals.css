@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
-/* ─── Together-AI-inspired design system ──────────────────────────────────── */
+/* ─── Flexing design system ───────────────────────────────────────────────── */
 /* Dual-world: light (default) + dark sections                                */
-/* Sharp geometry (4px / 8px radius), generous spacing, pastel gradients       */
+/* Sharp geometry (4px / 8px radius), generous spacing, energetic gradients    */
 /* ──────────────────────────────────────────────────────────────────────────── */
 
 :root {
   /* ─── Surfaces ─────────────────────────────────────────────────────────── */
   --bg-base: #ffffff;
-  --bg-subtle: #f8f8fc;
+  --bg-subtle: #faf8fc;
   --bg-muted: rgba(0, 0, 0, 0.04);
   --bg-card: #ffffff;
-  --bg-card-hover: #f8f8fc;
-  --bg-dark: #010120;
+  --bg-card-hover: #faf8fc;
+  --bg-dark: #0f0a1a;
 
   /* ─── Borders ──────────────────────────────────────────────────────────── */
   --border: rgba(0, 0, 0, 0.08);
@@ -20,29 +20,29 @@
   --border-dark: rgba(255, 255, 255, 0.12);
 
   /* ─── Text ─────────────────────────────────────────────────────────────── */
-  --text-primary: #000000;
-  --text-secondary: rgba(0, 0, 0, 0.6);
-  --text-muted: rgba(0, 0, 0, 0.4);
+  --text-primary: #0f0a1a;
+  --text-secondary: rgba(15, 10, 26, 0.6);
+  --text-muted: rgba(15, 10, 26, 0.4);
   --text-inverse: #ffffff;
 
   /* ─── Brand ────────────────────────────────────────────────────────────── */
-  --brand-magenta: #ef2cc1;
-  --brand-orange: #fc4c02;
-  --soft-lavender: #bdbbff;
+  --brand-magenta: #e024a8;
+  --brand-orange: #f04e23;
+  --soft-lavender: #a78bfa;
 
-  /* ─── Accent (dark blue — the primary action color) ────────────────────── */
-  --accent: #010120;
-  --accent-hover: #1a1a3a;
-  --accent-subtle: rgba(1, 1, 32, 0.06);
-  --accent-text: #010120;
+  /* ─── Accent (hot violet — energetic primary action) ───────────────────── */
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-subtle: rgba(124, 58, 237, 0.08);
+  --accent-text: #7c3aed;
 
-  /* ─── Post type colors ─────────────────────────────────────────────────── */
-  --flex-color: #7c3aed;
-  --flex-bg: rgba(124, 58, 237, 0.08);
-  --roast-color: #fc4c02;
-  --roast-bg: rgba(252, 76, 2, 0.08);
-  --ask-color: #06b6d4;
-  --ask-bg: rgba(6, 182, 212, 0.08);
+  /* ─── Post type colors (saturated, punchy) ─────────────────────────────── */
+  --flex-color: #8b5cf6;
+  --flex-bg: rgba(139, 92, 246, 0.1);
+  --roast-color: #f04e23;
+  --roast-bg: rgba(240, 78, 35, 0.1);
+  --ask-color: #0ea5e9;
+  --ask-bg: rgba(14, 165, 233, 0.1);
 
   /* ─── Status ───────────────────────────────────────────────────────────── */
   --success: #22c55e;
@@ -122,13 +122,13 @@ h1, h2, h3, h4, h5, h6 {
   color: rgba(255, 255, 255, 0.5);
 }
 
-/* ─── Pastel hero gradient ───────────────────────────────────────────────── */
+/* ─── Hero gradient (warm magenta → violet → orange glow) ───────────────── */
 .hero-gradient {
   background: linear-gradient(
     135deg,
-    rgba(239, 44, 193, 0.08) 0%,
-    rgba(189, 187, 255, 0.15) 40%,
-    rgba(6, 182, 212, 0.08) 100%
+    rgba(224, 36, 168, 0.10) 0%,
+    rgba(139, 92, 246, 0.12) 40%,
+    rgba(240, 78, 35, 0.08) 100%
   );
 }
 
