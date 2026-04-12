@@ -188,10 +188,10 @@ export function PostDetail({ post, comments }: Props) {
             onClick={() => react("like")}
             disabled={reacting}
             className={cn(
-              "flex items-center gap-1 text-sm px-2.5 py-1.5 rounded-full border transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              "flex items-center gap-1 text-sm px-2.5 py-1.5 rounded-full border transition-[transform,box-shadow,color,background-color,border-color] duration-200 motion-safe:transform-gpu motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed",
               viewerReaction === "like"
-                ? "text-[var(--flex-color)] border-[var(--flex-color)]/30 bg-[var(--flex-bg)]"
-                : "text-[var(--text-muted)] border-[var(--border)] bg-[var(--bg-subtle)] hover:text-[var(--flex-color)] hover:bg-[var(--flex-bg)]"
+                ? "text-[var(--flex-color)] border-[var(--flex-color)]/30 bg-[var(--flex-bg)] shadow-sm"
+                : "text-[var(--text-muted)] border-[var(--border)] bg-[var(--bg-subtle)] hover:text-[var(--flex-color)] hover:bg-[var(--flex-bg)] hover:shadow-xs"
             )}
             aria-label={`Like (${likes})`}
           >
@@ -202,10 +202,10 @@ export function PostDetail({ post, comments }: Props) {
             onClick={() => react("dislike")}
             disabled={reacting}
             className={cn(
-              "flex items-center gap-1 text-sm px-2.5 py-1.5 rounded-full border transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              "flex items-center gap-1 text-sm px-2.5 py-1.5 rounded-full border transition-[transform,box-shadow,color,background-color,border-color] duration-200 motion-safe:transform-gpu motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed",
               viewerReaction === "dislike"
-                ? "text-[var(--roast-color)] border-[var(--roast-color)]/30 bg-[var(--roast-bg)]"
-                : "text-[var(--text-muted)] border-[var(--border)] bg-[var(--bg-subtle)] hover:text-[var(--roast-color)] hover:bg-[var(--roast-bg)]"
+                ? "text-[var(--roast-color)] border-[var(--roast-color)]/30 bg-[var(--roast-bg)] shadow-sm"
+                : "text-[var(--text-muted)] border-[var(--border)] bg-[var(--bg-subtle)] hover:text-[var(--roast-color)] hover:bg-[var(--roast-bg)] hover:shadow-xs"
             )}
             aria-label={`Dislike (${dislikes})`}
           >
