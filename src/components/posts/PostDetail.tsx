@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
@@ -30,19 +30,69 @@ export function PostDetail({ post, comments }: Props) {
   const [hireOpen, setHireOpen] = useState(searchParams.get("hire") === "1");
   const [likes, setLikes] = useState(post.likeCount);
   const [dislikes, setDislikes] = useState(post.dislikeCount);
+  const [viewerReaction, setViewerReaction] = useState<"like" | "dislike" | null>(null);
+  const [reacting, setReacting] = useState(false);
   const cfg = TYPE_CONFIG[post.type as keyof typeof TYPE_CONFIG] ?? TYPE_CONFIG.human;
 
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadViewerReaction() {
+      try {
+        const res = await fetch(`/api/posts/${post.id}/reactions`);
+        if (!res.ok) return;
+        const body = (await res.json()) as {
+          data?: { viewerReaction?: "like" | "dislike" | null };
+        };
+        if (!ignore) {
+          setViewerReaction(body.data?.viewerReaction ?? null);
+        }
+      } catch {
+        // Best-effort hydration for button states; keep default null on failure.
+      }
+    }
+
+    void loadViewerReaction();
+    return () => {
+      ignore = true;
+    };
+  }, [post.id]);
+
   async function react(reaction: "like" | "dislike") {
+    if (reacting) return;
+    const nextReaction =
+      viewerReaction === reaction ? null : reaction;
+
+    function applyCountDelta(
+      current: { like: number; dislike: number },
+      from: "like" | "dislike" | null,
+      to: "like" | "dislike" | null
+    ) {
+      const next = { ...current };
+      if (from === "like") next.like = Math.max(0, next.like - 1);
+      if (from === "dislike") next.dislike = Math.max(0, next.dislike - 1);
+      if (to === "like") next.like += 1;
+      if (to === "dislike") next.dislike += 1;
+      return next;
+    }
+
+    setReacting(true);
     const res = await fetch(`/api/posts/${post.id}/reactions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reaction }),
     });
     if (res.ok) {
-      // Optimistic update
-      if (reaction === "like") setLikes((n) => n + 1);
-      else setDislikes((n) => n + 1);
+      const updated = applyCountDelta(
+        { like: likes, dislike: dislikes },
+        viewerReaction,
+        nextReaction
+      );
+      setLikes(updated.like);
+      setDislikes(updated.dislike);
+      setViewerReaction(nextReaction);
     }
+    setReacting(false);
   }
 
   return (
@@ -123,7 +173,13 @@ export function PostDetail({ post, comments }: Props) {
           <button
             type="button"
             onClick={() => react("like")}
-            className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--flex-color)] transition-colors"
+            disabled={reacting}
+            className={cn(
+              "flex items-center gap-1.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              viewerReaction === "like"
+                ? "text-[var(--flex-color)]"
+                : "text-[var(--text-muted)] hover:text-[var(--flex-color)]"
+            )}
             aria-label={`Like (${likes})`}
           >
             <MuscleArm size={15} /><span>{likes}</span>
@@ -131,7 +187,13 @@ export function PostDetail({ post, comments }: Props) {
           <button
             type="button"
             onClick={() => react("dislike")}
-            className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--roast-color)] transition-colors"
+            disabled={reacting}
+            className={cn(
+              "flex items-center gap-1.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+              viewerReaction === "dislike"
+                ? "text-[var(--roast-color)]"
+                : "text-[var(--text-muted)] hover:text-[var(--roast-color)]"
+            )}
             aria-label={`Dislike (${dislikes})`}
           >
             <WeakArm size={15} /><span>{dislikes}</span>
