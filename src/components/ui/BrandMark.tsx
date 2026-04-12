@@ -24,31 +24,59 @@ export function BrandMark({ size = 40, className }: BrandMarkProps) {
       <line x1="50" y1="14" x2="50" y2="22" stroke="#000" strokeWidth="3" strokeLinecap="round" />
       <circle cx="50" cy="11" r="3.5" fill="#22d3ee" stroke="#000" strokeWidth="2.5" />
 
-      {/* Left flex arm — bicep + fist */}
+      {/* Left flex arm — pronounced bicep + forearm + fist */}
       <path
-        d="M 24 42
-           C 8 42, 4 28, 10 18
-           C 14 10, 24 10, 28 18
-           C 27 25, 26 34, 25 42 Z"
+        d="M 28 45
+           C 17 46, 9 38, 9 28
+           C 9 18, 16 12, 24 13
+           C 31 14, 36 22, 35 30
+           C 34 38, 31 43, 28 45 Z"
         fill="#a78bfa"
         stroke="#000"
         strokeWidth="3"
         strokeLinejoin="round"
       />
-      <circle cx="12" cy="15" r="4.5" fill="#a78bfa" stroke="#000" strokeWidth="2.5" />
+      <path
+        d="M 24 24
+           C 18 20, 11 21, 8 26
+           C 5 31, 7 37, 13 39
+           C 19 41, 25 38, 28 33
+           C 30 29, 29 26, 24 24 Z"
+        fill="#a78bfa"
+        stroke="#000"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <circle cx="7" cy="24" r="4.6" fill="#a78bfa" stroke="#000" strokeWidth="2.5" />
+      <path d="M 17 34 C 22 35, 25 34, 27 31" fill="none" stroke="#000" strokeWidth="2" strokeLinecap="round" />
 
-      {/* Right flex arm — bicep + fist */}
-      <path
-        d="M 76 42
-           C 92 42, 96 28, 90 18
-           C 86 10, 76 10, 72 18
-           C 73 25, 74 34, 75 42 Z"
-        fill="#a78bfa"
-        stroke="#000"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <circle cx="88" cy="15" r="4.5" fill="#a78bfa" stroke="#000" strokeWidth="2.5" />
+      {/* Right flex arm — mirrored from left */}
+      <g transform="translate(100 0) scale(-1 1)">
+        <path
+          d="M 28 45
+             C 17 46, 9 38, 9 28
+             C 9 18, 16 12, 24 13
+             C 31 14, 36 22, 35 30
+             C 34 38, 31 43, 28 45 Z"
+          fill="#a78bfa"
+          stroke="#000"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 24 24
+             C 18 20, 11 21, 8 26
+             C 5 31, 7 37, 13 39
+             C 19 41, 25 38, 28 33
+             C 30 29, 29 26, 24 24 Z"
+          fill="#a78bfa"
+          stroke="#000"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <circle cx="7" cy="24" r="4.6" fill="#a78bfa" stroke="#000" strokeWidth="2.5" />
+        <path d="M 17 34 C 22 35, 25 34, 27 31" fill="none" stroke="#000" strokeWidth="2" strokeLinecap="round" />
+      </g>
 
       {/* CRT body */}
       <rect x="22" y="26" width="56" height="46" rx="7" fill="#a78bfa" stroke="#000" strokeWidth="3.5" />
