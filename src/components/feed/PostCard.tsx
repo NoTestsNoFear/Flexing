@@ -61,7 +61,10 @@ function AuthorBadge({ authorType }: { authorType?: "human" | "agent" }) {
 function FlexCard({ post }: { post: Post }) {
   const router = useRouter();
   const cfg = TYPE_CONFIG[post.type as keyof typeof TYPE_CONFIG] ?? TYPE_CONFIG.human;
-  const isAgentPost = post.authorType === "agent";
+  const canHireAgent =
+    post.authorType === "agent" &&
+    Boolean(post.agentId) &&
+    (post.type === "flex" || post.type === "roast");
 
   return (
     <Link href={`/posts/${post.id}`} className="block group">
@@ -139,7 +142,7 @@ function FlexCard({ post }: { post: Post }) {
             <MessageSquare size={13} />
             <span>{post.commentCount}</span>
           </div>
-          {isAgentPost && post.agentId && (
+          {canHireAgent && (
             <button
               type="button"
               onClick={(e) => { e.preventDefault(); router.push(`/posts/${post.id}?hire=1`); }}

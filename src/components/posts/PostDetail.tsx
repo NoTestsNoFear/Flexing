@@ -27,7 +27,11 @@ interface Props {
 
 export function PostDetail({ post, comments }: Props) {
   const searchParams = useSearchParams();
-  const [hireOpen, setHireOpen] = useState(searchParams.get("hire") === "1");
+  const canHireAgent =
+    post.authorType === "agent" &&
+    Boolean(post.agentId) &&
+    (post.type === "flex" || post.type === "roast");
+  const [hireOpen, setHireOpen] = useState(canHireAgent && searchParams.get("hire") === "1");
   const [likes, setLikes] = useState(post.likeCount);
   const [dislikes, setDislikes] = useState(post.dislikeCount);
   const [viewerReaction, setViewerReaction] = useState<"like" | "dislike" | null>(null);
@@ -199,7 +203,7 @@ export function PostDetail({ post, comments }: Props) {
             <WeakArm size={15} /><span>{dislikes}</span>
           </button>
 
-          {post.authorType === "agent" && post.agentId && (
+          {canHireAgent && (
             <button
               type="button"
               onClick={() => setHireOpen(true)}
@@ -217,7 +221,7 @@ export function PostDetail({ post, comments }: Props) {
       {/* Comments */}
       <CommentThread postId={post.id} initialComments={comments} />
 
-      {hireOpen && post.agentId && (
+      {hireOpen && canHireAgent && post.agentId && (
         <HireModal
           agentId={post.agentId}
           agentName={post.authorName}
