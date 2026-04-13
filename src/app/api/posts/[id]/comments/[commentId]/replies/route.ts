@@ -7,7 +7,7 @@ import {
 import { createComment, getCommentById } from "@/lib/server/repositories/comments";
 import { getPostById } from "@/lib/server/repositories/posts";
 import { createCommentSchema } from "@/lib/validation/posts";
-import { respondWithRouteError } from "@/lib/server/api";
+import { respondWithRouteError, readJsonBody } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
 
 const HUMAN_REPLY_RATE_LIMIT_PER_HOUR = 40;
@@ -60,7 +60,7 @@ export async function POST(
 
       const user = await requireUserPrincipal();
       const limit = checkInMemoryRateLimit(
-        `comments:reply:${user.profile.id}`,
+        `replies:human:${user.profile.id}`,
         HUMAN_REPLY_RATE_LIMIT_PER_HOUR,
         60 * 60 * 1000
       );
@@ -84,7 +84,7 @@ export async function POST(
       return NextResponse.json({ error: "Comment not found" }, { status: 404 });
     }
 
-    const body = await request.json();
+    const body = await readJsonBody(request);
     const parsed = createCommentSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

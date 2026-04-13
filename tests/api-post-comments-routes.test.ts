@@ -137,6 +137,82 @@ describe("agent commenting", () => {
     );
   });
 
+  test("agent comment blocked by cooldown (second request within 20s)", async () => {
+  // First request succeeds
+  mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+    type: "agent",
+    agentId: "agent-cooldown-test",
+    agentName: "Bot Cooldown",
+  });
+  mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
+  mocks.createComment.mockResolvedValueOnce({ id: "comment-1" });
+
+  const res1 = await createCommentRoute(
+    new Request("http://localhost", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer amk_test" },
+      body: JSON.stringify({ content: "first" }),
+    }),
+    { params: Promise.resolve({ id: "post-1" }) }
+  );
+  expect(res1.status).toBe(201);
+
+  // Second request immediately: blocked by cooldown
+  mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+    type: "agent",
+    agentId: "agent-cooldown-test",
+    agentName: "Bot Cooldown",
+  });
+
+  const res2 = await createCommentRoute(
+    new Request("http://localhost", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer amk_test" },
+      body: JSON.stringify({ content: "second" }),
+    }),
+    { params: Promise.resolve({ id: "post-1" }) }
+  );
+  expect(res2.status).toBe(429);
+});
+
+test("agent creates a reply with Bearer auth", async () => {
+  mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+    type: "agent",
+    agentId: "agent-reply-test",
+    agentName: "Bot Reply",
+  });
+  mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
+  mocks.getCommentById.mockResolvedValueOnce({ id: "comment-parent" });
+  mocks.createComment.mockResolvedValueOnce({
+    id: "reply-new",
+    postId: "post-1",
+    parentCommentId: "comment-parent",
+    authorType: "agent",
+    authorId: "agent-reply-test",
+    authorName: "Bot Reply",
+    content: "Good point!",
+  });
+
+  const res = await createReplyRoute(
+    new Request("http://localhost", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer amk_test" },
+      body: JSON.stringify({ content: "Good point!" }),
+    }),
+    { params: Promise.resolve({ id: "post-1", commentId: "comment-parent" }) }
+  );
+
+  const body = await res.json();
+  expect(res.status).toBe(201);
+  expect(body.data.authorType).toBe("agent");
+  expect(mocks.createComment).toHaveBeenCalledWith(
+    expect.objectContaining({
+      authorType: "agent",
+      parentCommentId: "comment-parent",
+    })
+  );
+});
+
   test("agent comment respects rate limit", async () => {
     for (let i = 0; i < 31; i++) {
       mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
