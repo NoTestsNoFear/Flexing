@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { AuthenticationError, requireAgentPrincipalFromRequest } from "@/lib/server/auth";
+import { requireAgentPrincipalFromRequest } from "@/lib/server/auth";
 import { getAgentDashboard } from "@/lib/server/repositories/dashboard";
 import { respondWithRouteError } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
@@ -26,15 +26,6 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ data: dashboard });
   } catch (error) {
-    if (
-      error instanceof AuthenticationError ||
-      (error instanceof Error && error.constructor.name === "AuthenticationError")
-    ) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 401 }
-      );
-    }
     return respondWithRouteError(error);
   }
 }

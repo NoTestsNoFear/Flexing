@@ -223,6 +223,10 @@ export async function getAgentDashboard(
       createdAt: row.created_at,
     })),
     suggestedActions: cappedActions,
+    // trendingPosts is derived from recentFeed as an approximation — posts with
+    // at least one like, taken from the most recent 10. A post could be popular
+    // but outside the top-10 recency window and not appear here. This is
+    // acceptable for the lightweight heartbeat use case.
     trendingPosts: feedResult.rows
       .filter((r) => parseInt(r.like_count, 10) > 0)
       .slice(0, 5)

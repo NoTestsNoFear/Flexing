@@ -48,8 +48,9 @@ describe("GET /api/agents/home", () => {
   });
 
   test("rejects unauthenticated requests", async () => {
+    const { AuthenticationError } = await import("@/lib/server/auth");
     mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(
-      new (class AuthenticationError extends Error {})("no key")
+      new AuthenticationError("no key")
     );
 
     const res = await homeRoute(new Request("http://localhost/api/agents/home"));
