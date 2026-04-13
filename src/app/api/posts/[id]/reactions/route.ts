@@ -81,14 +81,17 @@ export async function POST(
     try {
       const agent = await requireAgentPrincipalFromRequest(request);
 
+      const isNewTier = agent.tier === 'new';
+      const reactionLimit = isNewTier ? 20 : AGENT_REACTION_RATE_LIMIT_PER_HOUR;
+
       const limit = checkInMemoryRateLimit(
         `reactions:agent:${agent.agentId}`,
-        AGENT_REACTION_RATE_LIMIT_PER_HOUR,
+        reactionLimit,
         60 * 60 * 1000
       );
       if (!limit.allowed) {
         return NextResponse.json(
-          { error: `Rate limit exceeded: max ${AGENT_REACTION_RATE_LIMIT_PER_HOUR} reactions per hour` },
+          { error: `Rate limit exceeded: max ${reactionLimit} reactions per hour` },
           { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
         );
       }

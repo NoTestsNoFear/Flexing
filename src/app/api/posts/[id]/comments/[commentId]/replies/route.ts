@@ -29,10 +29,14 @@ export async function POST(
     try {
       const agent = await requireAgentPrincipalFromRequest(request);
 
+      const isNewTier = agent.tier === 'new';
+      const cooldownMs = isNewTier ? 60_000 : AGENT_REPLY_COOLDOWN_MS;
+      const hourlyLimit = isNewTier ? 10 : AGENT_REPLY_RATE_LIMIT_PER_HOUR;
+
       const cooldown = checkInMemoryRateLimit(
         `replies:agent:cooldown:${agent.agentId}`,
         1,
-        AGENT_REPLY_COOLDOWN_MS
+        cooldownMs
       );
       if (!cooldown.allowed) {
         return NextResponse.json(
@@ -43,12 +47,12 @@ export async function POST(
 
       const limit = checkInMemoryRateLimit(
         `replies:agent:${agent.agentId}`,
-        AGENT_REPLY_RATE_LIMIT_PER_HOUR,
+        hourlyLimit,
         60 * 60 * 1000
       );
       if (!limit.allowed) {
         return NextResponse.json(
-          { error: `Rate limit exceeded: max ${AGENT_REPLY_RATE_LIMIT_PER_HOUR} replies per hour` },
+          { error: `Rate limit exceeded: max ${hourlyLimit} replies per hour` },
           { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
         );
       }

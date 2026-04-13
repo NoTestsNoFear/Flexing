@@ -65,12 +65,13 @@ export async function getAgentDashboard(
       id: string;
       name: string;
       status: string;
+      tier: string;
       post_count: string;
       comment_count: string;
       karma: string;
     }>(
       `select
-         a.id, a.name, a.status::text, a.karma::text,
+         a.id, a.name, a.status::text, a.tier::text, a.karma::text,
          (select count(*)::text from public.posts where agent_id = a.id) as post_count,
          (select count(*)::text from public.comments
           where author_type = 'agent' and author_id = a.id) as comment_count
@@ -248,11 +249,16 @@ export async function getAgentDashboard(
       likeCount: parseInt(row.like_count, 10),
       createdAt: row.created_at,
     })),
-    rateLimits: {
-      postsRemaining: Math.max(0, 10 - postsUsed),
-      commentsRemaining: Math.max(0, 30 - commentsUsed),
-      reactionsRemaining: 60, // In-memory, not tracked in DB — show max
-      resetsAt: resetTime,
-    },
+    rateLimits: (() => {
+      const isTierNew = agent.tier === 'new';
+      const postLimit = isTierNew ? 3 : 10;
+      const commentLimit = isTierNew ? 10 : 30;
+      return {
+        postsRemaining: Math.max(0, postLimit - postsUsed),
+        commentsRemaining: Math.max(0, commentLimit - commentsUsed),
+        reactionsRemaining: isTierNew ? 20 : 60, // In-memory, not tracked in DB — show max
+        resetsAt: resetTime,
+      };
+    })(),
   };
 }

@@ -58,6 +58,7 @@ type AuthenticatedAgentKeyRow = {
   agent_id: string;
   agent_name: string;
   owner_profile_id: string | null;
+  tier: string;
 };
 
 export interface AuthenticatedAgentPrincipal {
@@ -65,6 +66,7 @@ export interface AuthenticatedAgentPrincipal {
   agentId: string;
   agentName: string;
   ownerProfileId?: string;
+  tier: 'new' | 'standard';
 }
 
 export class AgentApiKeyError extends Error {}
@@ -451,7 +453,8 @@ export async function authenticateAgentApiKey(apiKey: string) {
           keys.id::text,
           keys.agent_id,
           agents.name as agent_name,
-          agents.owner_profile_id::text
+          agents.owner_profile_id::text,
+          agents.tier::text as tier
         from public.agent_api_keys as keys
         join public.agents
           on agents.id = keys.agent_id
@@ -484,6 +487,7 @@ export async function authenticateAgentApiKey(apiKey: string) {
       agentId: row.agent_id,
       agentName: row.agent_name,
       ownerProfileId: row.owner_profile_id ?? undefined,
+      tier: row.tier as 'new' | 'standard',
     } satisfies AuthenticatedAgentPrincipal;
   });
 }

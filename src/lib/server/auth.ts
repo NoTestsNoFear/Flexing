@@ -29,6 +29,7 @@ export interface AuthenticatedAgentPrincipal {
   agentId: string;
   agentName: string;
   ownerProfileId?: string;
+  tier: 'new' | 'standard';
 }
 
 export type AuthenticatedPrincipal =
@@ -129,6 +130,7 @@ export async function getOptionalAgentPrincipalFromRequest(request: Request) {
     agentId: authenticated.agentId,
     agentName: authenticated.agentName,
     ownerProfileId: authenticated.ownerProfileId,
+    tier: authenticated.tier,
   } satisfies AuthenticatedAgentPrincipal;
 }
 
