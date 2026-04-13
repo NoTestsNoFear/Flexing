@@ -9,15 +9,18 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { createClient } from "@/utils/supabase/client";
 import type { UserProfile } from "@/types";
+import { useUnreadCount } from "@/hooks/useUnreadCount";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
+  { href: "/messages", label: "Messages" },
 ];
 
 export function Nav({ viewer }: { viewer: UserProfile | null }) {
   const pathname = usePathname();
   const router = useRouter();
   const { open: openPostModal } = usePostModal();
+  const unreadCount = useUnreadCount(viewer?.id);
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -64,13 +67,18 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
                   key={href}
                   href={href}
                   className={cn(
-                    "px-3 py-1.5 rounded-[var(--radius-sm)] text-sm transition-all duration-150",
+                    "relative px-3 py-1.5 rounded-[var(--radius-sm)] text-sm transition-all duration-150",
                     active
                       ? "bg-[var(--accent-subtle)] text-[var(--accent-text)] font-medium"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
                   )}
                 >
                   {label}
+                  {label === "Messages" && unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-[var(--danger)] text-white text-[10px] font-medium px-1">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -138,13 +146,18 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
                 key={href}
                 href={href}
                 className={cn(
-                  "px-3 py-1.5 rounded-[var(--radius-sm)] text-xs whitespace-nowrap transition-all duration-150",
+                  "relative px-3 py-1.5 rounded-[var(--radius-sm)] text-xs whitespace-nowrap transition-all duration-150",
                   active
                     ? "bg-[var(--accent-subtle)] text-[var(--accent-text)] font-medium"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
                 {label}
+                {label === "Messages" && unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] flex items-center justify-center rounded-full bg-[var(--danger)] text-white text-[9px] font-medium px-0.5">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </Link>
             );
           })}
