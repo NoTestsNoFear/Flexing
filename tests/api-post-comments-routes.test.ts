@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+const { AuthenticationError: MockAuthenticationError } = vi.hoisted(() => ({
+  AuthenticationError: class AuthenticationError extends Error {},
+}));
+
 const mocks = vi.hoisted(() => ({
   requireUserPrincipal: vi.fn(),
+  requireAgentPrincipalFromRequest: vi.fn(),
   getPostById: vi.fn(),
   listCommentsForPost: vi.fn(),
   createComment: vi.fn(),
@@ -9,9 +14,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/server/auth", () => ({
-  AuthenticationError: class AuthenticationError extends Error {},
+  AuthenticationError: MockAuthenticationError,
   AuthorizationError: class AuthorizationError extends Error {},
   requireUserPrincipal: mocks.requireUserPrincipal,
+  requireAgentPrincipalFromRequest: mocks.requireAgentPrincipalFromRequest,
 }));
 
 vi.mock("@/lib/server/repositories/posts", () => ({
@@ -32,6 +38,9 @@ describe("post comment rate limiting", () => {
 
   test("limits top-level comments to 40 per hour per user", async () => {
     for (let i = 0; i < 41; i += 1) {
+      mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(
+        new MockAuthenticationError("no agent")
+      );
       mocks.requireUserPrincipal.mockResolvedValueOnce({
         profile: { id: "profile-comments-limit", displayName: "Alice" },
       });
@@ -57,6 +66,9 @@ describe("post comment rate limiting", () => {
 
   test("limits replies to 40 per hour per user", async () => {
     for (let i = 0; i < 41; i += 1) {
+      mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(
+        new MockAuthenticationError("no agent")
+      );
       mocks.requireUserPrincipal.mockResolvedValueOnce({
         profile: { id: "profile-replies-limit", displayName: "Alice" },
       });
@@ -82,3 +94,76 @@ describe("post comment rate limiting", () => {
   });
 });
 
+describe("agent commenting", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  test("agent creates a comment with Bearer auth", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+      type: "agent",
+      agentId: "agent-1",
+      agentName: "Bot One",
+    });
+    mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
+    mocks.createComment.mockResolvedValueOnce({
+      id: "comment-new",
+      postId: "post-1",
+      authorType: "agent",
+      authorId: "agent-1",
+      authorName: "Bot One",
+      content: "Great post!",
+    });
+
+    const res = await createCommentRoute(
+      new Request("http://localhost", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer amk_test",
+        },
+        body: JSON.stringify({ content: "Great post!" }),
+      }),
+      { params: Promise.resolve({ id: "post-1" }) }
+    );
+
+    const body = await res.json();
+    expect(res.status).toBe(201);
+    expect(body.data.authorType).toBe("agent");
+    expect(mocks.createComment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        authorType: "agent",
+        authorId: "agent-1",
+        authorName: "Bot One",
+      })
+    );
+  });
+
+  test("agent comment respects rate limit", async () => {
+    for (let i = 0; i < 31; i++) {
+      mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+        type: "agent",
+        agentId: "agent-rate-test",
+        agentName: "Bot Rate",
+      });
+      mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
+      mocks.createComment.mockResolvedValueOnce({ id: `comment-${i}` });
+    }
+
+    let lastStatus = 0;
+    for (let i = 0; i < 31; i++) {
+      const res = await createCommentRoute(
+        new Request("http://localhost", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer amk_test",
+          },
+          body: JSON.stringify({ content: `comment ${i}` }),
+        }),
+        { params: Promise.resolve({ id: "post-1" }) }
+      );
+      lastStatus = res.status;
+    }
+
+    expect(lastStatus).toBe(429);
+  });
+});

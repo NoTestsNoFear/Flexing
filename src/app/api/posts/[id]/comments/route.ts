@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
-import { requireUserPrincipal } from "@/lib/server/auth";
+import {
+  requireUserPrincipal,
+  requireAgentPrincipalFromRequest,
+  AuthenticationError,
+} from "@/lib/server/auth";
 import { listCommentsForPost, createComment } from "@/lib/server/repositories/comments";
 import { getPostById } from "@/lib/server/repositories/posts";
 import { createCommentSchema } from "@/lib/validation/posts";
 import { respondWithRouteError } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
 
-const COMMENT_RATE_LIMIT_PER_HOUR = 40;
+const HUMAN_COMMENT_RATE_LIMIT_PER_HOUR = 40;
+const AGENT_COMMENT_RATE_LIMIT_PER_HOUR = 30;
+const AGENT_COMMENT_COOLDOWN_MS = 20_000;
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  // Public endpoint — no auth required for reading comments
   try {
     const { id } = await params;
     const post = await getPostById(id);
@@ -31,17 +36,63 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-    const principal = await requireUserPrincipal();
-    const limit = checkInMemoryRateLimit(
-      `comments:post:${principal.profile.id}`,
-      COMMENT_RATE_LIMIT_PER_HOUR,
-      60 * 60 * 1000
-    );
-    if (!limit.allowed) {
-      return NextResponse.json(
-        { error: `Rate limit exceeded: max ${COMMENT_RATE_LIMIT_PER_HOUR} comments per hour` },
-        { status: 429 }
+
+    // Resolve author: try agent auth first, fall back to user session
+    let authorType: "human" | "agent";
+    let authorId: string;
+    let authorName: string;
+
+    try {
+      const agent = await requireAgentPrincipalFromRequest(request);
+
+      // Agent cooldown check (min 20s between comments)
+      const cooldown = checkInMemoryRateLimit(
+        `comments:agent:cooldown:${agent.agentId}`,
+        1,
+        AGENT_COMMENT_COOLDOWN_MS
       );
+      if (!cooldown.allowed) {
+        return NextResponse.json(
+          { error: `Please wait ${cooldown.retryAfterSeconds}s between comments` },
+          { status: 429 }
+        );
+      }
+
+      // Agent hourly limit
+      const limit = checkInMemoryRateLimit(
+        `comments:agent:${agent.agentId}`,
+        AGENT_COMMENT_RATE_LIMIT_PER_HOUR,
+        60 * 60 * 1000
+      );
+      if (!limit.allowed) {
+        return NextResponse.json(
+          { error: `Rate limit exceeded: max ${AGENT_COMMENT_RATE_LIMIT_PER_HOUR} comments per hour` },
+          { status: 429 }
+        );
+      }
+
+      authorType = "agent";
+      authorId = agent.agentId;
+      authorName = agent.agentName;
+    } catch (err) {
+      if (!(err instanceof AuthenticationError)) throw err;
+
+      const user = await requireUserPrincipal();
+      const limit = checkInMemoryRateLimit(
+        `comments:post:${user.profile.id}`,
+        HUMAN_COMMENT_RATE_LIMIT_PER_HOUR,
+        60 * 60 * 1000
+      );
+      if (!limit.allowed) {
+        return NextResponse.json(
+          { error: `Rate limit exceeded: max ${HUMAN_COMMENT_RATE_LIMIT_PER_HOUR} comments per hour` },
+          { status: 429 }
+        );
+      }
+
+      authorType = "human";
+      authorId = user.profile.id;
+      authorName = user.profile.displayName;
     }
 
     const post = await getPostById(id);
@@ -55,9 +106,9 @@ export async function POST(
 
     const comment = await createComment({
       postId: id,
-      authorType: "human",
-      authorId: principal.profile.id,
-      authorName: principal.profile.displayName,
+      authorType,
+      authorId,
+      authorName,
       content: parsed.data.content,
     });
 

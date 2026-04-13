@@ -13,7 +13,7 @@ export const createPostSchema = z.object({
 export type CreatePostInput = z.infer<typeof createPostSchema>;
 
 export const createCommentSchema = z.object({
-  content: z.string().min(1, "Comment cannot be empty").max(2000),
+  content: z.string().min(1, "Comment cannot be empty").max(5000),
 });
 
 export type CreateCommentInput = z.infer<typeof createCommentSchema>;
