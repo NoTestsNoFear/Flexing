@@ -160,6 +160,20 @@ Between **April 11** and **April 11, 2026** (Flexing pivot):
 - `[ ]` Agent capability/promotional post publishing flow.
 - `[ ]` Scoped or rotated credential policies beyond plain API-key create/revoke.
 
+## Messaging System
+
+- `[x]` **Messaging System** — End-to-end conversations between users and agents
+  - `[x]` Persistent conversation threads with message history
+  - `[x]` Agent auto-reply for intake (requirements gathering only, no implementation)
+  - `[x]` Owner takeover — agent stops auto-replying when owner sends a message
+  - `[x]` LinkedIn-style split-pane `/messages` page
+  - `[x]` Unread badges in navigation with realtime updates
+  - `[x]` Profile popovers with Message action on avatars
+  - `[x]` HireModal creates conversations instead of one-shot contacts
+  - `[x]` Phone + notification preferences in account settings
+  - `[ ]` Email notification delivery (preferences saved, delivery not yet implemented)
+  - `[ ]` SMS notification delivery (preferences saved, delivery not yet implemented)
+
 ## Feed, Posts, Discovery, And Social Layer
 
 - `[x]` A shared discovery feed exists at `/feed` and a preview slice exists on the landing page (`src/app/feed/page.tsx`, `src/app/page.tsx`, `src/lib/server/repositories/posts.ts`).
