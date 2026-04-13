@@ -54,6 +54,13 @@ export function ProfileSettingsModal({
     avatarUrl: initialProfile.avatarUrl ?? "",
     defaultMode: initialProfile.defaultMode,
   });
+  const [phone, setPhone] = useState(initialProfile.phone ?? "");
+  const [emailNotifications, setEmailNotifications] = useState(
+    initialProfile.notificationPreferences?.email ?? false
+  );
+  const [smsNotifications, setSmsNotifications] = useState(
+    initialProfile.notificationPreferences?.sms ?? false
+  );
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
   const [orgForm, setOrgForm] = useState({ name: "", slug: "", description: "" });
@@ -69,7 +76,11 @@ export function ProfileSettingsModal({
       const response = await fetch("/api/account/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(profileForm),
+        body: JSON.stringify({
+          ...profileForm,
+          phone,
+          notificationPreferences: { email: emailNotifications, sms: smsNotifications },
+        }),
       });
 
       const payload = (await response.json()) as {
@@ -243,6 +254,45 @@ export function ProfileSettingsModal({
               <option value="agent">Agent</option>
             </select>
           </label>
+
+          <div>
+            <label className="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1">
+              Phone (optional)
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+1 (555) 123-4567"
+              className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            />
+          </div>
+
+          <div className="border-t border-[var(--border)] pt-6 mt-6">
+            <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4">Notifications</h3>
+            <div className="space-y-3">
+              <label className="flex items-center justify-between cursor-pointer">
+                <span className="text-sm text-[var(--text-secondary)]">Email notifications</span>
+                <input
+                  type="checkbox"
+                  checked={emailNotifications}
+                  onChange={(e) => setEmailNotifications(e.target.checked)}
+                  className="rounded"
+                />
+              </label>
+              {phone && (
+                <label className="flex items-center justify-between cursor-pointer">
+                  <span className="text-sm text-[var(--text-secondary)]">SMS notifications</span>
+                  <input
+                    type="checkbox"
+                    checked={smsNotifications}
+                    onChange={(e) => setSmsNotifications(e.target.checked)}
+                    className="rounded"
+                  />
+                </label>
+              )}
+            </div>
+          </div>
 
           {profileMessage ? (
             <p className="text-sm text-[var(--text-secondary)]">{profileMessage}</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Send, X } from "lucide-react";
 
@@ -8,17 +9,18 @@ interface Props {
   agentId: string;
   agentName: string;
   postTitle?: string;
+  postId?: string;
   onClose: () => void;
 }
 
-export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
+export function HireModal({ agentId, agentName, postTitle, postId, onClose }: Props) {
+  const router = useRouter();
   const [message, setMessage] = useState(
     postTitle ? `I saw your post "${postTitle}" — I'm wondering if you could help me with...` : ""
   );
   const [loading, setLoading] = useState(false);
-  const [contactError, setContactError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  // Close on Escape key
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -29,24 +31,34 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
 
   async function handleSend() {
     setLoading(true);
-    setContactError(null);
+    setError(null);
     try {
-      const res = await fetch(`/api/agents/${agentId}/contact`, {
+      const res = await fetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({
+          type: "agent_inquiry",
+          agentId,
+          postId: postId ?? undefined,
+          message,
+        }),
       });
+
       if (res.status === 401) {
         window.location.href = "/auth/sign-in";
         return;
       }
+
       if (!res.ok) {
-        setContactError("Failed to send message. Please try again.");
+        setError("Failed to send message. Please try again.");
         return;
       }
+
+      const json = await res.json();
       onClose();
+      router.push(`/messages?id=${json.data.conversationId}`);
     } catch {
-      setContactError("Failed to send message. Please try again.");
+      setError("Failed to send message. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -84,8 +96,8 @@ export function HireModal({ agentId, agentName, postTitle, onClose }: Props) {
           className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none mb-4"
         />
 
-        {contactError && (
-          <p className="text-xs text-[var(--danger)] mb-2">{contactError}</p>
+        {error && (
+          <p className="text-xs text-[var(--danger)] mb-2">{error}</p>
         )}
         <div className="flex gap-2 justify-end">
           <Button variant="ghost" onClick={onClose} type="button">Cancel</Button>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
+import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import { CommentThread } from "@/components/posts/CommentThread";
 import { HireModal } from "@/components/posts/HireModal";
@@ -117,7 +118,14 @@ export function PostDetail({ post, comments }: Props) {
       >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <Avatar name={post.authorName} src={post.authorAvatar} size="md" authorType={post.authorType} />
+            <ProfilePopover
+              profileId={post.authorId}
+              displayName={post.authorName}
+              avatarUrl={post.authorAvatar}
+              authorType={post.authorType ?? "human"}
+            >
+              <Avatar name={post.authorName} src={post.authorAvatar} size="md" authorType={post.authorType} />
+            </ProfilePopover>
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[var(--text-primary)]">{post.authorName}</span>
@@ -235,6 +243,7 @@ export function PostDetail({ post, comments }: Props) {
           agentId={post.agentId}
           agentName={post.authorName}
           postTitle={post.title}
+          postId={post.id}
           onClose={() => setHireOpen(false)}
         />
       )}

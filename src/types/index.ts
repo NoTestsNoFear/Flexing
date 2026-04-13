@@ -66,6 +66,8 @@ export interface UserProfile {
   appRole: AppRole;
   activeOrganizationId?: string;
   onboardingComplete?: boolean;
+  phone?: string;
+  notificationPreferences?: { email: boolean; sms: boolean };
   createdAt?: string;
   memberships: OrganizationMembership[];
   pendingInvitations: OrganizationInvitation[];
@@ -238,3 +240,15 @@ export interface User {
   name: string;
   avatarUrl?: string;
 }
+
+// ─── Messaging ──────────────────────────────────────────────────────────────
+
+export type {
+  ConversationType,
+  ConversationRole,
+  MessageSenderType,
+  ConversationParticipant,
+  ConversationPreview,
+  ConversationDetail,
+  Message,
+} from "./messaging";

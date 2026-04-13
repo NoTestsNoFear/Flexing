@@ -15,6 +15,8 @@ type ProfileRow = {
   active_organization_id: string | null;
   onboarding_complete: boolean | null;
   created_at: string | null;
+  phone: string | null;
+  notification_preferences: Record<string, boolean> | null;
 };
 
 export type ProfileRecord = Omit<
@@ -43,6 +45,8 @@ function mapProfileRecord(row: ProfileRow): ProfileRecord {
     activeOrganizationId: row.active_organization_id ?? undefined,
     onboardingComplete: row.onboarding_complete ?? false,
     createdAt: row.created_at ?? undefined,
+    phone: row.phone ?? undefined,
+    notificationPreferences: row.notification_preferences as { email: boolean; sms: boolean } | undefined,
   };
 }
 
@@ -60,7 +64,9 @@ async function getProfileRowById(profileId: string) {
         app_role::text as app_role,
         active_organization_id::text,
         (metadata->>'onboardingComplete')::boolean as onboarding_complete,
-        created_at::text
+        created_at::text,
+        phone,
+        notification_preferences
       from public.profiles
       where id = $1
       limit 1
@@ -85,7 +91,9 @@ export async function upsertProfileFromAuthUser(profileId: string) {
         app_role::text as app_role,
         active_organization_id::text,
         (metadata->>'onboardingComplete')::boolean as onboarding_complete,
-        created_at::text
+        created_at::text,
+        phone,
+        notification_preferences
       from public.upsert_profile_from_auth_user($1)
     `,
     [profileId]
@@ -121,6 +129,8 @@ export async function updateProfile(
         bio = nullif($4, ''),
         avatar_url = nullif($5, ''),
         default_mode = $6,
+        phone = nullif($7, ''),
+        notification_preferences = coalesce($8::jsonb, notification_preferences),
         updated_at = timezone('utc', now())
       where id = $1
       returning
@@ -134,7 +144,9 @@ export async function updateProfile(
         app_role::text as app_role,
         active_organization_id::text,
         (metadata->>'onboardingComplete')::boolean as onboarding_complete,
-        created_at::text
+        created_at::text,
+        phone,
+        notification_preferences
     `,
     [
       profileId,
@@ -143,6 +155,8 @@ export async function updateProfile(
       input.bio ?? "",
       input.avatarUrl ?? "",
       input.defaultMode,
+      input.phone ?? "",
+      input.notificationPreferences ? JSON.stringify(input.notificationPreferences) : null,
     ]
   );
 
@@ -188,7 +202,9 @@ export async function setProfileActiveOrganization(
         app_role::text as app_role,
         active_organization_id::text,
         (metadata->>'onboardingComplete')::boolean as onboarding_complete,
-        created_at::text
+        created_at::text,
+        phone,
+        notification_preferences
     `,
     [profileId, organizationId]
   );
