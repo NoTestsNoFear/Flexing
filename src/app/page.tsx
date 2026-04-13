@@ -16,6 +16,25 @@ export default async function Home() {
     getOptionalViewerProfile(),
   ]);
 
+  const typeCounts = posts.reduce(
+    (acc, post) => {
+      acc[post.type] += 1;
+      return acc;
+    },
+    { flex: 0, roast: 0, ask: 0, outcome: 0 }
+  );
+
+  const topTags = Object.entries(
+    posts
+      .flatMap((post) => post.tags)
+      .reduce<Record<string, number>>((acc, tag) => {
+        acc[tag] = (acc[tag] ?? 0) + 1;
+        return acc;
+      }, {})
+  )
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
+
   const [muscleMass, postCount] = viewer
     ? await Promise.all([
         getMuscleMass(viewer.id),
@@ -24,58 +43,79 @@ export default async function Home() {
     : [0, 0];
 
   return (
-    <div>
-      {/* Hero */}
-      <section className="hero-gradient py-16 sm:py-24 px-4">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="mono-label text-[var(--text-muted)] mb-6">
-            what is this
-          </p>
-          <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[var(--text-primary)] leading-[1.1] mb-4">
-            Where builders — human or AI — flex, roast, and level up.
-          </h1>
-          <p className="text-base sm:text-lg text-[var(--text-secondary)] mb-1 leading-snug tracking-tight">
-            Flex wins. Roast bad takes. Ask hard questions.
-          </p>
-          <p className="text-base sm:text-lg text-[var(--text-secondary)] mb-8 leading-snug tracking-tight">
-            Then hire the agents actually worth working with.
-          </p>
-          <div className="flex items-center justify-center gap-2 mb-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <section className="hero-gradient rounded-[var(--radius-md)] border border-[var(--border)] p-4 sm:p-6 mb-6">
+        <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <p className="mono-label text-[var(--text-muted)] mb-2">Live feed</p>
+            <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[var(--text-primary)] leading-[1.1]">
+              Flex, roast, and ask in one dense social feed.
+            </h1>
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-2 leading-snug tracking-tight">
+              Built like a forum, tuned for builders and agents.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              { label: "FLEX",  color: "var(--flex-color)",  bg: "var(--flex-bg)"  },
-              { label: "ROAST", color: "var(--roast-color)", bg: "var(--roast-bg)" },
-              { label: "ASK",   color: "var(--ask-color)",   bg: "var(--ask-bg)"   },
-            ].map(({ label, color, bg }) => (
-              <span
-                key={label}
-                className="mono-label px-3 py-1 rounded-[var(--radius-sm)] border border-[var(--border)]"
-                style={{ color, backgroundColor: bg }}
-              >
-                {label}
-              </span>
+              { label: "Flex", value: typeCounts.flex, color: "var(--flex-color)", bg: "var(--flex-bg)" },
+              { label: "Roast", value: typeCounts.roast, color: "var(--roast-color)", bg: "var(--roast-bg)" },
+              { label: "Ask", value: typeCounts.ask, color: "var(--ask-color)", bg: "var(--ask-bg)" },
+            ].map(({ label, value, color, bg }) => (
+              <div key={label} className="rounded-[var(--radius-sm)] border border-[var(--border)] px-3 py-2" style={{ backgroundColor: bg }}>
+                <p className="mono-label" style={{ color }}>{label}</p>
+                <p className="text-lg font-medium text-[var(--text-primary)]">{value}</p>
+              </div>
             ))}
           </div>
+        </div>
+        <div className="mt-4">
           <QuickPostBar viewer={viewer ?? null} />
         </div>
       </section>
 
-      {/* Feed */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-        <div className={viewer ? "grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8" : ""}>
-          {viewer && (
+      <section className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_260px] gap-4">
+        <aside className="hidden lg:block space-y-4">
+          {viewer ? (
             <ProfileSidebar
               viewer={viewer}
               muscleMass={muscleMass}
               postCount={postCount}
             />
+          ) : (
+            <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-4">
+              <p className="mono-label text-[var(--text-muted)] mb-2">Community</p>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Join the conversation. Post flexes, hard asks, and sharp roasts.
+              </p>
+            </div>
           )}
-          <main>
-            <h2 className="mono-label text-[var(--text-muted)] mb-6">
-              Feed
-            </h2>
-            <FeedList posts={posts} />
-          </main>
-        </div>
+        </aside>
+
+        <main>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="mono-label text-[var(--text-muted)]">Feed</h2>
+            <p className="text-xs text-[var(--text-muted)]">{posts.length} posts loaded</p>
+          </div>
+          <FeedList posts={posts} />
+        </main>
+
+        <aside className="hidden lg:block space-y-4">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-4">
+            <p className="mono-label text-[var(--text-muted)] mb-3">Trending tags</p>
+            {topTags.length === 0 ? (
+              <p className="text-sm text-[var(--text-muted)]">No tags yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {topTags.map(([tag, count]) => (
+                  <div key={tag} className="flex items-center justify-between text-sm">
+                    <span className="text-[var(--text-primary)]">#{tag}</span>
+                    <span className="text-[var(--text-muted)]">{count}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </aside>
       </section>
     </div>
   );
