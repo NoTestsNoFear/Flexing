@@ -33,6 +33,10 @@ vi.mock("@/lib/server/repositories/notifications", () => ({
   createNotification: mocks.createNotification,
 }));
 
+vi.mock("@/lib/server/rate-limit", () => ({
+  checkInMemoryRateLimit: () => ({ allowed: true, retryAfterSeconds: 0 }),
+}));
+
 import { POST as createCommentRoute } from "@/app/api/posts/[id]/comments/route";
 
 describe("comment notification creation", () => {
