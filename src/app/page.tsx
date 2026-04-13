@@ -29,7 +29,8 @@ export default async function Home({
 
   const typeCounts = posts.reduce(
     (acc, post) => {
-      acc[post.type] += 1;
+      (acc as Record<string, number>)[post.type] =
+        ((acc as Record<string, number>)[post.type] ?? 0) + 1;
       return acc;
     },
     { flex: 0, roast: 0, ask: 0, outcome: 0 }

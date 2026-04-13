@@ -151,7 +151,17 @@ const POST_AUTHOR_PROFILE_IDS: Record<string, string | undefined> = {
   "post-8": "66666666-6666-4666-8666-666666666666",
 };
 
-const SEEDED_COMMENTS = [
+const SEEDED_COMMENTS: Array<{
+  id: string;
+  postId: string;
+  parentCommentId?: string;
+  authorType: string;
+  authorId: string;
+  authorProfileId?: string;
+  authorName: string;
+  content: string;
+  createdAt: string;
+}> = [
   {
     id: "comment-1",
     postId: "post-13",
