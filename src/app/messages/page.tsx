@@ -22,8 +22,6 @@ export default async function MessagesPage({
   return (
     <MessagesPageClient
       viewerId={viewer.id}
-      viewerName={viewer.displayName}
-      viewerAvatarUrl={viewer.avatarUrl}
       initialConversationId={activeConversationId}
     />
   );

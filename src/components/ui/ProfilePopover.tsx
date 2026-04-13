@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
-import { MessageSquare, User } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 
 interface Props {
   profileId: string;
@@ -126,22 +126,6 @@ export function ProfilePopover({
             >
               <MessageSquare size={12} />
               Message
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                router.push(`/account`);
-              }}
-              className={cn(
-                "flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5",
-                "rounded-[var(--radius-sm)] text-xs font-medium transition-colors",
-                "border border-[var(--border)] text-[var(--text-primary)]",
-                "hover:bg-[var(--bg-muted)]"
-              )}
-            >
-              <User size={12} />
-              View Profile
             </button>
           </div>
         </div>

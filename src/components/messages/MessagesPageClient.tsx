@@ -9,8 +9,6 @@ import type { ConversationPreview, ConversationDetail } from "@/types";
 
 interface Props {
   viewerId: string;
-  viewerName: string;
-  viewerAvatarUrl?: string;
   initialConversationId?: string;
 }
 

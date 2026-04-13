@@ -15,6 +15,15 @@ export async function POST(
   try {
     const { id } = await params;
 
+    // Internal endpoint — verify caller is trusted
+    const secret = process.env.INTERNAL_AGENT_REPLY_SECRET;
+    if (secret) {
+      const callerSecret = _request.headers.get("x-internal-secret");
+      if (callerSecret !== secret) {
+        return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+      }
+    }
+
     const context = await getConversationForAgentReply(id);
     if (!context) {
       return NextResponse.json({ error: "Not an agent inquiry." }, { status: 400 });

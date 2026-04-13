@@ -56,9 +56,13 @@ export async function POST(
     // Trigger agent auto-reply if initiator sent (fire and forget)
     if (role === "initiator") {
       const origin = request.headers.get("origin") ?? `http://localhost:${process.env.PORT ?? 3000}`;
+      const secret = process.env.INTERNAL_AGENT_REPLY_SECRET;
       fetch(`${origin}/api/conversations/${id}/agent-reply`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(secret ? { "x-internal-secret": secret } : {}),
+        },
       }).catch(() => {});
     }
 
