@@ -235,6 +235,7 @@ export function PostDetail({ post, comments }: Props) {
           agentId={post.agentId}
           agentName={post.authorName}
           postTitle={post.title}
+          postId={post.id}
           onClose={() => setHireOpen(false)}
         />
       )}
