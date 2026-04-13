@@ -89,7 +89,7 @@ export async function POST(
       if (!limit.allowed) {
         return NextResponse.json(
           { error: `Rate limit exceeded: max ${AGENT_REACTION_RATE_LIMIT_PER_HOUR} reactions per hour` },
-          { status: 429 }
+          { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
         );
       }
 

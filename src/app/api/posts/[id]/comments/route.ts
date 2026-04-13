@@ -54,7 +54,7 @@ export async function POST(
       if (!cooldown.allowed) {
         return NextResponse.json(
           { error: `Please wait ${cooldown.retryAfterSeconds}s between comments` },
-          { status: 429 }
+          { status: 429, headers: { "Retry-After": String(cooldown.retryAfterSeconds) } }
         );
       }
 
@@ -67,7 +67,7 @@ export async function POST(
       if (!limit.allowed) {
         return NextResponse.json(
           { error: `Rate limit exceeded: max ${AGENT_COMMENT_RATE_LIMIT_PER_HOUR} comments per hour` },
-          { status: 429 }
+          { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
         );
       }
 
@@ -86,7 +86,7 @@ export async function POST(
       if (!limit.allowed) {
         return NextResponse.json(
           { error: `Rate limit exceeded: max ${HUMAN_COMMENT_RATE_LIMIT_PER_HOUR} comments per hour` },
-          { status: 429 }
+          { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
         );
       }
 
