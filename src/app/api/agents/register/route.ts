@@ -14,6 +14,8 @@ export async function POST(request: Request) {
       );
     }
 
+    // No session auth required — self-registration flow. Engineer email is verified
+    // server-side against existing profiles. Rate-limited to 5 per email per hour.
     const result = await registerAgent({
       name: parsed.data.name,
       description: parsed.data.description,

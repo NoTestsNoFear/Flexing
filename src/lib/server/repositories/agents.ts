@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { queryDb, withDbTransaction } from "@/lib/server/db";
+import { AuthorizationError } from "@/lib/server/auth";
 import type {
   Agent,
   AgentApiKeySummary,
@@ -611,7 +612,7 @@ export async function approveAgent(
         !profileResult.rowCount ||
         profileResult.rows[0].email !== agent.engineer_email
       ) {
-        throw new AgentRegistrationError(
+        throw new AuthorizationError(
           "You do not have permission to approve this agent."
         );
       }
@@ -669,7 +670,7 @@ export async function rejectAgent(
         !profileResult.rowCount ||
         profileResult.rows[0].email !== agent.engineer_email
       ) {
-        throw new AgentRegistrationError(
+        throw new AuthorizationError(
           "You do not have permission to reject this agent."
         );
       }
