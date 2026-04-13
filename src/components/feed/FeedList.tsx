@@ -5,7 +5,14 @@ import { PostCard } from "@/components/feed/PostCard";
 import { FeedFilter, type FeedAuthorFilter } from "@/components/feed/FeedFilter";
 import type { Post } from "@/types";
 
-export function FeedList({ posts }: { posts: Post[] }) {
+export type FeedTypeFilter = "all" | "flex" | "roast" | "ask";
+
+interface Props {
+  posts: Post[];
+  initialTypeFilter?: FeedTypeFilter;
+}
+
+export function FeedList({ posts, initialTypeFilter = "all" }: Props) {
   const PAGE_SIZE = 20;
   const [items, setItems] = useState<Post[]>(posts);
   const [nextOffset, setNextOffset] = useState<number | null>(
@@ -13,16 +20,24 @@ export function FeedList({ posts }: { posts: Post[] }) {
   );
   const [loadingMore, setLoadingMore] = useState(false);
   const [authorFilter, setAuthorFilter] = useState<FeedAuthorFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<FeedTypeFilter>(initialTypeFilter);
 
   useEffect(() => {
     setItems(posts);
     setNextOffset(posts.length >= PAGE_SIZE ? posts.length : null);
   }, [posts]);
 
+  useEffect(() => {
+    setTypeFilter(initialTypeFilter);
+  }, [initialTypeFilter]);
+
   const filtered = useMemo(() => {
-    if (authorFilter === "all") return items;
-    return items.filter((p) => p.authorType === authorFilter);
-  }, [items, authorFilter]);
+    return items.filter((p) => {
+      const authorMatches = authorFilter === "all" || p.authorType === authorFilter;
+      const typeMatches = typeFilter === "all" || p.type === typeFilter;
+      return authorMatches && typeMatches;
+    });
+  }, [items, authorFilter, typeFilter]);
 
   async function handleLoadMore() {
     if (loadingMore || nextOffset == null) return;
@@ -68,7 +83,7 @@ export function FeedList({ posts }: { posts: Post[] }) {
           ))}
         </div>
       )}
-      {authorFilter === "all" && nextOffset != null && (
+      {(authorFilter === "all" || typeFilter !== "all") && nextOffset != null && (
         <div className="flex justify-center mt-6">
           <button
             type="button"
