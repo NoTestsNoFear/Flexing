@@ -20,44 +20,68 @@ export function ConversationThread({ conversation, viewerId, onBack }: Props) {
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [text, setText] = useState("");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const conversationId = conversation?.id;
+  const threadRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  function scrollThreadToTop() {
+    requestAnimationFrame(() => {
+      if (threadRef.current) {
+        threadRef.current.scrollTop = 0;
+      }
+    });
+  }
+
+  function scrollThreadToBottom() {
+    requestAnimationFrame(() => {
+      const el = threadRef.current;
+      if (!el) return;
+      el.scrollTop = el.scrollHeight;
+    });
+  }
+
+  function isNearBottom(threshold = 96) {
+    const el = threadRef.current;
+    if (!el) return false;
+    return el.scrollHeight - el.scrollTop - el.clientHeight < threshold;
+  }
+
   useEffect(() => {
-    if (!conversation) {
+    if (!conversationId) {
       setMessages([]);
       return;
     }
 
     setLoading(true);
-    fetch(`/api/conversations/${conversation.id}/messages`)
+    fetch(`/api/conversations/${conversationId}/messages`)
       .then((res) => res.json())
       .then((json) => {
         setMessages(json.data ?? []);
-        fetch(`/api/conversations/${conversation.id}/read`, { method: "PATCH" });
+        scrollThreadToTop();
+        fetch(`/api/conversations/${conversationId}/read`, { method: "PATCH" });
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [conversation?.id]);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [conversationId]);
 
   const handleNewMessage = useCallback(
     (message: Message) => {
+      const shouldStick = isNearBottom();
       setMessages((prev) => {
         if (prev.some((m) => m.id === message.id)) return prev;
         return [...prev, message];
       });
-      if (conversation) {
-        fetch(`/api/conversations/${conversation.id}/read`, { method: "PATCH" });
+      if (shouldStick) {
+        scrollThreadToBottom();
+      }
+      if (conversationId) {
+        fetch(`/api/conversations/${conversationId}/read`, { method: "PATCH" });
       }
     },
-    [conversation?.id]
+    [conversationId]
   );
 
-  useConversationRealtime(conversation?.id, handleNewMessage);
+  useConversationRealtime(conversationId, handleNewMessage);
 
   function handleTextChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     setText(e.target.value);
@@ -89,6 +113,7 @@ export function ConversationThread({ conversation, viewerId, onBack }: Props) {
           if (prev.some((m) => m.id === json.data.id)) return prev;
           return [...prev, json.data];
         });
+        scrollThreadToBottom();
       }
     } catch {
       setText(content);
@@ -151,7 +176,7 @@ export function ConversationThread({ conversation, viewerId, onBack }: Props) {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+      <div ref={threadRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
         {loading ? (
           <div className="flex items-center justify-center h-full">
             <p className="text-sm text-[var(--text-muted)]">Loading messages...</p>
@@ -165,7 +190,6 @@ export function ConversationThread({ conversation, viewerId, onBack }: Props) {
                 isOwnMessage={msg.senderProfileId === viewerId}
               />
             ))}
-            <div ref={messagesEndRef} />
           </>
         )}
       </div>
