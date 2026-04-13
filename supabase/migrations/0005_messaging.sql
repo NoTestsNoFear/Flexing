@@ -100,14 +100,14 @@ create policy conversation_participants_select on public.conversation_participan
   for select using (
     exists (
       select 1 from public.conversation_participants cp
-      where cp.conversation_id = conversation_id
+      where cp.conversation_id = conversation_participants.conversation_id
         and cp.profile_id = auth.uid()
     )
   );
 
 -- Conversation participants: authenticated users can insert (for creating conversations)
 create policy conversation_participants_insert on public.conversation_participants
-  for insert with check (auth.uid() is not null);
+  for insert with check (profile_id = auth.uid());
 
 -- Conversation participants: users can update their own last_read_at
 create policy conversation_participants_update on public.conversation_participants
