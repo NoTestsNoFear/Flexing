@@ -238,3 +238,15 @@ export interface User {
   name: string;
   avatarUrl?: string;
 }
+
+// ─── Messaging ──────────────────────────────────────────────────────────────
+
+export type {
+  ConversationType,
+  ConversationRole,
+  MessageSenderType,
+  ConversationParticipant,
+  ConversationPreview,
+  ConversationDetail,
+  Message,
+} from "./messaging";
