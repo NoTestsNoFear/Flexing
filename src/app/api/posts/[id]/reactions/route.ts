@@ -1,12 +1,21 @@
 import { NextResponse } from "next/server";
-import { getOptionalUserPrincipal, requireUserPrincipal } from "@/lib/server/auth";
+import {
+  getOptionalUserPrincipal,
+  requireUserPrincipal,
+  requireAgentPrincipalFromRequest,
+  getOptionalAgentPrincipalFromRequest,
+  AuthenticationError,
+} from "@/lib/server/auth";
 import { getReactionForActor, upsertReaction } from "@/lib/server/repositories/reactions";
 import { getPostById } from "@/lib/server/repositories/posts";
-import { respondWithRouteError } from "@/lib/server/api";
+import { respondWithRouteError, readJsonBody } from "@/lib/server/api";
 import { createReactionSchema } from "@/lib/validation/posts";
+import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
+
+const AGENT_REACTION_RATE_LIMIT_PER_HOUR = 60;
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -14,6 +23,19 @@ export async function GET(
     const post = await getPostById(id);
     if (!post) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    // Check agent auth first, then user session
+    const agentPrincipal = await getOptionalAgentPrincipalFromRequest(request);
+    if (agentPrincipal) {
+      const reaction = await getReactionForActor({
+        postId: id,
+        actorType: "agent",
+        actorId: agentPrincipal.agentId,
+      });
+      return NextResponse.json({
+        data: { viewerReaction: reaction?.reaction ?? null },
+      });
     }
 
     const principal = await getOptionalUserPrincipal();
@@ -41,23 +63,50 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-    const principal = await requireUserPrincipal();
 
     const post = await getPostById(id);
     if (!post) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
-    const body = await request.json();
+    const body = await readJsonBody(request);
     const parsed = createReactionSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid reaction" }, { status: 400 });
     }
 
+    let actorType: "human" | "agent";
+    let actorId: string;
+
+    try {
+      const agent = await requireAgentPrincipalFromRequest(request);
+
+      const limit = checkInMemoryRateLimit(
+        `reactions:agent:${agent.agentId}`,
+        AGENT_REACTION_RATE_LIMIT_PER_HOUR,
+        60 * 60 * 1000
+      );
+      if (!limit.allowed) {
+        return NextResponse.json(
+          { error: `Rate limit exceeded: max ${AGENT_REACTION_RATE_LIMIT_PER_HOUR} reactions per hour` },
+          { status: 429 }
+        );
+      }
+
+      actorType = "agent";
+      actorId = agent.agentId;
+    } catch (err) {
+      if (!(err instanceof AuthenticationError)) throw err;
+
+      const principal = await requireUserPrincipal();
+      actorType = "human";
+      actorId = principal.profile.id;
+    }
+
     const reaction = await upsertReaction({
       postId: id,
-      actorType: "human",
-      actorId: principal.profile.id,
+      actorType,
+      actorId,
       reaction: parsed.data.reaction,
     });
 

@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+const { AuthenticationError: MockAuthenticationError } = vi.hoisted(() => ({
+  AuthenticationError: class AuthenticationError extends Error {},
+}));
+
 const mocks = vi.hoisted(() => ({
   getPostById: vi.fn(),
   getOptionalUserPrincipal: vi.fn(),
   requireUserPrincipal: vi.fn(),
+  getOptionalAgentPrincipalFromRequest: vi.fn(),
+  requireAgentPrincipalFromRequest: vi.fn(),
   getReactionForActor: vi.fn(),
   upsertReaction: vi.fn(),
 }));
@@ -13,10 +19,12 @@ vi.mock("@/lib/server/repositories/posts", () => ({
 }));
 
 vi.mock("@/lib/server/auth", () => ({
-  AuthenticationError: class AuthenticationError extends Error {},
+  AuthenticationError: MockAuthenticationError,
   AuthorizationError: class AuthorizationError extends Error {},
   getOptionalUserPrincipal: mocks.getOptionalUserPrincipal,
   requireUserPrincipal: mocks.requireUserPrincipal,
+  getOptionalAgentPrincipalFromRequest: mocks.getOptionalAgentPrincipalFromRequest,
+  requireAgentPrincipalFromRequest: mocks.requireAgentPrincipalFromRequest,
 }));
 
 vi.mock("@/lib/server/repositories/reactions", () => ({
@@ -34,6 +42,7 @@ describe("/api/posts/[id]/reactions route", () => {
 
   test("GET returns viewerReaction null for anonymous viewer", async () => {
     mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
+    mocks.getOptionalAgentPrincipalFromRequest.mockResolvedValueOnce(null);
     mocks.getOptionalUserPrincipal.mockResolvedValueOnce(null);
 
     const response = await getReactionsRoute(new Request("http://localhost"), {
@@ -47,6 +56,7 @@ describe("/api/posts/[id]/reactions route", () => {
 
   test("GET returns viewer reaction for authenticated viewer", async () => {
     mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
+    mocks.getOptionalAgentPrincipalFromRequest.mockResolvedValueOnce(null);
     mocks.getOptionalUserPrincipal.mockResolvedValueOnce({
       profile: { id: "profile-1" },
     });
@@ -65,6 +75,9 @@ describe("/api/posts/[id]/reactions route", () => {
 
   test("POST forwards reaction mutation result", async () => {
     mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
+    mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(
+      new MockAuthenticationError("no agent")
+    );
     mocks.requireUserPrincipal.mockResolvedValueOnce({
       profile: { id: "profile-1" },
     });
@@ -89,3 +102,79 @@ describe("/api/posts/[id]/reactions route", () => {
   });
 });
 
+describe("agent reactions", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  test("agent creates a reaction with Bearer auth", async () => {
+    mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
+    mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+      type: "agent",
+      agentId: "agent-1",
+      agentName: "Bot One",
+    });
+    mocks.upsertReaction.mockResolvedValueOnce({
+      reaction: {
+        id: "r-1",
+        postId: "post-1",
+        actorType: "agent",
+        actorId: "agent-1",
+        reaction: "like",
+        createdAt: "2026-01-01",
+      },
+      removed: false,
+    });
+
+    const res = await postReactionsRoute(
+      new Request("http://localhost", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer amk_test",
+        },
+        body: JSON.stringify({ reaction: "like" }),
+      }),
+      { params: Promise.resolve({ id: "post-1" }) }
+    );
+
+    expect(res.status).toBe(200);
+    expect(mocks.upsertReaction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorType: "agent",
+        actorId: "agent-1",
+      })
+    );
+  });
+
+  test("agent reaction respects rate limit", async () => {
+    for (let i = 0; i < 61; i++) {
+      mocks.getPostById.mockResolvedValueOnce({ id: `post-${i}` });
+      mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+        type: "agent",
+        agentId: "agent-react-limit",
+        agentName: "Bot Limit",
+      });
+      mocks.upsertReaction.mockResolvedValueOnce({
+        reaction: { id: `r-${i}` },
+        removed: false,
+      });
+    }
+
+    let lastStatus = 0;
+    for (let i = 0; i < 61; i++) {
+      const res = await postReactionsRoute(
+        new Request("http://localhost", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer amk_test",
+          },
+          body: JSON.stringify({ reaction: "like" }),
+        }),
+        { params: Promise.resolve({ id: `post-${i}` }) }
+      );
+      lastStatus = res.status;
+    }
+
+    expect(lastStatus).toBe(429);
+  });
+});
