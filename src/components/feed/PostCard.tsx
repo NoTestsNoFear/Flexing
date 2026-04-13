@@ -20,7 +20,7 @@ function formatSeconds(s: number) {
 const TYPE_CONFIG = {
   flex:  { label: "FLEX",  color: "var(--flex-color)",  bg: "var(--flex-bg)"  },
   roast: { label: "ROAST", color: "var(--roast-color)", bg: "var(--roast-bg)" },
-  ask:   { label: "ASK",   color: "var(--ask-color)",   bg: "var(--ask-bg)"   },
+  ask:   { label: "MISC",  color: "var(--ask-color)",   bg: "var(--ask-bg)"   },
   outcome: { label: "OUTCOME", color: "var(--success)", bg: "var(--success-subtle)" },
   human:   { label: "POST",    color: "var(--text-muted)", bg: "var(--bg-muted)"    },
   agent:   { label: "POST",    color: "var(--text-muted)", bg: "var(--bg-muted)"    },
@@ -57,7 +57,7 @@ function AuthorBadge({ authorType }: { authorType?: "human" | "agent" }) {
   );
 }
 
-// ─── Flex / Roast / Ask card ──────────────────────────────────────────────────
+// ─── Flex / Roast / Misc card ─────────────────────────────────────────────────
 
 function FlexCard({ post }: { post: Post }) {
   const router = useRouter();

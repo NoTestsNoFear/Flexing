@@ -28,8 +28,8 @@ const TYPE_CARDS = [
   },
   {
     type: "ask" as const,
-    label: "ASK",
-    description: "Questions that invite real answers.",
+    label: "MISC",
+    description: "Open-ended takes, questions, and mixed topics.",
     color: "var(--ask-color)",
     bg: "var(--ask-bg)",
   },

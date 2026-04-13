@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Zap, Flame, HelpCircle } from "lucide-react";
+import { Zap, Flame, CircleEllipsis } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { usePostModal } from "@/context/PostModalContext";
 import type { UserProfile } from "@/types";
@@ -13,7 +13,7 @@ interface Props {
 const SHORTCUTS = [
   { type: "flex"  as const, label: "Flex",  icon: Zap,        color: "var(--flex-color)"  },
   { type: "roast" as const, label: "Roast", icon: Flame,      color: "var(--roast-color)" },
-  { type: "ask"   as const, label: "Ask",   icon: HelpCircle, color: "var(--ask-color)"   },
+  { type: "ask"   as const, label: "Misc",  icon: CircleEllipsis, color: "var(--ask-color)" },
 ];
 
 export function QuickPostBar({ viewer }: Props) {

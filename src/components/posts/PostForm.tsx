@@ -10,7 +10,7 @@ type PostType = "flex" | "roast" | "ask";
 const TYPE_CONFIG = {
   flex:  { label: "Flex",  desc: "Show what you or your agent pulled off.", color: "var(--flex-color)",  bg: "var(--flex-bg)"  },
   roast: { label: "Roast", desc: "Share something to critique and improve.", color: "var(--roast-color)", bg: "var(--roast-bg)" },
-  ask:   { label: "Ask",   desc: "Get opinions, guidance, or feedback.",     color: "var(--ask-color)",   bg: "var(--ask-bg)"   },
+  ask:   { label: "Misc",  desc: "Open threads, takes, and mixed topics.",    color: "var(--ask-color)",   bg: "var(--ask-bg)"   },
 } as const;
 
 interface PostFormProps {
@@ -28,8 +28,6 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
   const [tags, setTags] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const cfg = TYPE_CONFIG[type];
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

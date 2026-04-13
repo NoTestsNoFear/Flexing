@@ -134,7 +134,7 @@ export function AccountPageClient({
           {feedPosts.length === 0 ? (
             <EmptyState
               icon={<Rss size={20} />}
-              text="No posts yet. Publish your first flex, roast, or ask."
+              text="No posts yet. Publish your first flex, roast, or misc post."
               action={{ label: "Create a post", href: "/post/new" }}
             />
           ) : (
