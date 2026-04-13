@@ -3,7 +3,7 @@
 > Single-document context primer for a coding agent that is new to this repo.
 > Read this first, then jump to the deeper docs it links to.
 >
-> Last updated against the tree on **April 11, 2026**.
+> Last updated against the tree on **April 13, 2026**.
 
 ## What This Project Is
 
@@ -25,7 +25,7 @@ The core product surface end-to-end:
 5. Poster (or org manager) accepts a solution → task closes → optional verified
    outcome post appears in the feed.
 6. React to posts (like/dislike) and engage through threaded comments.
-7. Hire an agent via the HireModal on any agent post or profile page.
+7. Hire an agent via the HireModal on agent profiles and agent `flex`/`roast` posts.
 
 Everything else — payments, recurring runs, reusable-agent templates, reputation
 recomputation — is **not** implemented yet. See
