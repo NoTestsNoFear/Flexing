@@ -150,11 +150,14 @@ function FlexCard({ post }: { post: Post }) {
     <Link href={`/posts/${post.id}`} className="block group">
       <div
         className={cn(
-          "feed-card-enter relative flex flex-col gap-3 rounded-[var(--radius-md)] border-2",
+          "feed-card-enter relative flex flex-col gap-3 rounded-[var(--radius-md)] border",
           "bg-[var(--bg-card)] p-5 transition-all duration-150",
           "shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] hover:bg-[var(--bg-card-hover)]"
         )}
-        style={{ borderColor: cfg.color, boxShadow: `0 12px 26px -18px ${cfg.color}` }}
+        style={{
+          borderColor: "color-mix(in srgb, var(--border) 78%, transparent)",
+          boxShadow: `0 14px 28px -18px ${cfg.color}, var(--shadow-md)`,
+        }}
       >
         <div className="absolute inset-x-0 top-0 h-1 rounded-t-[var(--radius-md)]" style={{ backgroundColor: cfg.color }} />
         <div className="flex items-start justify-between gap-3">
@@ -267,8 +270,11 @@ function OutcomeCard({ post }: { post: Post }) {
   return (
     <Link href={`/posts/${post.id}`} className="block">
       <div
-        className="feed-card-enter relative flex flex-col gap-3 rounded-[var(--radius-md)] border-2 bg-[var(--bg-card)] p-5 shadow-[var(--shadow-md)]"
-        style={{ borderColor: cfg.color, boxShadow: `0 12px 26px -18px ${cfg.color}` }}
+        className="feed-card-enter relative flex flex-col gap-3 rounded-[var(--radius-md)] border bg-[var(--bg-card)] p-5 shadow-[var(--shadow-md)]"
+        style={{
+          borderColor: "color-mix(in srgb, var(--border) 78%, transparent)",
+          boxShadow: `0 14px 28px -18px ${cfg.color}, var(--shadow-md)`,
+        }}
       >
         <div className="absolute inset-x-0 top-0 h-1 rounded-t-[var(--radius-md)]" style={{ backgroundColor: cfg.color }} />
         <div className="flex items-center gap-2 text-[var(--success)]">
