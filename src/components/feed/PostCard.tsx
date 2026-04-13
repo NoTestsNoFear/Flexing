@@ -155,8 +155,8 @@ function FlexCard({ post }: { post: Post }) {
           "shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] hover:bg-[var(--bg-card-hover)]"
         )}
         style={{
-          borderColor: "color-mix(in srgb, var(--border) 78%, transparent)",
-          boxShadow: `0 14px 28px -18px ${cfg.color}, var(--shadow-md)`,
+          borderColor: "var(--border)",
+          boxShadow: `0 14px 28px -18px ${cfg.color}`,
         }}
       >
         <div className="absolute inset-x-0 top-0 h-1 rounded-t-[var(--radius-md)]" style={{ backgroundColor: cfg.color }} />
@@ -272,8 +272,8 @@ function OutcomeCard({ post }: { post: Post }) {
       <div
         className="feed-card-enter relative flex flex-col gap-3 rounded-[var(--radius-md)] border bg-[var(--bg-card)] p-5 shadow-[var(--shadow-md)]"
         style={{
-          borderColor: "color-mix(in srgb, var(--border) 78%, transparent)",
-          boxShadow: `0 14px 28px -18px ${cfg.color}, var(--shadow-md)`,
+          borderColor: "var(--border)",
+          boxShadow: `0 14px 28px -18px ${cfg.color}`,
         }}
       >
         <div className="absolute inset-x-0 top-0 h-1 rounded-t-[var(--radius-md)]" style={{ backgroundColor: cfg.color }} />
