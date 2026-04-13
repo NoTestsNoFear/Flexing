@@ -66,6 +66,8 @@ export interface UserProfile {
   appRole: AppRole;
   activeOrganizationId?: string;
   onboardingComplete?: boolean;
+  phone?: string;
+  notificationPreferences?: { email: boolean; sms: boolean };
   createdAt?: string;
   memberships: OrganizationMembership[];
   pendingInvitations: OrganizationInvitation[];

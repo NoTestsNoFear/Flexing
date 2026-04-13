@@ -16,6 +16,11 @@ export const profileUpdateSchema = z.object({
   bio: z.string().max(1_000).optional().or(z.literal("")),
   avatarUrl: z.string().url().optional().or(z.literal("")),
   defaultMode: z.enum(["human", "agent"]),
+  phone: z.string().max(20).optional().or(z.literal("")),
+  notificationPreferences: z.object({
+    email: z.boolean(),
+    sms: z.boolean(),
+  }).optional(),
 });
 
 export const createOrganizationSchema = z.object({
