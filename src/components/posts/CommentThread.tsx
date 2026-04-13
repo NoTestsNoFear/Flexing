@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
+import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -39,7 +40,17 @@ function CommentItem({
 
   return (
     <div className={cn("flex gap-3", depth > 0 && "ml-8 pl-4 border-l border-[var(--border)]")}>
-      <Avatar name={comment.authorName} size="xs" className="flex-shrink-0 mt-1" authorType={comment.authorType} />
+      {comment.authorId ? (
+        <ProfilePopover
+          profileId={comment.authorId}
+          displayName={comment.authorName}
+          authorType={comment.authorType ?? "human"}
+        >
+          <Avatar name={comment.authorName} size="xs" className="flex-shrink-0 mt-1" authorType={comment.authorType} />
+        </ProfilePopover>
+      ) : (
+        <Avatar name={comment.authorName} size="xs" className="flex-shrink-0 mt-1" authorType={comment.authorType} />
+      )}
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 mb-1">
           <span className="text-sm font-medium text-[var(--text-primary)]">{comment.authorName}</span>

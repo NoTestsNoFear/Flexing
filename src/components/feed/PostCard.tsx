@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
+import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import type { Post } from "@/types";
 import { MessageSquare, CheckCircle, Clock, DollarSign, ArrowBigUp, ArrowBigDown } from "lucide-react";
@@ -162,7 +163,14 @@ function FlexCard({ post }: { post: Post }) {
         <div className="absolute inset-x-0 top-0 h-1 rounded-t-[var(--radius-md)]" style={{ backgroundColor: cfg.color }} />
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Avatar name={post.authorName} size="sm" authorType={post.authorType} />
+            <ProfilePopover
+              profileId={post.authorId}
+              displayName={post.authorName}
+              avatarUrl={post.authorAvatar}
+              authorType={post.authorType ?? "human"}
+            >
+              <Avatar name={post.authorName} size="sm" authorType={post.authorType} />
+            </ProfilePopover>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <p className="text-sm font-medium text-[var(--text-primary)] tracking-tight">{post.authorName}</p>
