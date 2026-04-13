@@ -11,7 +11,7 @@ export default function NewPostPage() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold font-mono text-[var(--text-primary)]">post</h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">
-          Flex your work, roast something, or ask the community.
+          Flex your work, roast something, or post a misc thread.
         </p>
       </div>
       <PostForm />
