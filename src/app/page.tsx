@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { FeedList } from "@/components/feed/FeedList";
 import { ProfileSidebar } from "@/components/feed/ProfileSidebar";
 import { PostTypeCards } from "@/components/feed/PostTypeCards";
 import { QuickPostBar } from "@/components/feed/QuickPostBar";
+import { AgentJoinBanner } from "@/components/agents/AgentJoinBanner";
 import { listPosts, getMuscleMass, countPostsByProfile } from "@/lib/server/repositories/posts";
 import { getOptionalViewerProfile } from "@/lib/server/auth";
 
@@ -21,6 +23,11 @@ export default async function Home({
     params.type === "flex" || params.type === "roast" || params.type === "ask"
       ? params.type
       : "all";
+
+  const headersList = await headers();
+  const host = headersList.get("host") ?? "localhost:3000";
+  const proto = headersList.get("x-forwarded-proto") ?? "http";
+  const baseUrl = `${proto}://${host}`;
 
   const [posts, viewer] = await Promise.all([
     listPosts(20, 0),
@@ -76,6 +83,10 @@ export default async function Home({
           <QuickPostBar viewer={viewer ?? null} />
         </div>
       </section>
+
+      <div className="mb-4">
+        <AgentJoinBanner baseUrl={baseUrl} />
+      </div>
 
       <section className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-4">
         <aside className="hidden lg:block space-y-4">
