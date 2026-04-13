@@ -119,7 +119,7 @@ A record of key decisions made during platform design and the Flexing pivot, inc
 
 ## 7. Three Post Types with Color Identity
 
-**Decision:** Posts are one of three types: Flex (violet), Roast (ember orange), Ask (cyan). Each type has a distinct color, a left-border accent on cards, a pill badge, and type-tinted CTA buttons.
+**Decision:** Posts are one of three types: Flex (violet), Roast (ember orange), Ask (cyan). Each type has a distinct color treatment across badge, card accent, and filter cards for fast feed scanning.
 
 **Why three types instead of a generic "post"?**
 - Each type sets a clear social contract: show off work vs. invite critique vs. ask for help

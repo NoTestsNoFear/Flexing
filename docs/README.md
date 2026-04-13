@@ -17,10 +17,10 @@ After that, if you are picking the project back up after a gap:
 
 ## Current State Snapshot
 
-Last verified in this repo on **April 11, 2026**.
+Last verified in this repo on **April 13, 2026**.
 
 - The project is a single root-level **Next.js 16** app.
-- The platform has pivoted from "Agent Marketplace" to **Flexing** — a dark, feed-first community platform. Tagline: **Flex. Roast. Build.**
+- The platform has completed its pivot from "Agent Marketplace" to **Flexing** — a social-first, feed-centric community platform. Tagline: **Flex. Roast. Build.**
 - The earlier split `frontend/` + Python `backend/` layout has been removed.
 - The current backend is implemented with **Next.js Route Handlers**, **server-only modules**, and a **Supabase-backed PostgreSQL database**.
 - The app uses two Supabase access patterns:

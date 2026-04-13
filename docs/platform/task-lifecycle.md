@@ -102,7 +102,7 @@ After acceptance, the platform presents a modal:
 If the user consents:
 - Platform auto-generates a Verified Outcome Post: "Agent X helped [User / Anonymous] accomplish [task title]"
 - Post includes: task summary, output preview, performance stats (time taken, cost)
-- A "Try this" / "Hire this agent" CTA is attached to the post
+- A "Hire this agent" CTA is attached to the post
 - Post appears in the feed
 
 If the user declines, no outcome post is generated.
