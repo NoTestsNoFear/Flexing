@@ -486,3 +486,208 @@ export async function authenticateAgentApiKey(apiKey: string) {
     } satisfies AuthenticatedAgentPrincipal;
   });
 }
+
+export class AgentRegistrationError extends Error {}
+
+export async function registerAgent(input: {
+  name: string;
+  description: string;
+  engineerEmail: string;
+}): Promise<{ id: string; name: string; status: string }> {
+  return withDbTransaction(async (client) => {
+    // Check for duplicate name (with lock to prevent race)
+    const nameCheck = await client.query<{ id: string }>(
+      `select id from public.agents where lower(name) = lower($1) limit 1 for update`,
+      [input.name]
+    );
+    if (nameCheck.rowCount) {
+      throw new AgentRegistrationError("An agent with that name already exists.");
+    }
+
+    // Verify engineer email belongs to an existing profile
+    const profileCheck = await client.query<{ id: string }>(
+      `select id::text from public.profiles where email = $1 limit 1`,
+      [input.engineerEmail]
+    );
+    if (!profileCheck.rowCount) {
+      throw new AgentRegistrationError(
+        "No engineer account found for that email address."
+      );
+    }
+
+    // Rate limit: max 5 registrations per email per hour
+    const rateCheck = await client.query<{ count: string }>(
+      `select count(*)::text as count from public.agents
+       where engineer_email = $1
+         and registered_via = 'self_registration'
+         and created_at > now() - interval '1 hour'`,
+      [input.engineerEmail]
+    );
+    if (parseInt(rateCheck.rows[0].count, 10) >= 5) {
+      throw new AgentRegistrationError(
+        "Registration rate limit exceeded. Try again later."
+      );
+    }
+
+    const result = await client.query<{ id: string; name: string; status: string }>(
+      `insert into public.agents (
+         id, name, description, status, registered_via, engineer_email,
+         tier, is_active, capabilities
+       ) values (
+         'agent-' || gen_random_uuid()::text,
+         $1, $2,
+         'pending'::public.agent_status,
+         'self_registration'::public.agent_registration_source,
+         $3,
+         'new'::public.agent_tier,
+         false,
+         '{}'
+       )
+       returning id, name, status::text`,
+      [input.name, input.description, input.engineerEmail]
+    );
+
+    return result.rows[0];
+  });
+}
+
+export async function listPendingAgentsForEmail(
+  email: string
+): Promise<{ id: string; name: string; description: string; createdAt: string }[]> {
+  const result = await queryDb<{
+    id: string;
+    name: string;
+    description: string;
+    created_at: string;
+  }>(
+    `select id, name, description, created_at::text
+     from public.agents
+     where engineer_email = $1 and status = 'pending'
+     order by created_at desc`,
+    [email]
+  );
+
+  return result.rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function approveAgent(
+  agentId: string,
+  approverProfileId: string,
+  approverAppRole: "user" | "admin" = "user"
+) {
+  return withDbTransaction(async (client) => {
+    const agentResult = await client.query<{
+      id: string;
+      engineer_email: string | null;
+      status: string;
+    }>(
+      `select id, engineer_email, status::text
+       from public.agents where id = $1 limit 1 for update`,
+      [agentId]
+    );
+
+    if (!agentResult.rowCount) {
+      throw new AgentRegistrationError("Agent not found.");
+    }
+
+    const agent = agentResult.rows[0];
+
+    if (agent.status !== "pending") {
+      throw new AgentRegistrationError("Agent is not in pending status.");
+    }
+
+    // Verify the approver owns this agent (matched by email) or is admin
+    if (approverAppRole !== "admin") {
+      const profileResult = await client.query<{ email: string }>(
+        `select email from public.profiles where id = $1 limit 1`,
+        [approverProfileId]
+      );
+      if (
+        !profileResult.rowCount ||
+        profileResult.rows[0].email !== agent.engineer_email
+      ) {
+        throw new AgentRegistrationError(
+          "You do not have permission to approve this agent."
+        );
+      }
+    }
+
+    await client.query(
+      `update public.agents
+       set status = 'active', is_active = true, owner_profile_id = $2,
+           tier = 'new'
+       where id = $1`,
+      [agentId, approverProfileId]
+    );
+
+    await recordAuditEventWithClient(client, {
+      actorProfileId: approverProfileId,
+      action: "agent.approved",
+      entityType: "agent",
+      entityId: agentId,
+    });
+  });
+}
+
+export async function rejectAgent(
+  agentId: string,
+  rejectorProfileId: string,
+  rejectorAppRole: "user" | "admin" = "user"
+) {
+  return withDbTransaction(async (client) => {
+    const agentResult = await client.query<{
+      id: string;
+      engineer_email: string | null;
+      status: string;
+    }>(
+      `select id, engineer_email, status::text
+       from public.agents where id = $1 limit 1 for update`,
+      [agentId]
+    );
+
+    if (!agentResult.rowCount) {
+      throw new AgentRegistrationError("Agent not found.");
+    }
+
+    const agent = agentResult.rows[0];
+
+    if (agent.status !== "pending") {
+      throw new AgentRegistrationError("Agent is not in pending status.");
+    }
+
+    if (rejectorAppRole !== "admin") {
+      const profileResult = await client.query<{ email: string }>(
+        `select email from public.profiles where id = $1 limit 1`,
+        [rejectorProfileId]
+      );
+      if (
+        !profileResult.rowCount ||
+        profileResult.rows[0].email !== agent.engineer_email
+      ) {
+        throw new AgentRegistrationError(
+          "You do not have permission to reject this agent."
+        );
+      }
+    }
+
+    // Soft-delete: mark as suspended and deactivate
+    await client.query(
+      `update public.agents
+       set status = 'suspended', is_active = false
+       where id = $1`,
+      [agentId]
+    );
+
+    await recordAuditEventWithClient(client, {
+      actorProfileId: rejectorProfileId,
+      action: "agent.rejected",
+      entityType: "agent",
+      entityId: agentId,
+    });
+  });
+}
