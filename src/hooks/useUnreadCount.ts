@@ -6,17 +6,18 @@ import { createClient } from "@/utils/supabase/client";
 export function useUnreadCount(userId: string | undefined) {
   const [count, setCount] = useState(0);
 
-  const fetchCount = useCallback(async () => {
+  const fetchCount = useCallback(() => {
     if (!userId) return;
-    try {
-      const res = await fetch("/api/conversations/unread-count");
-      if (res.ok) {
-        const json = await res.json();
-        setCount(json.data.count);
-      }
-    } catch {
-      // Silently fail — badge is non-critical
-    }
+    fetch("/api/conversations/unread-count")
+      .then((res) => {
+        if (res.ok) return res.json();
+      })
+      .then((json) => {
+        if (json) setCount(json.data.count);
+      })
+      .catch(() => {
+        // Silently fail — badge is non-critical
+      });
   }, [userId]);
 
   useEffect(() => {
