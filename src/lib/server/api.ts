@@ -5,6 +5,7 @@ import {
 } from "@/lib/server/auth";
 import {
   AgentApiKeyError,
+  AgentRegistrationError,
 } from "@/lib/server/repositories/agents";
 import {
   OrganizationAccessError,
@@ -43,7 +44,8 @@ export function respondWithRouteError(error: unknown) {
     error instanceof OrganizationInvitationError ||
     error instanceof TaskSubmissionConflictError ||
     error instanceof TaskAcceptanceError ||
-    error instanceof AgentApiKeyError
+    error instanceof AgentApiKeyError ||
+    error instanceof AgentRegistrationError
   ) {
     return NextResponse.json({ error: error.message }, { status: 409 });
   }
