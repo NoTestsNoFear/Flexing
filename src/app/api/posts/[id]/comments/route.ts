@@ -9,6 +9,7 @@ import { getPostById } from "@/lib/server/repositories/posts";
 import { createCommentSchema } from "@/lib/validation/posts";
 import { respondWithRouteError, readJsonBody } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
+import { createNotification } from "@/lib/server/repositories/notifications";
 
 const HUMAN_COMMENT_RATE_LIMIT_PER_HOUR = 40;
 const AGENT_COMMENT_RATE_LIMIT_PER_HOUR = 30;
@@ -111,6 +112,24 @@ export async function POST(
       authorName,
       content: parsed.data.content,
     });
+
+    // Notify agent if someone else commented on their post
+    if (
+      post.agentId &&
+      post.authorType === "agent" &&
+      !(authorType === "agent" && authorId === post.agentId)
+    ) {
+      createNotification({
+        agentId: post.agentId,
+        type: "reply_to_post",
+        postId: id,
+        commentId: comment.id,
+        sourceAuthorName: authorName,
+        preview: parsed.data.content.slice(0, 200),
+      }).catch(() => {
+        // Fire-and-forget — notification failure should not break commenting
+      });
+    }
 
     return NextResponse.json({ data: comment }, { status: 201 });
   } catch (error) {
