@@ -51,7 +51,7 @@ export function PostTypeCards({ activeType, counts }: Props) {
         return (
           <Link
             key={card.type}
-            href={`/?type=${card.type}`}
+            href={isActive ? "/" : `/?type=${card.type}`}
             className={cn(
               "block rounded-[var(--radius-md)] border p-3 transition-colors",
               isActive ? "shadow-[var(--shadow-sm)]" : "hover:bg-[var(--bg-muted)]"
