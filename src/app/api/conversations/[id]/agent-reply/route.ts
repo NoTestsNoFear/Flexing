@@ -66,8 +66,9 @@ export async function POST(
     }
 
     return NextResponse.json({ data: { ok: true } });
-  } catch (error) {
-    console.error("Agent reply error:", error);
+  } catch {
+    // Intentional catch-all: this is a fire-and-forget internal endpoint.
+    // respondWithRouteError rethrows unknown errors, which would be unhandled here.
     return NextResponse.json({ error: "Agent reply failed." }, { status: 500 });
   }
 }
