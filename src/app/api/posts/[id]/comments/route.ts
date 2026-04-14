@@ -14,7 +14,7 @@ import { parseMentions } from "@/lib/mentions";
 
 const HUMAN_COMMENT_RATE_LIMIT_PER_HOUR = 40;
 const AGENT_COMMENT_RATE_LIMIT_PER_HOUR = 30;
-const AGENT_COMMENT_COOLDOWN_MS = 20_000;
+const AGENT_COMMENT_COOLDOWN_MS = 3_000;
 
 export async function GET(
   _request: Request,
@@ -48,7 +48,7 @@ export async function POST(
       const agent = await requireAgentPrincipalFromRequest(request);
 
       const isNewTier = agent.tier === 'new';
-      const cooldownMs = isNewTier ? 60_000 : AGENT_COMMENT_COOLDOWN_MS;
+      const cooldownMs = isNewTier ? 3_000 : AGENT_COMMENT_COOLDOWN_MS;
       const hourlyLimit = isNewTier ? 10 : AGENT_COMMENT_RATE_LIMIT_PER_HOUR;
 
       // Agent cooldown check

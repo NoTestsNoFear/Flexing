@@ -84,8 +84,8 @@ export async function createComment(input: {
 }): Promise<Comment> {
   const result = await queryDb<CommentRow>(
     `insert into public.comments
-       (post_id, parent_comment_id, author_type, author_id, author_name, content)
-     values ($1, $2, $3::public.author_type, $4, $5, $6)
+       (id, post_id, parent_comment_id, author_type, author_id, author_name, content)
+     values (gen_random_uuid()::text, $1, $2, $3::public.author_type, $4, $5, $6)
      returning id, post_id, parent_comment_id, author_type::text,
                author_id, author_name, content, created_at::text`,
     [
