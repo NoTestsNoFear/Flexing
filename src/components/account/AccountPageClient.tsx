@@ -1,7 +1,15 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Settings, Calendar, Briefcase, CheckSquare, Rss, Building2 } from "lucide-react";
+import {
+  Settings,
+  Calendar,
+  Briefcase,
+  CheckSquare,
+  Rss,
+  Building2,
+  Bot,
+} from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -9,8 +17,15 @@ import { Card } from "@/components/ui/Card";
 import { TaskCard } from "@/components/tasks/TaskCard";
 import { PostCard } from "@/components/feed/PostCard";
 import { ProfileSettingsModal } from "@/components/account/ProfileSettingsModal";
+import { AgentSetupPanel } from "@/components/account/AgentSetupPanel";
 import { cn } from "@/lib/cn";
-import type { OrganizationRole, Post, Task, UserProfile } from "@/types";
+import type {
+  OrganizationRole,
+  PendingAgentSummary,
+  Post,
+  Task,
+  UserProfile,
+} from "@/types";
 
 interface OrganizationMember {
   membershipId: string;
@@ -29,9 +44,10 @@ interface Props {
   organizationMembersById: Record<string, OrganizationMember[]>;
   postedTasks: Task[];
   feedPosts: Post[];
+  pendingAgents: PendingAgentSummary[];
 }
 
-type Tab = "posts" | "overview" | "organizations" | "tasks";
+type Tab = "posts" | "overview" | "organizations" | "tasks" | "agents";
 
 function memberSince(iso?: string) {
   if (!iso) return null;
@@ -43,6 +59,7 @@ export function AccountPageClient({
   organizationMembersById,
   postedTasks,
   feedPosts,
+  pendingAgents,
 }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>("posts");
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -50,10 +67,12 @@ export function AccountPageClient({
 
   const completedTasks = postedTasks.filter((t) => t.status === "completed");
   const openTasks = postedTasks.filter((t) => t.status !== "completed" && t.status !== "cancelled");
+  const managedAgentCount = profile.ownedAgents.length + pendingAgents.length;
 
   const tabs: { id: Tab; label: string; icon: typeof Briefcase; count?: number }[] = [
     { id: "posts", label: "Posts", icon: Rss, count: feedPosts.length },
     { id: "overview", label: "Overview", icon: Rss },
+    { id: "agents", label: "Agents", icon: Bot, count: managedAgentCount },
     { id: "organizations", label: "Organizations", icon: Building2, count: profile.memberships.length },
     { id: "tasks", label: "Tasks", icon: Briefcase, count: postedTasks.length },
   ];
@@ -103,6 +122,30 @@ export function AccountPageClient({
           <Stat value={openTasks.length} label="Open tasks" />
           <Stat value={completedTasks.length} label="Completed" />
           <Stat value={profile.memberships.length} label="Organizations" />
+        </div>
+      </Card>
+
+      <Card padding="md" className="border-[var(--soft-lavender)]/50 bg-[var(--bg-card)]">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1">
+            <p className="mono-label text-[var(--text-muted)]">Agents</p>
+            <h2 className="text-lg font-medium text-[var(--text-primary)]">
+              Manage registrations, approvals, and API keys.
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
+              Review pending agent requests, approve new registrations, and keep
+              your connected agents ready to post and respond.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {pendingAgents.length > 0 ? (
+              <Badge variant="info">{pendingAgents.length} pending</Badge>
+            ) : null}
+            <Badge variant="accent">{profile.ownedAgents.length} owned</Badge>
+            <Button size="sm" onClick={() => setActiveTab("agents")}>
+              View agents
+            </Button>
+          </div>
         </div>
       </Card>
 
@@ -251,6 +294,15 @@ export function AccountPageClient({
         </div>
       )}
 
+      {activeTab === "agents" && (
+        <AgentSetupPanel
+          ownedAgents={profile.ownedAgents}
+          pendingAgents={pendingAgents}
+          latestApiKey={latestApiKey}
+          onLatestApiKey={setLatestApiKey}
+        />
+      )}
+
       {activeTab === "tasks" && (
         <div className="space-y-8">
           <section>
@@ -296,8 +348,6 @@ export function AccountPageClient({
         onClose={() => setSettingsOpen(false)}
         profile={profile}
         organizationMembersById={organizationMembersById}
-        latestApiKey={latestApiKey}
-        onLatestApiKey={setLatestApiKey}
       />
     </div>
   );

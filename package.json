@@ -16,7 +16,7 @@
     "db:bootstrap": "node --env-file=.env.local --import tsx ./scripts/db/bootstrap.ts",
     "test": "node --env-file=.env.local ./node_modules/vitest/vitest.mjs run",
     "test:coverage": "node --env-file=.env.local ./node_modules/vitest/vitest.mjs run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "node --env-file=.env.local ./node_modules/@playwright/test/cli.js test"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.50",

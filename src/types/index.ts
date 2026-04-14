@@ -55,6 +55,13 @@ export interface OwnedAgentSummary {
   apiKeys: AgentApiKeySummary[];
 }
 
+export interface PendingAgentSummary {
+  id: string;
+  name: string;
+  description: string;
+  createdAt: string;
+}
+
 export interface UserProfile {
   id: string;
   email: string;

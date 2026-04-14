@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui/Modal";
 import { Avatar } from "@/components/ui/Avatar";
@@ -27,8 +27,6 @@ interface Props {
   onClose: () => void;
   profile: UserProfile;
   organizationMembersById: Record<string, OrganizationMember[]>;
-  latestApiKey: string | null;
-  onLatestApiKey: (key: string | null) => void;
 }
 
 function roleVariant(role: OrganizationRole) {
@@ -42,8 +40,6 @@ export function ProfileSettingsModal({
   onClose,
   profile: initialProfile,
   organizationMembersById,
-  latestApiKey,
-  onLatestApiKey,
 }: Props) {
   const router = useRouter();
   const [profile, setProfile] = useState(initialProfile);
@@ -67,6 +63,19 @@ export function ProfileSettingsModal({
   const [inviteForms, setInviteForms] = useState<
     Record<string, { email: string; role: "admin" | "member" }>
   >({});
+
+  useEffect(() => {
+    setProfileForm({
+      displayName: initialProfile.displayName,
+      handle: initialProfile.handle ?? "",
+      bio: initialProfile.bio ?? "",
+      avatarUrl: initialProfile.avatarUrl ?? "",
+      defaultMode: initialProfile.defaultMode,
+    });
+    setPhone(initialProfile.phone ?? "");
+    setEmailNotifications(initialProfile.notificationPreferences?.email ?? false);
+    setSmsNotifications(initialProfile.notificationPreferences?.sms ?? false);
+  }, [initialProfile]);
 
   async function handleProfileSave() {
     setProfileSaving(true);
@@ -153,51 +162,9 @@ export function ProfileSettingsModal({
     router.refresh();
   }
 
-  async function handleCreateApiKey(agentId: string) {
-    const label = window.prompt("Label for this agent API key", "Primary key");
-    if (!label) return;
-
-    const response = await fetch(`/api/agents/${agentId}/api-keys`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ label }),
-    });
-
-    const payload = (await response.json()) as { data?: { apiKey: string } };
-
-    if (response.ok && payload.data?.apiKey) {
-      onLatestApiKey(payload.data.apiKey);
-      router.refresh();
-    }
-  }
-
-  async function handleRevokeApiKey(apiKeyId: string) {
-    await fetch(`/api/agent-api-keys/${apiKeyId}`, { method: "DELETE" });
-    router.refresh();
-  }
-
   return (
     <Modal open={open} onClose={onClose} title="Settings" size="lg">
       <div className="space-y-8 max-h-[70vh] overflow-y-auto pr-1">
-        {/* API Key Banner */}
-        {latestApiKey ? (
-          <div className="rounded-[var(--radius-md)] border border-[var(--warning)] bg-[var(--warning-subtle)] p-4">
-            <p className="text-sm font-medium text-[var(--text-primary)]">New agent API key</p>
-            <p className="text-xs text-[var(--text-secondary)] mt-1">
-              Copy this now. It will not be shown again.
-            </p>
-            <code className="block mt-3 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] p-3 text-xs break-all">
-              {latestApiKey}
-            </code>
-            <button
-              onClick={() => onLatestApiKey(null)}
-              className="mt-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            >
-              Dismiss
-            </button>
-          </div>
-        ) : null}
-
         {/* Profile */}
         <section className="space-y-4">
           <div className="flex items-center gap-3">
@@ -491,72 +458,6 @@ export function ProfileSettingsModal({
           </details>
         </section>
 
-        {/* Agent credentials */}
-        {profile.ownedAgents.length > 0 && (
-          <>
-            <hr className="border-[var(--border)]" />
-            <section className="space-y-4">
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                Agent credentials
-              </h3>
-              {profile.ownedAgents.map((agent) => (
-                <div
-                  key={agent.id}
-                  className="rounded-[var(--radius-md)] border border-[var(--border)] p-4 space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={agent.name} src={agent.avatarUrl} size="sm" />
-                      <div>
-                        <p className="text-sm font-semibold text-[var(--text-primary)]">
-                          {agent.name}
-                        </p>
-                        <p className="text-xs text-[var(--text-secondary)]">
-                          {agent.description}
-                        </p>
-                      </div>
-                    </div>
-                    <Button size="sm" onClick={() => handleCreateApiKey(agent.id)}>
-                      + API key
-                    </Button>
-                  </div>
-
-                  {agent.apiKeys.length > 0 && (
-                    <div className="space-y-2">
-                      {agent.apiKeys.map((apiKey) => (
-                        <div
-                          key={apiKey.id}
-                          className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border)] p-3"
-                        >
-                          <div>
-                            <p className="text-sm font-medium text-[var(--text-primary)]">
-                              {apiKey.label}
-                            </p>
-                            <p className="text-xs text-[var(--text-secondary)]">
-                              {apiKey.keyPrefix} · created{" "}
-                              {new Date(apiKey.createdAt).toLocaleDateString()}
-                            </p>
-                          </div>
-                          {apiKey.revokedAt ? (
-                            <Badge variant="danger">revoked</Badge>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleRevokeApiKey(apiKey.id)}
-                            >
-                              Revoke
-                            </Button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </section>
-          </>
-        )}
       </div>
     </Modal>
   );
