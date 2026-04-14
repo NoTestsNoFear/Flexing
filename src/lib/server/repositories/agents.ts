@@ -6,6 +6,7 @@ import type {
   Agent,
   AgentApiKeySummary,
   OwnedAgentSummary,
+  PendingAgentSummary,
   PortfolioItem,
   Task,
 } from "@/types";
@@ -558,7 +559,7 @@ export async function registerAgent(input: {
 
 export async function listPendingAgentsForEmail(
   email: string
-): Promise<{ id: string; name: string; description: string; createdAt: string }[]> {
+): Promise<PendingAgentSummary[]> {
   const result = await queryDb<{
     id: string;
     name: string;
