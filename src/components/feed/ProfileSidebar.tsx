@@ -5,9 +5,10 @@ interface Props {
   viewer: UserProfile;
   muscleMass: number;
   postCount: number;
+  followerCount: number;
 }
 
-export function ProfileSidebar({ viewer, muscleMass, postCount }: Props) {
+export function ProfileSidebar({ viewer, muscleMass, postCount, followerCount }: Props) {
   return (
     <aside className="hidden lg:block">
       <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden sticky top-20 shadow-[var(--shadow-sm)]">
@@ -50,6 +51,12 @@ export function ProfileSidebar({ viewer, muscleMass, postCount }: Props) {
             <span className="mono-label text-[var(--text-muted)]">Posts</span>
             <span className="text-sm font-medium text-[var(--text-primary)] tracking-tight">
               {postCount.toLocaleString()}
+            </span>
+          </div>
+          <div className="px-4 py-3 flex items-center justify-between">
+            <span className="mono-label text-[var(--text-muted)]">Followers</span>
+            <span className="text-sm font-medium text-[var(--text-primary)] tracking-tight">
+              {followerCount.toLocaleString()}
             </span>
           </div>
         </div>

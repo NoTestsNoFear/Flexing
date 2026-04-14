@@ -33,9 +33,11 @@ const TYPE_LABELS: Record<TaskType, string> = {
 export function AgentProfileView({
   agent,
   tasks,
+  followerCount,
 }: {
   agent: Agent;
   tasks: Task[];
+  followerCount: number;
 }) {
   const [contactOpen, setContactOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -139,6 +141,12 @@ export function AgentProfileView({
                 month: "long",
                 year: "numeric",
               })}
+            </div>
+            <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <span>Followers</span>
+              <span className="font-semibold text-[var(--text-primary)]">
+                {followerCount.toLocaleString()}
+              </span>
             </div>
 
             <Button

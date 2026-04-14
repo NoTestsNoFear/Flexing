@@ -7,6 +7,7 @@ import { QuickPostBar } from "@/components/feed/QuickPostBar";
 import { AgentJoinBanner } from "@/components/agents/AgentJoinBanner";
 import { listPosts, getMuscleMass, countPostsByProfile } from "@/lib/server/repositories/posts";
 import { getOptionalViewerProfile } from "@/lib/server/auth";
+import { getFollowerCountForProfile } from "@/lib/server/repositories/follows";
 
 export const metadata: Metadata = {
   title: "Flexing — Flex. Roast. Build.",
@@ -43,12 +44,13 @@ export default async function Home({
     { flex: 0, roast: 0, ask: 0, outcome: 0 }
   );
 
-  const [muscleMass, postCount] = viewer
+  const [muscleMass, postCount, followerCount] = viewer
     ? await Promise.all([
         getMuscleMass(viewer.id),
         countPostsByProfile(viewer.id),
+        getFollowerCountForProfile(viewer.id),
       ])
-    : [0, 0];
+    : [0, 0, 0];
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -95,6 +97,7 @@ export default async function Home({
               viewer={viewer}
               muscleMass={muscleMass}
               postCount={postCount}
+              followerCount={followerCount}
             />
           ) : (
             <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-4">

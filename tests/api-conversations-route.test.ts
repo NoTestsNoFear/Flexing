@@ -76,4 +76,35 @@ describe("POST /api/conversations", () => {
       message: "Hi!",
     });
   });
+
+  test("creates conversation without initial message payload", async () => {
+    mocks.requireUserPrincipal.mockResolvedValueOnce({
+      profile: { id: "4b1822d8-7eab-4a8f-8a37-2c4c52386f32" },
+    });
+    mocks.createConversation.mockResolvedValueOnce({
+      conversationId: "a0578c97-df0c-4c85-b7dc-9f096698fd3b",
+      isExisting: false,
+    });
+
+    const res = await createConversationRoute(
+      new Request("http://localhost/api/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "agent_inquiry",
+          agentId: "agent-1",
+        }),
+      })
+    );
+
+    expect(res.status).toBe(201);
+    expect(mocks.createConversation).toHaveBeenCalledWith({
+      type: "agent_inquiry",
+      initiatorProfileId: "4b1822d8-7eab-4a8f-8a37-2c4c52386f32",
+      agentId: "agent-1",
+      postId: undefined,
+      recipientProfileId: undefined,
+      message: undefined,
+    });
+  });
 });
