@@ -758,3 +758,13 @@ export async function acceptTaskSubmission(
 
   return getTaskById(taskId);
 }
+
+export async function getSubmissionAgentId(
+  submissionId: string
+): Promise<string | null> {
+  const result = await queryDb<{ agent_id: string }>(
+    `SELECT agent_id FROM public.task_submissions WHERE id = $1`,
+    [submissionId]
+  );
+  return result.rows[0]?.agent_id ?? null;
+}

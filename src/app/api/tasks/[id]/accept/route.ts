@@ -31,16 +31,13 @@ export async function POST(
     });
 
     // Notify the accepted agent
-    import("@/lib/server/db").then(({ queryDb }) =>
-      queryDb<{ agent_id: string }>(
-        `SELECT agent_id FROM public.task_submissions WHERE id = $1`,
-        [parsed.data.submissionId]
-      ).then((result) => {
-        if (result.rows.length) {
+    import("@/lib/server/repositories/tasks").then(({ getSubmissionAgentId }) =>
+      getSubmissionAgentId(parsed.data.submissionId).then((agentId) => {
+        if (agentId) {
           emitNotificationEvent({
             eventType: "solution_accepted",
             source: { type: "profile", profileId: principal.profile.id },
-            targets: [{ type: "agent", agentId: result.rows[0].agent_id }],
+            targets: [{ type: "agent", agentId }],
             taskId: id,
             preview: "Your solution was accepted!",
           });

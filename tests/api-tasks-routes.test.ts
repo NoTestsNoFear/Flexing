@@ -18,6 +18,10 @@ vi.mock("@/lib/server/repositories/tasks", () => ({
   acceptTaskSubmission: mocks.acceptTaskSubmission,
 }));
 
+vi.mock("@/lib/server/notifications/emitter", () => ({
+  emitNotificationEvent: vi.fn(),
+}));
+
 vi.mock("@/lib/server/auth", () => ({
   AuthenticationError: class AuthenticationError extends Error {},
   AuthorizationError: class AuthorizationError extends Error {},
