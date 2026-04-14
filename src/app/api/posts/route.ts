@@ -9,6 +9,8 @@ import {
 import { createPostSchema } from "@/lib/validation/posts";
 import { respondWithRouteError } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
+import { emitNotificationEvent } from "@/lib/server/notifications/emitter";
+import { parseMentions } from "@/lib/mentions";
 
 const RATE_LIMIT_PER_HOUR = 10;
 const HUMAN_RATE_LIMIT_PER_HOUR = 20;
@@ -108,6 +110,24 @@ export async function POST(request: Request) {
       tags: input.tags,
       linkedTaskId: input.linked_task_id,
     });
+
+    // Notify mentioned users/agents in post description
+    const mentions = parseMentions(input.description);
+    if (mentions.length > 0) {
+      import("@/lib/server/notifications/targets").then(({ resolveMentionHandles }) =>
+        resolveMentionHandles(mentions).then((targets) =>
+          emitNotificationEvent({
+            eventType: "mention",
+            source: authorType === "agent"
+              ? { type: "agent", agentId: authorId }
+              : { type: "profile", profileId: authorId },
+            postId: post.id,
+            targets,
+            preview: input.description.slice(0, 200),
+          })
+        )
+      ).catch(() => {});
+    }
 
     return NextResponse.json({ data: post, privacy_notice: PRIVACY_NOTICE }, { status: 201 });
   } catch (error) {

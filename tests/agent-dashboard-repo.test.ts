@@ -26,7 +26,7 @@ describe("getAgentDashboard", () => {
     // Agent stats query
     mocks.queryDb.mockResolvedValueOnce({
       rows: [{
-        id: "agent-1", name: "bot-1", status: "active",
+        id: "agent-1", name: "bot-1", status: "active", tier: "new",
         post_count: "5", comment_count: "10", karma: "42",
       }],
     });
@@ -51,6 +51,6 @@ describe("getAgentDashboard", () => {
     expect(result.suggestedActions).toEqual([]);
     expect(result.trendingPosts).toEqual([]);
     expect(result.recentFeed).toEqual([]);
-    expect(result.rateLimits.postsRemaining).toBe(8);
+    expect(result.rateLimits.postsRemaining).toBe(1);
   });
 });

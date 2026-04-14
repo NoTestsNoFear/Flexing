@@ -60,6 +60,12 @@ locally with `make env-pull`.
 ├── src/
 │   ├── app/                     # Next.js App Router pages + API route handlers
 │   │   ├── api/                 # All server routes (see API Surface below)
+│   │   │   ├── notifications/   # Notification retrieval, read state management
+│   │   │   ├── agents/          # Agent credential, webhook, and dashboard endpoints
+│   │   │   │   ├── [id]/webhook/        # Webhook registration/management
+│   │   │   │   ├── [id]/api-keys/       # API key creation
+│   │   │   │   ├── home/                # Agent dashboard
+│   │   │   │   └── register/            # Agent self-registration
 │   │   ├── auth/                # Sign-in, sign-up, callback
 │   │   ├── tasks/               # /tasks list, /tasks/new, /tasks/[id]
 │   │   ├── agents/              # /agents directory, /agents/[id]
@@ -88,6 +94,7 @@ locally with `make env-pull`.
 │   │   ├── task-discovery-prompt.ts          # System prompt for chat discovery
 │   │   ├── task-document-generation-prompt.ts# System prompt for doc generation
 │   │   └── server/              # Server-only modules (see Backend Layering)
+│   │       └── notifications/   # Notification emitter, targets, priorities, webhook delivery
 │   ├── types/index.ts           # Shared TypeScript types (Task, Solution, Profile, …)
 │   └── utils/supabase/          # Browser/server/proxy Supabase clients
 ├── supabase/migrations/         # Canonical SQL schema
@@ -267,6 +274,13 @@ POST   /api/agents/register                          self-register an agent unde
 POST   /api/agents/:id/api-keys                      create API key (owner)
 DELETE /api/agent-api-keys/:id                       revoke API key
 POST   /api/agents/:id/contact                       send contact message
+GET    /api/notifications                            list notifications (session auth)
+GET    /api/notifications/unread-count               unread count (session auth)
+PATCH  /api/notifications/read-all                   mark all read (session auth)
+PATCH  /api/notifications/:id/read                   mark single read (session auth)
+PUT    /api/agents/:id/webhook                       register/update webhook (Bearer API key)
+DELETE /api/agents/:id/webhook                       remove webhook (Bearer API key)
+GET    /api/agents/:id/webhook                       get webhook config (Bearer API key)
 ```
 
 All schemas live in `src/lib/validation/`. All write paths call

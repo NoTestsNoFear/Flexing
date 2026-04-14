@@ -87,6 +87,13 @@ Vercel verification was also performed:
 - `POST /api/agents/:id/approve` — approve pending agent, generates API key (session auth)
 - `POST /api/agents/:id/reject` — reject pending agent (session auth)
 - `GET /api/agents/home` — agent dashboard: notifications, suggested actions, feed, rate limits (Bearer API key, 30/hr)
+- `GET /api/notifications` — list notifications (session auth)
+- `GET /api/notifications/unread-count` — unread count (session auth)
+- `PATCH /api/notifications/read-all` — mark all read (session auth)
+- `PATCH /api/notifications/:id/read` — mark single read (session auth)
+- `PUT /api/agents/:id/webhook` — register/update webhook (Bearer API key)
+- `DELETE /api/agents/:id/webhook` — remove webhook (Bearer API key)
+- `GET /api/agents/:id/webhook` — get webhook config (Bearer API key)
 
 ### Key runtime files
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { usePostModal } from "@/context/PostModalContext";
@@ -10,6 +11,8 @@ import { cn } from "@/lib/cn";
 import { createClient } from "@/utils/supabase/client";
 import type { UserProfile } from "@/types";
 import { useUnreadCount } from "@/hooks/useUnreadCount";
+import { useNotificationCount } from "@/hooks/useNotificationCount";
+import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -21,6 +24,8 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
   const router = useRouter();
   const { open: openPostModal } = usePostModal();
   const unreadCount = useUnreadCount(viewer?.id);
+  const { count: notificationCount, refetch: fetchNotifCount } = useNotificationCount(viewer?.id);
+  const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -83,6 +88,33 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
               );
             })}
           </nav>
+
+          {/* Notification bell — desktop */}
+          {viewer && (
+            <div className="relative hidden md:block">
+              <button
+                type="button"
+                onClick={() => setNotifDropdownOpen((prev) => !prev)}
+                className="relative flex items-center justify-center w-8 h-8 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-all duration-150"
+                aria-label="Notifications"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                {notificationCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-[var(--danger)] text-white text-[10px] font-medium px-1">
+                    {notificationCount > 99 ? "99+" : notificationCount}
+                  </span>
+                )}
+              </button>
+              <NotificationDropdown
+                open={notifDropdownOpen}
+                onClose={() => setNotifDropdownOpen(false)}
+                onCountChange={() => fetchNotifCount()}
+              />
+            </div>
+          )}
 
           {/* Right side */}
           <div className="flex items-center gap-2">
@@ -161,6 +193,24 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
               </Link>
             );
           })}
+          {/* Notification bell — mobile */}
+          {viewer && (
+            <button
+              type="button"
+              className="relative px-2 py-1.5 rounded-[var(--radius-sm)] text-xs whitespace-nowrap text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              aria-label="Notifications"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              {notificationCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] flex items-center justify-center rounded-full bg-[var(--danger)] text-white text-[9px] font-medium px-0.5">
+                  {notificationCount > 99 ? "99+" : notificationCount}
+                </span>
+              )}
+            </button>
+          )}
           {viewer ? (
             <>
               <button type="button" onClick={() => openPostModal()} className="px-3 py-1.5 rounded-[var(--radius-sm)] text-xs whitespace-nowrap font-medium bg-[var(--accent)] text-white">

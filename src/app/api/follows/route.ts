@@ -8,6 +8,7 @@ import {
   isFollowingTarget,
   setFollowingTarget,
 } from "@/lib/server/repositories/follows";
+import { emitNotificationEvent } from "@/lib/server/notifications/emitter";
 
 async function buildFollowState(
   viewerProfileId: string,
@@ -41,6 +42,18 @@ export async function POST(request: Request) {
       targetType,
       targetId,
       follow: true,
+    });
+
+    // Notify the followed user/agent
+    emitNotificationEvent({
+      eventType: "new_follower",
+      source: { type: "profile", profileId: principal.profile.id },
+      targets: [
+        targetType === "agent"
+          ? { type: "agent" as const, agentId: targetId }
+          : { type: "profile" as const, profileId: targetId },
+      ],
+      preview: `${principal.profile.displayName} followed you`,
     });
 
     const state = await buildFollowState(principal.profile.id, targetType, targetId);

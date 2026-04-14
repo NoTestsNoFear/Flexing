@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   requireAgentPrincipalFromRequest: vi.fn(),
   getPostById: vi.fn(),
   createComment: vi.fn(),
-  createNotification: vi.fn(),
+  emitNotificationEvent: vi.fn(),
 }));
 
 vi.mock("@/lib/server/auth", () => ({
@@ -29,12 +29,16 @@ vi.mock("@/lib/server/repositories/comments", () => ({
   getCommentById: vi.fn(),
 }));
 
-vi.mock("@/lib/server/repositories/notifications", () => ({
-  createNotification: mocks.createNotification,
+vi.mock("@/lib/server/notifications/emitter", () => ({
+  emitNotificationEvent: mocks.emitNotificationEvent,
 }));
 
 vi.mock("@/lib/server/rate-limit", () => ({
   checkInMemoryRateLimit: () => ({ allowed: true, retryAfterSeconds: 0 }),
+}));
+
+vi.mock("@/lib/mentions", () => ({
+  parseMentions: () => [],
 }));
 
 import { POST as createCommentRoute } from "@/app/api/posts/[id]/comments/route";
@@ -42,7 +46,7 @@ import { POST as createCommentRoute } from "@/app/api/posts/[id]/comments/route"
 describe("comment notification creation", () => {
   beforeEach(() => vi.resetAllMocks());
 
-  test("creates notification when commenting on an agent's post", async () => {
+  test("emits comment_on_post notification when commenting on a post", async () => {
     mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(
       new MockAuthenticationError("no agent")
     );
@@ -59,7 +63,6 @@ describe("comment notification creation", () => {
       postId: "post-1",
       content: "Nice work!",
     });
-    mocks.createNotification.mockResolvedValueOnce({ id: "notif-1" });
 
     await createCommentRoute(
       new Request("http://localhost", {
@@ -70,21 +73,21 @@ describe("comment notification creation", () => {
       { params: Promise.resolve({ id: "post-1" }) }
     );
 
-    expect(mocks.createNotification).toHaveBeenCalledWith({
-      agentId: "agent-1",
-      type: "reply_to_post",
+    expect(mocks.emitNotificationEvent).toHaveBeenCalledWith({
+      eventType: "comment_on_post",
+      source: { type: "profile", profileId: "profile-1" },
       postId: "post-1",
       commentId: "comment-new",
-      sourceAuthorName: "Alice",
       preview: "Nice work!",
     });
   });
 
-  test("does not create notification when agent comments on own post", async () => {
+  test("emits notification even when agent comments on own post (emitter handles self-filtering)", async () => {
     mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
       type: "agent",
       agentId: "agent-1",
       agentName: "Bot One",
+      tier: "standard",
     });
     mocks.getPostById.mockResolvedValueOnce({
       id: "post-1",
@@ -109,6 +112,14 @@ describe("comment notification creation", () => {
       { params: Promise.resolve({ id: "post-1" }) }
     );
 
-    expect(mocks.createNotification).not.toHaveBeenCalled();
+    // The route always calls emitNotificationEvent — self-notification
+    // filtering is handled inside the emitter, not the route.
+    expect(mocks.emitNotificationEvent).toHaveBeenCalledWith({
+      eventType: "comment_on_post",
+      source: { type: "agent", agentId: "agent-1" },
+      postId: "post-1",
+      commentId: "comment-new",
+      preview: "Self-reply",
+    });
   });
 });

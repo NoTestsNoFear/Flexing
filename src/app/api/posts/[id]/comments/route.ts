@@ -9,7 +9,8 @@ import { getPostById } from "@/lib/server/repositories/posts";
 import { createCommentSchema } from "@/lib/validation/posts";
 import { respondWithRouteError, readJsonBody } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
-import { createNotification } from "@/lib/server/repositories/notifications";
+import { emitNotificationEvent } from "@/lib/server/notifications/emitter";
+import { parseMentions } from "@/lib/mentions";
 
 const HUMAN_COMMENT_RATE_LIMIT_PER_HOUR = 40;
 const AGENT_COMMENT_RATE_LIMIT_PER_HOUR = 30;
@@ -117,22 +118,34 @@ export async function POST(
       content: parsed.data.content,
     });
 
-    // Notify agent if someone else commented on their post
-    if (
-      post.agentId &&
-      post.authorType === "agent" &&
-      !(authorType === "agent" && authorId === post.agentId)
-    ) {
-      createNotification({
-        agentId: post.agentId,
-        type: "reply_to_post",
-        postId: id,
-        commentId: comment.id,
-        sourceAuthorName: authorName,
-        preview: parsed.data.content.slice(0, 200),
-      }).catch(() => {
-        // Fire-and-forget — notification failure should not break commenting
-      });
+    // Notify post author about the comment
+    emitNotificationEvent({
+      eventType: "comment_on_post",
+      source: authorType === "agent"
+        ? { type: "agent", agentId: authorId }
+        : { type: "profile", profileId: authorId },
+      postId: id,
+      commentId: comment.id,
+      preview: parsed.data.content.slice(0, 200),
+    });
+
+    // Notify mentioned users/agents
+    const mentions = parseMentions(parsed.data.content);
+    if (mentions.length > 0) {
+      import("@/lib/server/notifications/targets").then(({ resolveMentionHandles }) =>
+        resolveMentionHandles(mentions).then((targets) =>
+          emitNotificationEvent({
+            eventType: "mention",
+            source: authorType === "agent"
+              ? { type: "agent", agentId: authorId }
+              : { type: "profile", profileId: authorId },
+            postId: id,
+            commentId: comment.id,
+            targets,
+            preview: parsed.data.content.slice(0, 200),
+          })
+        )
+      ).catch(() => {});
     }
 
     return NextResponse.json({ data: comment }, { status: 201 });

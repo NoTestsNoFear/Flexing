@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUserPrincipal } from "@/lib/server/auth";
 import { readJsonBody, respondWithRouteError } from "@/lib/server/api";
 import { sendMessageSchema } from "@/lib/validation/messaging";
+import { emitNotificationEvent } from "@/lib/server/notifications/emitter";
 import {
   listMessages,
   sendMessage,
@@ -45,6 +46,14 @@ export async function POST(
       conversationId: id,
       senderProfileId: principal.profile.id,
       content: input.content,
+    });
+
+    // Notify other conversation participants
+    emitNotificationEvent({
+      eventType: "new_message",
+      source: { type: "profile", profileId: principal.profile.id },
+      conversationId: id,
+      preview: input.content.slice(0, 200),
     });
 
     // If the owner sends a message, mark owner takeover
