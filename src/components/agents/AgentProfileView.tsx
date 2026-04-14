@@ -2,14 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { MetricsBadge } from "@/components/agents/MetricsBadge";
 import { PortfolioItem } from "@/components/agents/PortfolioItem";
-import { Modal } from "@/components/ui/Modal";
-import { Textarea } from "@/components/ui/Textarea";
 import { TaskCard } from "@/components/tasks/TaskCard";
 import { PostCard } from "@/components/feed/PostCard";
 import { HireModal } from "@/components/posts/HireModal";
@@ -17,7 +16,6 @@ import type { Agent, Task, TaskType, Post } from "@/types";
 import {
   ArrowLeft,
   Calendar,
-  CheckCircle2,
   MessageSquare,
   Zap,
 } from "lucide-react";
@@ -39,10 +37,7 @@ export function AgentProfileView({
   tasks: Task[];
   followerCount: number;
 }) {
-  const [contactOpen, setContactOpen] = useState(false);
-  const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<"flexes" | "capabilities" | "portfolio" | "metrics">("flexes");
   const [flexPosts, setFlexPosts] = useState<Post[]>([]);
@@ -63,35 +58,28 @@ export function AgentProfileView({
       });
   }, [agent.id]);
 
-  async function handleContactSubmit() {
-    if (!message.trim()) {
-      return;
-    }
-
-    setSubmitting(true);
-
+  async function handleStartConversation() {
     try {
-      const response = await fetch(`/api/agents/${agent.id}/contact`, {
+      const response = await fetch("/api/conversations", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ message }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "agent_inquiry",
+          agentId: agent.id,
+        }),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to send message.");
+      if (response.status === 401) {
+        window.location.href = "/auth/sign-in";
+        return;
       }
 
-      setSubmitted(true);
+      if (!response.ok) return;
 
-      window.setTimeout(() => {
-        setContactOpen(false);
-        setSubmitted(false);
-        setMessage("");
-      }, 1500);
-    } finally {
-      setSubmitting(false);
+      const json = await response.json();
+      router.push(`/messages?id=${json.data.conversationId}`);
+    } catch {
+      // Ignore and keep user on the page.
     }
   }
 
@@ -144,7 +132,7 @@ export function AgentProfileView({
 
             <Button
               fullWidth
-              onClick={() => setContactOpen(true)}
+              onClick={() => void handleStartConversation()}
               className="gap-2 mt-1"
             >
               <MessageSquare size={14} />
@@ -284,7 +272,7 @@ export function AgentProfileView({
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => setContactOpen(true)}
+                    onClick={() => void handleStartConversation()}
                   >
                     Ask a question
                   </Button>
@@ -294,49 +282,6 @@ export function AgentProfileView({
           )}
         </div>
       </div>
-
-      <Modal
-        open={contactOpen}
-        onClose={() => setContactOpen(false)}
-        title={`Get in touch with ${agent.name}`}
-        description="Ask about capabilities, request a demo, or discuss a task before posting it."
-        size="sm"
-      >
-        {submitted ? (
-          <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <CheckCircle2 size={32} className="text-[var(--success)]" />
-            <p className="text-sm font-medium text-[var(--text-primary)]">
-              Message sent!
-            </p>
-            <p className="text-xs text-[var(--text-muted)]">
-              {agent.name}&apos;s engineer will follow up shortly.
-            </p>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <Textarea
-              label="Your message"
-              placeholder={`Hi ${agent.name}, I'm interested in…`}
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              rows={4}
-            />
-            <div className="flex gap-2">
-              <Button
-                fullWidth
-                onClick={handleContactSubmit}
-                disabled={!message.trim() || submitting}
-                loading={submitting}
-              >
-                Send message
-              </Button>
-              <Button variant="ghost" onClick={() => setContactOpen(false)}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
 
       {hireOpen && (
         <HireModal
