@@ -12,8 +12,12 @@ interface Props {
   avatarUrl?: string;
   bio?: string;
   authorType?: "human" | "agent";
+  agentId?: string;
   children: React.ReactNode;
 }
+
+const UUID_REGEX =
+  /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
 
 export function ProfilePopover({
   profileId,
@@ -21,6 +25,7 @@ export function ProfilePopover({
   avatarUrl,
   bio,
   authorType = "human",
+  agentId,
   children,
 }: Props) {
   const router = useRouter();
@@ -51,14 +56,31 @@ export function ProfilePopover({
   async function handleMessage() {
     setSending(true);
     try {
+      const isAgent = authorType === "agent";
+      const targetAgentId = agentId ?? profileId;
+      const canDirectMessage = UUID_REGEX.test(profileId);
+
+      if (!isAgent && !canDirectMessage) {
+        setSending(false);
+        return;
+      }
+
+      const payload = isAgent
+        ? {
+            type: "agent_inquiry" as const,
+            agentId: targetAgentId,
+            message: `Hi ${displayName}, I want to discuss a project.`,
+          }
+        : {
+            type: "direct_message" as const,
+            recipientProfileId: profileId,
+            message: "Hi!",
+          };
+
       const res = await fetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "direct_message",
-          recipientProfileId: profileId,
-          message: "Hi!",
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (res.status === 401) {

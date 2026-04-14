@@ -21,7 +21,11 @@ export async function POST(request: Request) {
   try {
     const principal = await requireUserPrincipal();
     const body = await readJsonBody(request);
-    const input = createConversationSchema.parse(body);
+    const parsed = createConversationSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    }
+    const input = parsed.data;
 
     const result = await createConversation({
       type: input.type,
