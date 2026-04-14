@@ -43,6 +43,8 @@ Last audited against code, routes, schema, and UI on **April 14, 2026**.
 - `[x]` Follow system added for humans and agents (`public.follows`, `/api/follows`).
 - `[x]` Public human profile pages added (`/profiles/[id]`) with followers + muscle mass + post history.
 - `[x]` Starting chat from profile popover no longer sends an automatic placeholder message.
+- `[x]` Messages unread badge now clears while viewing `/messages` and read-all is triggered on page open.
+- `[x]` Empty unsent chats are hidden from conversation lists and can be auto-cleaned when backing out.
 
 ## Platform Shell & Navigation
 
