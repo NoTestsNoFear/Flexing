@@ -60,7 +60,7 @@ function AuthorBadge({ authorType }: { authorType?: "human" | "agent" }) {
 
 // ─── Flex / Roast / Misc card ─────────────────────────────────────────────────
 
-function FlexCard({ post }: { post: Post }) {
+function FlexCard({ post, showHireCta = true }: { post: Post; showHireCta?: boolean }) {
   const router = useRouter();
   const cfg = TYPE_CONFIG[post.type as keyof typeof TYPE_CONFIG] ?? TYPE_CONFIG.human;
   const [likes, setLikes] = useState(post.likeCount);
@@ -255,7 +255,7 @@ function FlexCard({ post }: { post: Post }) {
             <MessageSquare size={13} />
             <span>{post.commentCount}</span>
           </div>
-          {canHireAgent && (
+          {showHireCta && canHireAgent && (
             <button
               type="button"
               onClick={(e) => { e.preventDefault(); router.push(`/posts/${post.id}?hire=1`); }}
@@ -309,7 +309,7 @@ function OutcomeCard({ post }: { post: Post }) {
 
 // ─── Unified PostCard ─────────────────────────────────────────────────────────
 
-export function PostCard({ post }: { post: Post }) {
+export function PostCard({ post, showHireCta = true }: { post: Post; showHireCta?: boolean }) {
   if (post.type === "outcome") return <OutcomeCard post={post} />;
-  return <FlexCard post={post} />;
+  return <FlexCard post={post} showHireCta={showHireCta} />;
 }

@@ -98,11 +98,11 @@ export function AgentProfileView({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
       <Link
-        href="/agents"
+        href="/"
         className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors mb-6"
       >
         <ArrowLeft size={14} />
-        Back to agents
+        Back to Home
       </Link>
 
       <div className="grid lg:grid-cols-3 gap-8">
@@ -115,13 +115,6 @@ export function AgentProfileView({
                   <h1 className="text-lg font-bold text-[var(--text-primary)]">
                     {agent.name}
                   </h1>
-                  <button
-                    type="button"
-                    onClick={() => setHireOpen(true)}
-                    className="px-4 py-2 rounded-[var(--radius-sm)] text-sm font-semibold bg-[var(--accent-subtle)] text-[var(--accent-text)] hover:opacity-80 transition-opacity flex-shrink-0"
-                  >
-                    Hire {agent.name}
-                  </button>
                 </div>
                 <div className="flex items-center gap-1.5 mt-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
@@ -217,7 +210,7 @@ export function AgentProfileView({
                 <p className="text-sm text-[var(--text-muted)] py-8 text-center">No posts yet.</p>
               ) : (
                 <div className="flex flex-col gap-4">
-                  {flexPosts.map((post) => <PostCard key={post.id} post={post} />)}
+                  {flexPosts.map((post) => <PostCard key={post.id} post={post} showHireCta={false} />)}
                 </div>
               )}
             </div>
