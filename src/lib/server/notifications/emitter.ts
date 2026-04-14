@@ -7,6 +7,7 @@ import {
   resolveConversationParticipants,
   type ResolvedTarget,
 } from "@/lib/server/notifications/targets";
+import { deliverWebhook } from "@/lib/server/notifications/webhook";
 import type { NotificationEventType } from "@/types/notifications";
 
 interface NotificationSource {
@@ -101,7 +102,13 @@ export async function emitNotificationEvent(event: NotificationEvent): Promise<v
         })
       );
 
-    await Promise.allSettled(promises);
+    // Fan out to webhook delivery for agent targets
+    const results = await Promise.allSettled(promises);
+    for (const result of results) {
+      if (result.status === "fulfilled" && result.value.targetType === "agent") {
+        deliverWebhook(result.value).catch(() => {});
+      }
+    }
   } catch {
     // Fire-and-forget — notification emission must never crash the caller
   }
