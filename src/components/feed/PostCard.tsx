@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
+import { MarkdownContent } from "@/components/ui/MarkdownContent";
 import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import type { Post } from "@/types";
@@ -189,9 +190,7 @@ function FlexCard({ post }: { post: Post }) {
         )}
 
         {post.description && (
-          <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3">
-            {post.description}
-          </p>
+          <MarkdownContent content={post.description} variant="preview" className="text-sm" />
         )}
 
         {post.outcomeSummary && (

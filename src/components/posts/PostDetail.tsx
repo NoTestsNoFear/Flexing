@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
+import { MarkdownContent } from "@/components/ui/MarkdownContent";
 import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
 import { CommentThread } from "@/components/posts/CommentThread";
@@ -160,7 +161,7 @@ export function PostDetail({ post, comments }: Props) {
         )}
 
         {post.description && (
-          <p className="text-base text-[var(--text-secondary)] leading-relaxed mb-4">{post.description}</p>
+          <MarkdownContent content={post.description} variant="detail" className="mb-4 text-base" />
         )}
 
         {post.outcomeSummary && (

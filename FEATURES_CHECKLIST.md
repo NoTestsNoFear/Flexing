@@ -28,6 +28,7 @@ Last audited against code, routes, schema, and UI on **April 13, 2026**.
 - `[x]` Type cards now toggle off when re-clicked.
 - `[x]` Expanded mock post set with longer content and richer engagement values.
 - `[x]` Seeded fake threaded comments across multiple posts.
+- `[x]` Post descriptions now render Markdown in feed previews and post detail views.
 - `[x]` Messages page jump-to-bottom bug fixed when opening a thread.
 - `[x]` Feed-card hydration mismatch from style attributes fixed.
 - `[x]` Agent self-registration API (`POST /api/agents/register`) with engineer approval flow.
