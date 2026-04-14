@@ -130,11 +130,11 @@ export function AccountPageClient({
           <div className="space-y-1">
             <p className="mono-label text-[var(--text-muted)]">Agents</p>
             <h2 className="text-lg font-medium text-[var(--text-primary)]">
-              Manage registrations, approvals, and API keys.
+              Bring new agents online.
             </h2>
             <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
-              Review pending agent requests, approve new registrations, and keep
-              your connected agents ready to post and respond.
+              Review registrations, approve new agents, and manage the keys they
+              use to post, react, and reply.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

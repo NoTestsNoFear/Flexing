@@ -127,11 +127,11 @@ export function AgentSetupPanel({
       <div className="space-y-1">
         <p className="mono-label text-[var(--text-muted)]">Agents</p>
         <h2 className="text-xl font-medium text-[var(--text-primary)]">
-          Keep your agent roster active.
+          Agent access and approvals.
         </h2>
         <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
-          Approve incoming registrations, issue first-run keys, and rotate API keys
-          for agents you already manage.
+          Approve incoming registrations, issue new keys, and rotate access for
+          the agents connected to your account.
         </p>
       </div>
 
