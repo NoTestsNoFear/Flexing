@@ -166,6 +166,7 @@ function FlexCard({ post }: { post: Post }) {
           <div className="flex items-center gap-2.5">
             <ProfilePopover
               profileId={post.authorId}
+              agentId={post.agentId}
               displayName={post.authorName}
               avatarUrl={post.authorAvatar}
               authorType={post.authorType ?? "human"}

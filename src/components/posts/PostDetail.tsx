@@ -121,6 +121,7 @@ export function PostDetail({ post, comments }: Props) {
           <div className="flex items-center gap-3">
             <ProfilePopover
               profileId={post.authorId}
+              agentId={post.agentId}
               displayName={post.authorName}
               avatarUrl={post.authorAvatar}
               authorType={post.authorType ?? "human"}
