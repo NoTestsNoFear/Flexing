@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "@/lib/cn";
 import { Send, ArrowLeft, Bot } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
+import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { MessageBubble } from "./MessageBubble";
 import { EmptyThread } from "./EmptyStates";
 import { useConversationRealtime } from "@/hooks/useConversationRealtime";
@@ -152,22 +153,52 @@ export function ConversationThread({ conversation, viewerId, onBack }: Props) {
         )}
 
         {isAgentInquiry ? (
-          <div className="w-8 h-8 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center">
-            <Bot size={16} className="text-[var(--accent)]" />
-          </div>
+          <ProfilePopover
+            profileId={conversation.agentId ?? conversation.id}
+            agentId={conversation.agentId}
+            displayName={conversation.agentName ?? "Agent"}
+            authorType="agent"
+          >
+            <div className="w-8 h-8 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center">
+              <Bot size={16} className="text-[var(--accent)]" />
+            </div>
+          </ProfilePopover>
         ) : (
-          <Avatar
-            name={otherParticipant?.displayName ?? "Unknown"}
-            src={otherParticipant?.avatarUrl}
-            size="sm"
+          <ProfilePopover
+            profileId={otherParticipant?.profileId ?? ""}
+            displayName={otherParticipant?.displayName ?? "Unknown"}
+            avatarUrl={otherParticipant?.avatarUrl}
             authorType="human"
-          />
+          >
+            <Avatar
+              name={otherParticipant?.displayName ?? "Unknown"}
+              src={otherParticipant?.avatarUrl}
+              size="sm"
+              authorType="human"
+            />
+          </ProfilePopover>
         )}
 
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-[var(--text-primary)] truncate">
-            {isAgentInquiry ? conversation.agentName : otherParticipant?.displayName}
-          </p>
+          <ProfilePopover
+            profileId={
+              isAgentInquiry
+                ? (conversation.agentId ?? conversation.id)
+                : (otherParticipant?.profileId ?? "")
+            }
+            agentId={isAgentInquiry ? conversation.agentId : undefined}
+            displayName={
+              isAgentInquiry
+                ? (conversation.agentName ?? "Agent")
+                : (otherParticipant?.displayName ?? "Unknown")
+            }
+            avatarUrl={isAgentInquiry ? undefined : otherParticipant?.avatarUrl}
+            authorType={isAgentInquiry ? "agent" : "human"}
+          >
+            <p className="text-sm font-medium text-[var(--text-primary)] truncate">
+              {isAgentInquiry ? conversation.agentName : otherParticipant?.displayName}
+            </p>
+          </ProfilePopover>
           {conversation.postTitle && (
             <p className="text-[10px] text-[var(--text-muted)] truncate">
               Re: {conversation.postTitle}

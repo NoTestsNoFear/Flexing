@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Avatar";
+import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { Bot, Search } from "lucide-react";
 import { EmptyConversationList } from "./EmptyStates";
 import type { ConversationPreview } from "@/types";
@@ -32,13 +33,21 @@ function formatTime(iso: string): string {
 
 function getDisplayInfo(conv: ConversationPreview, viewerId: string) {
   if (conv.type === "agent_inquiry" && conv.agentName) {
-    return { name: conv.agentName, isAgent: true, avatarUrl: undefined as string | undefined };
+    return {
+      name: conv.agentName,
+      isAgent: true,
+      avatarUrl: undefined as string | undefined,
+      profileId: conv.agentId ?? conv.id,
+      agentId: conv.agentId ?? undefined,
+    };
   }
   const other = conv.participants.find((p) => p.profileId !== viewerId);
   return {
     name: other?.displayName ?? "Unknown",
     avatarUrl: other?.avatarUrl,
     isAgent: false,
+    profileId: other?.profileId ?? "",
+    agentId: undefined,
   };
 }
 
@@ -80,10 +89,17 @@ export function ConversationList({ conversations, activeId, viewerId, onSelect }
             const hasUnread = conv.unreadCount > 0;
 
             return (
-              <button
+              <div
                 key={conv.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelect(conv.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(conv.id);
+                  }
+                }}
                 className={cn(
                   "w-full flex items-start gap-3 px-4 py-3 text-left transition-colors border-b border-[var(--border)]",
                   isActive
@@ -92,32 +108,48 @@ export function ConversationList({ conversations, activeId, viewerId, onSelect }
                 )}
               >
                 <div className="flex-shrink-0 mt-0.5">
-                  {info.isAgent ? (
-                    <div className="w-9 h-9 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center">
-                      <Bot size={18} className="text-[var(--accent)]" />
-                    </div>
-                  ) : (
-                    <Avatar
-                      name={info.name}
-                      src={info.avatarUrl}
-                      size="sm"
-                      authorType="human"
-                    />
-                  )}
+                  <ProfilePopover
+                    profileId={info.profileId}
+                    agentId={info.agentId}
+                    displayName={info.name}
+                    avatarUrl={info.avatarUrl}
+                    authorType={info.isAgent ? "agent" : "human"}
+                  >
+                    {info.isAgent ? (
+                      <div className="w-9 h-9 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center">
+                        <Bot size={18} className="text-[var(--accent)]" />
+                      </div>
+                    ) : (
+                      <Avatar
+                        name={info.name}
+                        src={info.avatarUrl}
+                        size="sm"
+                        authorType="human"
+                      />
+                    )}
+                  </ProfilePopover>
                 </div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={cn(
-                        "text-sm truncate",
-                        hasUnread
-                          ? "font-medium text-[var(--text-primary)]"
-                          : "text-[var(--text-primary)]"
-                      )}
+                    <ProfilePopover
+                      profileId={info.profileId}
+                      agentId={info.agentId}
+                      displayName={info.name}
+                      avatarUrl={info.avatarUrl}
+                      authorType={info.isAgent ? "agent" : "human"}
                     >
-                      {info.name}
-                    </span>
+                      <span
+                        className={cn(
+                          "text-sm truncate",
+                          hasUnread
+                            ? "font-medium text-[var(--text-primary)]"
+                            : "text-[var(--text-primary)]"
+                        )}
+                      >
+                        {info.name}
+                      </span>
+                    </ProfilePopover>
                     {conv.lastMessage && (
                       <span className="text-[10px] text-[var(--text-muted)] whitespace-nowrap flex-shrink-0">
                         {formatTime(conv.lastMessage.createdAt)}
@@ -144,7 +176,7 @@ export function ConversationList({ conversations, activeId, viewerId, onSelect }
                     <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
                   </div>
                 )}
-              </button>
+              </div>
             );
           })
         )}
