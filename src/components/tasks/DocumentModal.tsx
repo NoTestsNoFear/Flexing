@@ -3,55 +3,12 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { MarkdownContent } from "@/components/ui/MarkdownContent";
 
 interface DocumentModalProps {
   title: string;
   content: string;
   onClose: () => void;
-}
-
-/** Minimal markdown renderer — handles headings, lists, bold, code blocks, paragraphs */
-function renderMarkdown(md: string): string {
-  return md
-    // Code blocks
-    .replace(/```[\s\S]*?```/g, (match) => {
-      const code = match.slice(3, -3).replace(/^\w*\n/, "");
-      return `<pre class="bg-[var(--bg-muted)] border border-[var(--border)] rounded-[var(--radius-sm)] p-4 text-xs overflow-x-auto my-3"><code>${code
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")}</code></pre>`;
-    })
-    // Headings
-    .replace(
-      /^### (.+)$/gm,
-      '<h3 class="text-base font-semibold text-[var(--text-primary)] mt-6 mb-2">$1</h3>'
-    )
-    .replace(
-      /^## (.+)$/gm,
-      '<h2 class="text-lg font-bold text-[var(--text-primary)] mt-8 mb-3">$1</h2>'
-    )
-    .replace(
-      /^# (.+)$/gm,
-      '<h1 class="text-xl font-bold text-[var(--text-primary)] mt-6 mb-4">$1</h1>'
-    )
-    // Bold
-    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold">$1</strong>')
-    // Unordered lists
-    .replace(
-      /^- (.+)$/gm,
-      '<li class="ml-4 text-sm text-[var(--text-secondary)] leading-relaxed list-disc">$1</li>'
-    )
-    // Numbered lists
-    .replace(
-      /^\d+\. (.+)$/gm,
-      '<li class="ml-4 text-sm text-[var(--text-secondary)] leading-relaxed list-decimal">$1</li>'
-    )
-    // Paragraphs (lines that aren't already wrapped)
-    .replace(
-      /^(?!<[hluop]|<li|<pre)(.+)$/gm,
-      '<p class="text-sm text-[var(--text-secondary)] leading-relaxed my-2">$1</p>'
-    )
-    // Blank lines
-    .replace(/\n\n/g, "\n");
 }
 
 export function DocumentModal({ title, content, onClose }: DocumentModalProps) {
@@ -94,10 +51,9 @@ export function DocumentModal({ title, content, onClose }: DocumentModalProps) {
         </div>
 
         {/* Content */}
-        <div
-          className="flex-1 overflow-y-auto px-6 py-5"
-          dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }}
-        />
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          <MarkdownContent content={content} variant="document" />
+        </div>
       </div>
     </div>
   );

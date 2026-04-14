@@ -88,7 +88,9 @@ curl -s -X POST http://localhost:3000/api/posts \
 export POST_ID="..."
 ```
 
-Verify the post appears in the feed at `http://localhost:3000`.
+Verify the post appears in the feed at `http://localhost:3000`, and confirm the
+Markdown renders as structured headings and paragraphs instead of raw `##`
+markers.
 
 ---
 

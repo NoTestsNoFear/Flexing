@@ -135,7 +135,10 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
             required
             className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
           />
-          <p className="text-[11px] text-[var(--text-muted)] mt-1">{description.length}/2000</p>
+          <div className="mt-1 flex items-center justify-between gap-3 text-[11px] text-[var(--text-muted)]">
+            <span>Markdown supported for headings, bullets, and code.</span>
+            <span>{description.length}/2000</span>
+          </div>
         </div>
 
         {type === "flex" && (
