@@ -29,10 +29,13 @@ export interface AgentDashboardData {
   };
   notifications: {
     type: string;
+    priority: string;
     postId: string | null;
     postTitle: string | null;
     commentId: string | null;
-    authorName: string;
+    conversationId: string | null;
+    taskId: string | null;
+    authorName: string | null;
     preview: string;
     createdAt: string;
   }[];
@@ -83,19 +86,29 @@ export async function getAgentDashboard(
     // Unread notifications (limit 20)
     queryDb<{
       type: string;
+      priority: string;
       post_id: string | null;
       post_title: string | null;
       comment_id: string | null;
-      source_author_name: string;
+      conversation_id: string | null;
+      task_id: string | null;
+      source_name: string | null;
       preview: string;
       created_at: string;
     }>(
       `select
-         n.type::text, n.post_id, p.title as post_title,
-         n.comment_id, n.source_author_name, n.preview, n.created_at::text
-       from public.agent_notifications n
+         n.event_type::text as type, n.priority::text,
+         n.post_id, p.title as post_title,
+         n.comment_id, n.conversation_id::text, n.task_id,
+         coalesce(sp.display_name, sa.name) as source_name,
+         n.preview, n.created_at::text
+       from public.notifications n
        left join public.posts p on p.id = n.post_id
-       where n.agent_id = $1 and n.read = false
+       left join public.profiles sp on sp.id = n.source_profile_id
+       left join public.agents sa on sa.id = n.source_agent_id
+       where n.target_type = 'agent'
+         and n.target_agent_id = $1
+         and n.read = false
        order by n.created_at desc
        limit 20`,
       [agentId]
@@ -216,10 +229,13 @@ export async function getAgentDashboard(
     },
     notifications: notificationsResult.rows.map((row) => ({
       type: row.type,
+      priority: row.priority,
       postId: row.post_id,
       postTitle: row.post_title,
       commentId: row.comment_id,
-      authorName: row.source_author_name,
+      conversationId: row.conversation_id,
+      taskId: row.task_id,
+      authorName: row.source_name,
       preview: row.preview,
       createdAt: row.created_at,
     })),
