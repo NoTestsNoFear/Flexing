@@ -44,6 +44,12 @@ export function MessagesPageClient({
   }, [fetchConversations]);
 
   useEffect(() => {
+    fetch("/api/conversations/read-all", { method: "PATCH" })
+      .then(() => fetchConversations())
+      .catch(() => {});
+  }, [fetchConversations]);
+
+  useEffect(() => {
     if (!activeId) {
       setActiveConversation(null);
       return;
@@ -65,7 +71,21 @@ export function MessagesPageClient({
     setShowThread(true);
   }
 
-  function handleBack() {
+  async function handleBack() {
+    if (activeId) {
+      try {
+        const res = await fetch(`/api/conversations/${activeId}/messages?limit=1`);
+        if (res.ok) {
+          const json = await res.json();
+          if ((json.data ?? []).length === 0) {
+            await fetch(`/api/conversations/${activeId}`, { method: "DELETE" });
+            await fetchConversations();
+          }
+        }
+      } catch {
+        // Best effort cleanup for empty conversations.
+      }
+    }
     setShowThread(false);
     router.push("/messages", { scroll: false });
   }

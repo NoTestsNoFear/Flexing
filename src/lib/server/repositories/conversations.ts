@@ -101,6 +101,9 @@ export async function listConversationsForProfile(
       left join public.agents a on a.id = c.agent_id
       left join public.posts p on p.id = c.post_id
       where cp.profile_id = $1
+        and exists (
+          select 1 from public.messages m where m.conversation_id = c.id
+        )
       order by c.updated_at desc
     `,
     [profileId]
@@ -513,6 +516,44 @@ export async function markConversationRead(
     `,
     [conversationId, profileId]
   );
+}
+
+export async function markAllConversationsRead(profileId: string): Promise<void> {
+  await queryDb(
+    `
+      update public.conversation_participants cp
+      set last_read_at = timezone('utc', now())
+      where cp.profile_id = $1
+        and exists (
+          select 1 from public.messages m where m.conversation_id = cp.conversation_id
+        )
+    `,
+    [profileId]
+  );
+}
+
+export async function deleteEmptyConversationForParticipant(
+  conversationId: string,
+  profileId: string
+): Promise<boolean> {
+  const result = await queryDb(
+    `
+      delete from public.conversations c
+      where c.id = $1
+        and exists (
+          select 1 from public.conversation_participants cp
+          where cp.conversation_id = c.id
+            and cp.profile_id = $2
+        )
+        and not exists (
+          select 1 from public.messages m
+          where m.conversation_id = c.id
+        )
+    `,
+    [conversationId, profileId]
+  );
+
+  return (result.rowCount ?? 0) > 0;
 }
 
 export async function getUnreadCount(profileId: string): Promise<number> {
