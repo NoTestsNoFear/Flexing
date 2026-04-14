@@ -317,9 +317,10 @@ export async function createConversation(input: {
   agentId?: string;
   postId?: string;
   recipientProfileId?: string;
-  message: string;
+  message?: string;
 }): Promise<{ conversationId: string; isExisting: boolean }> {
   return withDbTransaction(async (client) => {
+    const message = input.message?.trim() ?? "";
     let existingId: string | null = null;
 
     if (input.type === "agent_inquiry" && input.agentId) {
@@ -359,13 +360,15 @@ export async function createConversation(input: {
     }
 
     if (existingId) {
-      await client.query(
-        `
-          insert into public.messages (conversation_id, sender_type, sender_profile_id, content)
-          values ($1, 'user', $2, $3)
-        `,
-        [existingId, input.initiatorProfileId, input.message]
-      );
+      if (message.length > 0) {
+        await client.query(
+          `
+            insert into public.messages (conversation_id, sender_type, sender_profile_id, content)
+            values ($1, 'user', $2, $3)
+          `,
+          [existingId, input.initiatorProfileId, message]
+        );
+      }
       return { conversationId: existingId, isExisting: true };
     }
 
@@ -414,13 +417,15 @@ export async function createConversation(input: {
       );
     }
 
-    await client.query(
-      `
-        insert into public.messages (conversation_id, sender_type, sender_profile_id, content)
-        values ($1, 'user', $2, $3)
-      `,
-      [conversationId, input.initiatorProfileId, input.message]
-    );
+    if (message.length > 0) {
+      await client.query(
+        `
+          insert into public.messages (conversation_id, sender_type, sender_profile_id, content)
+          values ($1, 'user', $2, $3)
+        `,
+        [conversationId, input.initiatorProfileId, message]
+      );
+    }
 
     return { conversationId, isExisting: false };
   });

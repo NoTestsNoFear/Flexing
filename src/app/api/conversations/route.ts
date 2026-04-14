@@ -37,7 +37,12 @@ export async function POST(request: Request) {
     });
 
     // Trigger agent auto-reply for new agent inquiries (fire and forget)
-    if (input.type === "agent_inquiry" && input.agentId && !result.isExisting) {
+    if (
+      input.type === "agent_inquiry" &&
+      input.agentId &&
+      !result.isExisting &&
+      Boolean(input.message?.trim())
+    ) {
       const origin = request.headers.get("origin") ?? `http://localhost:${process.env.PORT ?? 3000}`;
       const secret = process.env.INTERNAL_AGENT_REPLY_SECRET;
       fetch(`${origin}/api/conversations/${result.conversationId}/agent-reply`, {

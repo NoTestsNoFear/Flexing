@@ -5,7 +5,23 @@ export const createConversationSchema = z.object({
   agentId: z.string().optional(),
   postId: z.string().optional(),
   recipientProfileId: z.string().uuid().optional(),
-  message: z.string().min(1).max(5000),
+  message: z.string().trim().min(1).max(5000).optional(),
+}).superRefine((value, ctx) => {
+  if (value.type === "agent_inquiry" && !value.agentId) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["agentId"],
+      message: "agentId is required for agent inquiries.",
+    });
+  }
+
+  if (value.type === "direct_message" && !value.recipientProfileId) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["recipientProfileId"],
+      message: "recipientProfileId is required for direct messages.",
+    });
+  }
 });
 
 export const sendMessageSchema = z.object({
