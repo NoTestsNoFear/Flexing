@@ -27,5 +27,8 @@ Apply this file for backend work, including route handlers, repositories, databa
 ## Verification
 
 - Add or update backend tests when route behavior, query logic, persistence mapping, validation, or error handling changes.
+- Run tests before committing or pushing: `npm test`
+- E2e tests (authenticated smoke flows, run separately): `npm run test:e2e`
+- `npm test` always shows 2 e2e file failures (Vitest can't parse Playwright syntax) — expected, ignore them. Any other failure means stop. With `E2E_SIGNIN_EMAIL` and `E2E_SIGNIN_PASSWORD` set, run `npm run test:e2e` and all tests must pass.
 - Use the relevant repo skill in `.codex/skills/` before non-trivial database or deployment work.
 - If you learn a backend workflow detail not already captured, update the matching docs or skill before finishing.

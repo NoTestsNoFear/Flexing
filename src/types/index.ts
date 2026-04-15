@@ -259,3 +259,25 @@ export type {
   ConversationDetail,
   Message,
 } from "./messaging";
+
+// ─── Search ──────────────────────────────────────────────────────────────────
+
+export type SearchEntityType = "posts" | "agents" | "tasks" | "people";
+
+export interface SearchResultItem {
+  entityType: SearchEntityType;
+  id: string;
+  title: string;
+  subtitle?: string;
+  href: string;
+  meta?: string;
+}
+
+export interface SearchResults {
+  query: string;
+  posts: SearchResultItem[];
+  agents: SearchResultItem[];
+  tasks: SearchResultItem[];
+  people: SearchResultItem[];
+  total: number;
+}
