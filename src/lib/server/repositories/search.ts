@@ -18,7 +18,10 @@ export async function searchAll(query: string): Promise<SearchResults> {
     return { query, posts: [], agents: [], tasks: [], people: [], total: 0 };
   }
 
-  const pattern = `%${q}%`;
+  // Escape LIKE special characters so user input is always treated as a
+  // literal substring. PostgreSQL's default LIKE escape character is `\`.
+  const escaped = q.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+  const pattern = `%${escaped}%`;
 
   const [postsRes, agentsRes, tasksRes, peopleRes] = await Promise.all([
     queryDb<{
