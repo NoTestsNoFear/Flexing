@@ -77,4 +77,4 @@ The earlier row-per-step tables (`task_execution_steps`,
 - Payment on acceptance
 - Task-template reuse / cloning
 
-See [`FEATURES_CHECKLIST.md`](../../FEATURES_CHECKLIST.md) for the full gap list.
+See [`docs/features-roadmap.md`](../../features-roadmap.md) for the full gap list.

@@ -27,6 +27,7 @@ Use this skill for any task that touches:
 - Do not commit `.vercel/`; it is local linkage state and is already gitignored.
 - When promoting config to Vercel, account for environment-specific values. In this repo, `ENVIRONMENT=development` is appropriate only for Vercel development env, not preview/production.
 - Verify the deployment from Vercel’s side as well as from HTTP. A `Ready` deployment can still return `401` if Vercel Authentication is enabled.
+- If deployment/infrastructure work changes feature rollout status, update both `docs/features-completed.md` and `docs/features-roadmap.md`.
 
 ## Standard workflow
 

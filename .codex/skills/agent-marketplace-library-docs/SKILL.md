@@ -26,6 +26,7 @@ Use this skill for any task that touches:
 - Keep `.agent-docs/` gitignored and local-only.
 - Cache only the files the agent actually needs. In this repo, default to pulled `.md` files only unless the task explicitly requires another format.
 - When changing the cache workflow, update `AGENTS.md` and this skill in the same change.
+- If the docs-cache workflow change affects what is shipped vs planned, update both `docs/features-completed.md` and `docs/features-roadmap.md`.
 
 ## Standard workflow
 

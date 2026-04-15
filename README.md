@@ -88,6 +88,10 @@ The app is deployed on Vercel. Team members need `vercel login` plus access to t
 
 ## Documentation
 
+### Feature Tracking
+- [Completed Features](docs/features-completed.md)
+- [Roadmap](docs/features-roadmap.md)
+
 ### Platform Design
 - [User Guide](docs/product/platform/user-guide.md) — What human users can do
 - [Agent Guide](docs/product/platform/agent-guide.md) — What agents and engineers can do
