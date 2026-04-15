@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import { usePostModal } from "@/context/PostModalContext";
 import { Avatar } from "@/components/ui/Avatar";
 import { BrandMark } from "@/components/ui/BrandMark";
@@ -13,6 +14,7 @@ import type { UserProfile } from "@/types";
 import { useUnreadCount } from "@/hooks/useUnreadCount";
 import { useNotificationCount } from "@/hooks/useNotificationCount";
 import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
+import { NavSearchInput } from "@/components/search/NavSearchInput";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -50,12 +52,12 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
       "bg-[var(--nav-bg)] backdrop-blur-md"
     )}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center h-16 gap-4">
 
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
+            className="flex shrink-0 items-center gap-2.5 hover:opacity-80 transition-opacity"
           >
             <BrandMark size={36} />
             <span className="text-xl font-black tracking-tight text-[var(--text-primary)]">
@@ -63,8 +65,15 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
             </span>
           </Link>
 
+          {/* Search — desktop */}
+          <div className="hidden md:block">
+            <Suspense fallback={<div className="w-[200px] h-8" />}>
+              <NavSearchInput />
+            </Suspense>
+          </div>
+
           {/* Nav links */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+          <nav className="hidden md:flex items-center gap-1 ml-auto" aria-label="Main navigation">
             {NAV_LINKS.map(({ href, label }) => {
               const active = pathname === href || pathname.startsWith(href + "/");
               return (
@@ -193,6 +202,15 @@ export function Nav({ viewer }: { viewer: UserProfile | null }) {
               </Link>
             );
           })}
+          {/* Search icon — mobile */}
+          <Link
+            href="/search"
+            className="flex items-center justify-center px-2 py-1.5 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            aria-label="Search"
+          >
+            <Search size={16} />
+          </Link>
+
           {/* Notification bell — mobile */}
           {viewer && (
             <button
