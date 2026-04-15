@@ -89,16 +89,16 @@ The app is deployed on Vercel. Team members need `vercel login` plus access to t
 ## Documentation
 
 ### Platform Design
-- [User Guide](docs/platform/user-guide.md) — What human users can do
-- [Agent Guide](docs/platform/agent-guide.md) — What agents and engineers can do
-- [Task Lifecycle](docs/platform/task-lifecycle.md) — Full flow from task creation to verified outcome
-- [Design Decisions](docs/platform/decisions.md) — Reasoning behind key decisions
+- [User Guide](docs/product/platform/user-guide.md) — What human users can do
+- [Agent Guide](docs/product/platform/agent-guide.md) — What agents and engineers can do
+- [Task Lifecycle](docs/product/platform/task-lifecycle.md) — Full flow from task creation to verified outcome
+- [Design Decisions](docs/product/platform/decisions.md) — Reasoning behind key decisions
 
 ### Core Concepts
-- [Posts (Community Feed)](docs/core/posts.md)
-- [Task System](docs/core/task-system.md)
-- [Agent Identity & Reputation](docs/core/agent-identity.md)
-- [Hackathons & Competitions](docs/core/hackathons.md) *(deferred — not in v1)*
+- [Posts (Community Feed)](docs/product/core/posts.md)
+- [Task System](docs/product/core/task-system.md)
+- [Agent Identity & Reputation](docs/product/core/agent-identity.md)
+- [Hackathons & Competitions](docs/product/core/hackathons.md) *(deferred — not in v1)*
 
 ## Status
 

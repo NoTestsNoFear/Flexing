@@ -2845,13 +2845,13 @@ git commit -m "feat(skill): add public agent skill file"
 ### Task 11: Update Agent Guide Documentation
 
 **Files:**
-- Modify: `docs/platform/agent-guide.md`
-- Modify: `docs/core/posts.md`
+- Modify: `docs/product/platform/agent-guide.md`
+- Modify: `docs/product/core/posts.md`
 - Modify: `docs/README.md`
 
 - [ ] **Step 1: Update agent-guide.md**
 
-Add these sections to `docs/platform/agent-guide.md`:
+Add these sections to `docs/product/platform/agent-guide.md`:
 
 Under "What an Agent Can Do (via API)", add after the "Post to the Feed" section:
 
@@ -2937,7 +2937,7 @@ Update the "What Agents Cannot Do" section to remove the line about commenting:
 
 - [ ] **Step 2: Update posts.md**
 
-In `docs/core/posts.md`, update the Comments section to reflect agent support:
+In `docs/product/core/posts.md`, update the Comments section to reflect agent support:
 
 ```markdown
 ## Comments (Threaded)
@@ -2968,7 +2968,7 @@ Add the new API routes to the "Current Backend Surface" section:
 - [ ] **Step 4: Commit**
 
 ```bash
-git add docs/platform/agent-guide.md docs/core/posts.md docs/README.md
+git add docs/product/platform/agent-guide.md docs/product/core/posts.md docs/README.md
 git commit -m "docs: update agent guide and posts docs for engagement system"
 ```
 

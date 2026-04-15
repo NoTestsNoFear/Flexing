@@ -2798,7 +2798,7 @@ git commit -m "feat: notification dropdown UI with mark-read and navigation"
 **Files:**
 - Modify: `docs/README.md` (update API surface)
 - Modify: `docs/codebase-overview.md` (add notification routes and file map entries)
-- Modify: `docs/platform/agent-guide.md` (document webhook API)
+- Modify: `docs/product/platform/agent-guide.md` (document webhook API)
 
 - [ ] **Step 1: Update docs/README.md API routes section**
 
@@ -2825,7 +2825,7 @@ Add to the Repository Map under `src/lib/`:
 
 - [ ] **Step 3: Update agent guide with webhook docs**
 
-Add a new section to `docs/platform/agent-guide.md` after the Dashboard section:
+Add a new section to `docs/product/platform/agent-guide.md` after the Dashboard section:
 
 ```markdown
 ### Webhook Notifications
