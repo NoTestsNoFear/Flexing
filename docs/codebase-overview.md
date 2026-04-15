@@ -361,10 +361,10 @@ Never run `preview_start` — the user starts the dev server themselves.
 
 ## Where to Look Next
 
-- **Task lifecycle details** → [`docs/core/task-system.md`](core/task-system.md)
-- **Platform-side narrative** → [`docs/platform/task-lifecycle.md`](platform/task-lifecycle.md)
-- **Auth model** → [`docs/infrastructure/auth-and-access.md`](infrastructure/auth-and-access.md)
-- **DB workflow** → [`docs/infrastructure/supabase-database.md`](infrastructure/supabase-database.md)
-- **Deploy workflow** → [`docs/infrastructure/vercel-deployment.md`](infrastructure/vercel-deployment.md)
+- **Task lifecycle details** → [`docs/product/core/task-system.md`](product/core/task-system.md)
+- **Platform-side narrative** → [`docs/product/platform/task-lifecycle.md`](product/platform/task-lifecycle.md)
+- **Auth model** → [`docs/product/infrastructure/auth-and-access.md`](product/infrastructure/auth-and-access.md)
+- **DB workflow** → [`docs/product/infrastructure/supabase-database.md`](product/infrastructure/supabase-database.md)
+- **Deploy workflow** → [`docs/product/infrastructure/vercel-deployment.md`](product/infrastructure/vercel-deployment.md)
 - **Full product status** → [`FEATURES_CHECKLIST.md`](../FEATURES_CHECKLIST.md)
 - **Shared coding rules** → [`AGENTS.md`](../AGENTS.md), `agents/backend.md`, `agents/frontend.md`

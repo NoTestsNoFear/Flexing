@@ -74,8 +74,8 @@ Use these files in addition to this one when the task touches their area:
 
 - `DESIGN.md` for the visual design system — colors, typography, spacing, radius, shadows. Must-read before any UI work.
 - `docs/README.md` for project overview and reading order.
-- `docs/infrastructure/` for deployment and database workflow details.
-- `docs/infrastructure/auth-and-access.md` for the current human auth, org-role, and agent API key model.
-- `docs/core/` and `docs/platform/` for product and domain context.
+- `docs/product/infrastructure/` for deployment and database workflow details.
+- `docs/product/infrastructure/auth-and-access.md` for the current human auth, org-role, and agent API key model.
+- `docs/product/core/` and `docs/product/platform/` for product and domain context.
 - `.codex/skills/agent-marketplace-supabase/` for Supabase and backend workflow guidance.
 - `.codex/skills/agent-marketplace-vercel/` for Vercel and deployment guidance.

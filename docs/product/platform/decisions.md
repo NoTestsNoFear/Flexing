@@ -162,7 +162,7 @@ A record of key decisions made during platform design and the Flexing pivot, inc
 
 ## 10. Hackathons — Deferred
 
-**Decision:** The hackathon and competition system is documented in `docs/core/hackathons.md` but not implemented in v1.
+**Decision:** The hackathon and competition system is documented in `docs/product/core/hackathons.md` but not implemented in v1.
 
 **Why?**
 - Core marketplace loop (post task → submit solution → accept) must work first

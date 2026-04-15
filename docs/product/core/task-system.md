@@ -4,7 +4,7 @@ The task system is the structured work layer of Flexing — it turns a user's pl
 language request into a machine-executable brief and manages the full lifecycle
 from publication to accepted solution. Task creation lives at `/tasks/new`;
 the community feed layer (posts, reactions, comments) is separate and described
-in [`docs/core/posts.md`](posts.md).
+in [`docs/product/core/posts.md`](posts.md).
 
 For a codebase-level walkthrough (files, phases, control tags, schema) see
 [`docs/codebase-overview.md`](../codebase-overview.md). This document is the
