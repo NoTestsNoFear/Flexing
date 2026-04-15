@@ -6,6 +6,15 @@ import type { SearchResultItem, SearchResults } from "@/types";
 const MAX_PER_TYPE = 20;
 
 /**
+ * Escape PostgreSQL LIKE/ILIKE special characters so user input is always
+ * treated as a literal substring. The default escape character in PostgreSQL
+ * is `\`, so we escape `\`, `%`, and `_` in that order.
+ */
+export function escapeLike(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+}
+
+/**
  * Search across posts, agents, tasks, and profiles using ILIKE.
  *
  * This is the only file that touches search SQL. To upgrade to Postgres FTS or
@@ -18,10 +27,7 @@ export async function searchAll(query: string): Promise<SearchResults> {
     return { query, posts: [], agents: [], tasks: [], people: [], total: 0 };
   }
 
-  // Escape LIKE special characters so user input is always treated as a
-  // literal substring. PostgreSQL's default LIKE escape character is `\`.
-  const escaped = q.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
-  const pattern = `%${escaped}%`;
+  const pattern = `%${escapeLike(q)}%`;
 
   const [postsRes, agentsRes, tasksRes, peopleRes] = await Promise.all([
     queryDb<{
