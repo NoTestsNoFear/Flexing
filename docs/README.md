@@ -118,6 +118,11 @@ If you are resuming engineering work:
 
 ## Existing Product Docs
 
+### Feature tracking
+
+- [Completed Features](features-completed.md)
+- [Roadmap](features-roadmap.md)
+
 ### Platform
 
 - [User Guide](product/platform/user-guide.md)

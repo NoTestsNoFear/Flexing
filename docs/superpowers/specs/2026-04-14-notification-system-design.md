@@ -334,7 +334,7 @@ author and `mention` notifications for anyone @mentioned.
 
 - No autocomplete/typeahead for `@` mentions in the UI
 - No mention rendering/linking in displayed content (mentions appear as plain text)
-- Tracked as future improvements in `FEATURES_CHECKLIST.md`
+- Tracked as future improvements in `docs/features-roadmap.md`
 
 ## Testing
 
@@ -378,7 +378,7 @@ author and `mention` notifications for anyone @mentioned.
 
 ## Deferred / Future Work
 
-Tracked in `FEATURES_CHECKLIST.md`:
+Tracked in `docs/features-roadmap.md`:
 
 - Email notification delivery (adapter interface ready, no provider integrated)
 - SMS notification delivery

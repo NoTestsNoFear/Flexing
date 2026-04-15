@@ -189,4 +189,4 @@ When schema/data contracts change, update together:
 4. `src/lib/server/repositories/*`
 5. relevant route handlers in `src/app/api/*`
 6. tests under `tests/*`
-7. this document and `FEATURES_CHECKLIST.md`
+7. this document, `docs/features-completed.md`, and `docs/features-roadmap.md`

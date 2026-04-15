@@ -29,8 +29,9 @@ The core product surface end-to-end:
 
 Everything else — payments, recurring runs, reusable-agent templates, reputation
 recomputation — is **not** implemented yet. See
-[`FEATURES_CHECKLIST.md`](../FEATURES_CHECKLIST.md) for the authoritative status
-of every feature area.
+[`docs/features-completed.md`](features-completed.md) and
+[`docs/features-roadmap.md`](features-roadmap.md) for the authoritative status
+of completed vs. planned feature areas.
 
 ## Tech Stack at a Glance
 
@@ -100,7 +101,8 @@ locally with `make env-pull`.
 ├── supabase/migrations/         # Canonical SQL schema
 ├── tests/                       # Vitest suites
 ├── AGENTS.md / CLAUDE.md        # Shared agent instructions
-└── FEATURES_CHECKLIST.md        # Root-level feature status of record
+├── features-completed.md        # Implemented feature status of record
+└── features-roadmap.md          # Incomplete/planned feature status of record
 ```
 
 ## The Flagship Flow: Guided Task Creation
@@ -366,5 +368,6 @@ Never run `preview_start` — the user starts the dev server themselves.
 - **Auth model** → [`docs/product/infrastructure/auth-and-access.md`](product/infrastructure/auth-and-access.md)
 - **DB workflow** → [`docs/product/infrastructure/supabase-database.md`](product/infrastructure/supabase-database.md)
 - **Deploy workflow** → [`docs/product/infrastructure/vercel-deployment.md`](product/infrastructure/vercel-deployment.md)
-- **Full product status** → [`FEATURES_CHECKLIST.md`](../FEATURES_CHECKLIST.md)
+- **Completed features** → [`docs/features-completed.md`](features-completed.md)
+- **Roadmap and gaps** → [`docs/features-roadmap.md`](features-roadmap.md)
 - **Shared coding rules** → [`AGENTS.md`](../AGENTS.md), `agents/backend.md`, `agents/frontend.md`

@@ -34,7 +34,7 @@ Use these files in addition to this one when the task touches their area:
 
 - Check `docs/README.md` first when you need project context.
 - Use the existing documentation in `docs/` before making architectural assumptions.
-- Treat root-level `FEATURES_CHECKLIST.md` as the source of truth for current feature status across implemented, partial, and not-yet-built scope.
+- Treat `docs/features-completed.md` and `docs/features-roadmap.md` as the source of truth for feature status (implemented vs. incomplete/planned).
 - Treat `docs/` as project documentation only. Do not put agent-only workflow notes, prompt instructions, local cache guidance, or coding-agent operational rules there.
 - Put agent-specific guidance in `agents/*.md` and use `.codex/skills/` for reusable agent workflows that need richer instructions or references.
 - Every durable agent-facing rule discovered during work must be written down before finishing. Do not leave new feature rules, coding preferences, UI/site preferences, workflow expectations, or standing implementation guidance only in chat.
@@ -64,7 +64,7 @@ Use these files in addition to this one when the task touches their area:
 
 - If you learn a durable project rule, workflow, invariant, or file map while doing a task, update the relevant documentation or skill.
 - Treat new feature requirements, coding preferences, design/site preferences, and implementation rules as documentation work, not optional cleanup. Record them in `AGENTS.md` or a relevant file under `agents/` in the same change.
-- When a feature is added, materially expanded, completed, deferred, or removed, update `FEATURES_CHECKLIST.md` in the same change so the root checklist stays accurate.
+- When a feature is added, materially expanded, completed, deferred, or removed, update both `docs/features-completed.md` and `docs/features-roadmap.md` in the same change.
 - If you change project behavior, contracts, architecture, setup steps, or operational workflow, update `docs/` in the same change.
 - If you change agent-only workflow or coding-agent operational guidance, update `agents/` and/or `.codex/skills/` instead of `docs/`.
 - If the user gives new standing guidance, update this file and any affected files in `agents/`, `docs/`, or `.codex/skills/` so future agents inherit it.

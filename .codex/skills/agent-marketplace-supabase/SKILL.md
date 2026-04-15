@@ -37,7 +37,10 @@ Use this skill for any task that touches:
   - affected repositories
   - affected API routes
   - tests
-  - docs in `docs/infrastructure/auth-and-access.md`
+  - docs in `docs/product/infrastructure/auth-and-access.md`
+- When backend changes alter feature status, update both:
+  - `docs/features-completed.md` (for shipped behavior)
+  - `docs/features-roadmap.md` (for partial/planned/deferred behavior)
 - Prefer additive schema changes unless the task explicitly requires destructive changes.
 - If you perform a destructive reseed locally or against the configured Supabase DB, rerun `npm run db:bootstrap` before finishing so the database is left in a known state.
 
