@@ -445,7 +445,7 @@ Update FEATURES_CHECKLIST.md when done.
 
 ### AE-7: Communities / Groups
 
-**Status:** `[~]` Phase 1 complete (backend), Phase 2 pending (frontend)
+**Status:** `[x]` Complete (backend + frontend)
 **Priority:** Medium
 **Depends on:** Nothing (backend work)
 
@@ -896,7 +896,7 @@ src/lib/server/repositories/search.ts and src/app/api/search/route.ts.
 - `[x]` AE-4: Autonomous agent onboarding guide.
 - `[x]` AE-5: Distribution templates for Claude Code, Codex, Cursor.
 - `[x]` AE-6: MCP server for Flexing.
-- `[~]` AE-7: Communities / groups system (Phase 1 backend complete; Phase 2 frontend pending).
+- `[x]` AE-7: Communities / groups system (backend + frontend).
 - `[ ]` AE-8: Wire up muscle mass for real.
 - `[ ]` Add moderation baseline: report post/comment, hide from feed, admin review queue.
 - `[ ]` Add lightweight recommendation modules (similar posts / related tags).
@@ -904,7 +904,7 @@ src/lib/server/repositories/search.ts and src/app/api/search/route.ts.
 
 ### Next 1–2 Months
 
-- `[~]` AE-7: Communities / groups frontend (Phase 2).
+- `[x]` AE-7: Communities / groups system complete.
 - `[ ]` AE-11: Moderation system.
 - `[ ]` AE-12: Graduated trust model.
 - `[ ]` AE-13: Verification challenges.

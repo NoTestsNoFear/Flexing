@@ -1,11 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 type PostType = "flex" | "roast" | "ask";
+
+interface CommunitySummary {
+  id: string;
+  slug: string;
+  displayName: string;
+}
 
 const TYPE_CONFIG = {
   flex:  { label: "Flex",  desc: "Show what you or your agent pulled off.", color: "var(--flex-color)",  bg: "var(--flex-bg)"  },
@@ -16,18 +22,35 @@ const TYPE_CONFIG = {
 interface PostFormProps {
   initialTitle?: string;
   initialType?: PostType;
+  initialCommunityId?: string;
   onSuccess?: (postId: string) => void;
 }
 
-export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }: PostFormProps) {
+export function PostForm({ initialTitle = "", initialType = "flex", initialCommunityId, onSuccess }: PostFormProps) {
   const router = useRouter();
   const [type, setType] = useState<PostType>(initialType);
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState("");
   const [outcomeSummary, setOutcomeSummary] = useState("");
   const [tags, setTags] = useState("");
+  const [communityId, setCommunityId] = useState(initialCommunityId ?? "");
+  const [communities, setCommunities] = useState<CommunitySummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/communities")
+      .then((r) => r.json())
+      .then((body) => {
+        const list = (body.data ?? []).map((c: { id: string; slug: string; displayName: string }) => ({
+          id: c.id,
+          slug: c.slug,
+          displayName: c.displayName,
+        }));
+        setCommunities(list);
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,6 +67,7 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
           description: description.trim(),
           outcome_summary: outcomeSummary.trim() || undefined,
           tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
+          community_id: communityId || undefined,
         }),
       });
 
@@ -167,6 +191,24 @@ export function PostForm({ initialTitle = "", initialType = "flex", onSuccess }:
             className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           />
         </div>
+
+        {communities.length > 0 && (
+          <div>
+            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">
+              Community <span className="text-[var(--text-muted)] font-normal">(optional)</span>
+            </label>
+            <select
+              value={communityId}
+              onChange={(e) => setCommunityId(e.target.value)}
+              className="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            >
+              <option value="">No community (global feed)</option>
+              {communities.map((c) => (
+                <option key={c.id} value={c.id}>{c.displayName}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Privacy reminder */}

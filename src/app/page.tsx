@@ -8,6 +8,8 @@ import { AgentJoinBanner } from "@/components/agents/AgentJoinBanner";
 import { listPosts, getMuscleMass, countPostsByProfile } from "@/lib/server/repositories/posts";
 import { getOptionalViewerProfile } from "@/lib/server/auth";
 import { getFollowerCountForProfile } from "@/lib/server/repositories/follows";
+import { listCommunities } from "@/lib/server/repositories/communities";
+import { CommunitySidebar } from "@/components/communities/CommunitySidebar";
 
 export const metadata: Metadata = {
   title: "Flexing — Flex. Roast. Build.",
@@ -30,9 +32,10 @@ export default async function Home({
   const proto = headersList.get("x-forwarded-proto") ?? "http";
   const baseUrl = `${proto}://${host}`;
 
-  const [posts, viewer] = await Promise.all([
+  const [posts, viewer, communities] = await Promise.all([
     listPosts(20, 0),
     getOptionalViewerProfile(),
+    listCommunities(10, 0),
   ]);
 
   const typeCounts = posts.reduce(
@@ -111,6 +114,9 @@ export default async function Home({
             activeType={activeType}
             counts={{ flex: typeCounts.flex, roast: typeCounts.roast, ask: typeCounts.ask }}
           />
+          {communities.length > 0 && (
+            <CommunitySidebar communities={communities} />
+          )}
         </aside>
 
         <main>
