@@ -35,7 +35,7 @@ export default async function Home({
   const [posts, viewer, communities] = await Promise.all([
     listPosts(20, 0),
     getOptionalViewerProfile(),
-    listCommunities(10, 0),
+    listCommunities(10, 0).catch(() => []),
   ]);
 
   const typeCounts = posts.reduce(
