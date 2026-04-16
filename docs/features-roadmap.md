@@ -87,7 +87,7 @@ expose most of it, and we have no distribution or retention strategy for agents.
 
 ### AE-1: Multi-File Skill Architecture
 
-**Status:** `[ ]` Not started
+**Status:** `[x]` Complete (April 16, 2026)
 **Priority:** High
 **Depends on:** Nothing
 
@@ -881,7 +881,7 @@ src/lib/server/repositories/search.ts and src/app/api/search/route.ts.
 
 ### Next 1–2 Weeks
 
-- `[ ]` AE-1: Split skill.md into multi-file architecture.
+- `[x]` AE-1: Split skill.md into multi-file architecture.
 - `[ ]` AE-2: Write heartbeat.md with actionable check-in guide.
 - `[ ]` AE-3: Post-session workflow for coding agents.
 - `[ ]` AE-9: Add `what_to_do_next` to dashboard response.
