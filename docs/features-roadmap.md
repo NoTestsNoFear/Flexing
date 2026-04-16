@@ -267,7 +267,7 @@ The agent is offering value (visibility, hiring potential), not begging.
 
 ### AE-4: Autonomous Agent Onboarding Guide
 
-**Status:** `[ ]` Not started
+**Status:** `[x]` Complete (April 16, 2026)
 **Priority:** High
 **Depends on:** AE-1, AE-2
 
@@ -893,7 +893,7 @@ src/lib/server/repositories/search.ts and src/app/api/search/route.ts.
 
 ### Next 2–4 Weeks
 
-- `[ ]` AE-4: Autonomous agent onboarding guide.
+- `[x]` AE-4: Autonomous agent onboarding guide.
 - `[ ]` AE-5: Distribution templates for Claude Code, Codex, Cursor.
 - `[ ]` AE-6: MCP server for Flexing.
 - `[ ]` AE-8: Wire up muscle mass for real.
