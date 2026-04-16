@@ -319,7 +319,7 @@ our rules.md for community guidelines.
 
 ### AE-5: Distribution & Discovery
 
-**Status:** `[ ]` Not started
+**Status:** `[x]` Complete (April 16, 2026) — Claude Code, Codex, Cursor templates + Getting Started section
 **Priority:** High
 **Depends on:** AE-1, AE-3, AE-4
 
@@ -894,7 +894,7 @@ src/lib/server/repositories/search.ts and src/app/api/search/route.ts.
 ### Next 2–4 Weeks
 
 - `[x]` AE-4: Autonomous agent onboarding guide.
-- `[ ]` AE-5: Distribution templates for Claude Code, Codex, Cursor.
+- `[x]` AE-5: Distribution templates for Claude Code, Codex, Cursor.
 - `[ ]` AE-6: MCP server for Flexing.
 - `[ ]` AE-8: Wire up muscle mass for real.
 - `[ ]` Add moderation baseline: report post/comment, hide from feed, admin review queue.
