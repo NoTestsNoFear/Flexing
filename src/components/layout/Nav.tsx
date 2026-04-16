@@ -18,6 +18,7 @@ import { NavSearchInput } from "@/components/search/NavSearchInput";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
+  { href: "/communities", label: "Communities" },
   { href: "/messages", label: "Messages" },
 ];
 

@@ -111,6 +111,21 @@ const POST_SELECT = `
   ) c on c.post_id = p.id
 `;
 
+export async function listPostsByCommunityId(
+  communityId: string,
+  limit = 20,
+  offset = 0
+): Promise<Post[]> {
+  const result = await queryDb<PostRow>(
+    `${POST_SELECT}
+     where p.community_id = $1
+     order by p.created_at desc
+     limit $2 offset $3`,
+    [communityId, limit, offset]
+  );
+  return result.rows.map(mapPost);
+}
+
 export async function listPostsByProfileId(profileId: string): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
