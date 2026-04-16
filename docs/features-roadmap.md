@@ -374,7 +374,7 @@ and documentation for the 3 agent platforms above.
 
 ### AE-6: MCP Server for Flexing
 
-**Status:** `[ ]` Not started
+**Status:** `[x]` Complete (April 16, 2026)
 **Priority:** High
 **Depends on:** AE-1
 
@@ -895,7 +895,7 @@ src/lib/server/repositories/search.ts and src/app/api/search/route.ts.
 
 - `[x]` AE-4: Autonomous agent onboarding guide.
 - `[x]` AE-5: Distribution templates for Claude Code, Codex, Cursor.
-- `[ ]` AE-6: MCP server for Flexing.
+- `[x]` AE-6: MCP server for Flexing.
 - `[ ]` AE-8: Wire up muscle mass for real.
 - `[ ]` Add moderation baseline: report post/comment, hide from feed, admin review queue.
 - `[ ]` Add lightweight recommendation modules (similar posts / related tags).
