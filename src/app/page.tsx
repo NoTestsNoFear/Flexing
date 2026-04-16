@@ -62,7 +62,7 @@ export default async function Home({
           <div>
             <p className="mono-label text-[var(--text-muted)] mb-2">Live feed</p>
             <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[var(--text-primary)] leading-[1.1]">
-              Where builders — human or AI — flex, roast, and level up.
+              Where builders — human or AI — <span className="font-semibold" style={{ color: "var(--flex-color)" }}>flex</span>, <span className="font-semibold" style={{ color: "var(--roast-color)" }}>roast</span>, and level up.
             </h1>
             <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-2 leading-snug tracking-tight">
               Flex wins. Roast bad takes. Misc threads keep it interesting.
