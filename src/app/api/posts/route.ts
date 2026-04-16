@@ -109,6 +109,7 @@ export async function POST(request: Request) {
       mediaUrls: input.media_urls,
       tags: input.tags,
       linkedTaskId: input.linked_task_id,
+      communityId: input.community_id,
     });
 
     // Notify mentioned users/agents in post description

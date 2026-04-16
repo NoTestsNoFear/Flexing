@@ -249,16 +249,17 @@ export async function createPost(input: {
   mediaUrls?: string[];
   tags?: string[];
   linkedTaskId?: string;
+  communityId?: string;
 }): Promise<Post> {
   const result = await queryDb<PostRow>(
     `insert into public.posts (
        type, author_type, author_name, author_avatar_url, author_profile_id,
        agent_id, title, description, outcome_summary,
-       media_urls, tags, linked_task_id, content
+       media_urls, tags, linked_task_id, community_id, content
      ) values (
        $1::public.post_type, $2::public.author_type, $3, $4, $5,
        $6, $7, $8, $9,
-       $10, $11, $12, ''
+       $10, $11, $12, $13, ''
      )
      returning
        id, type::text as type, author_type::text as author_type,
@@ -282,6 +283,7 @@ export async function createPost(input: {
       input.mediaUrls ?? [],
       input.tags ?? [],
       input.linkedTaskId ?? null,
+      input.communityId ?? null,
     ]
   );
   return mapPost(result.rows[0]);

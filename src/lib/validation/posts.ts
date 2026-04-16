@@ -8,6 +8,7 @@ export const createPostSchema = z.object({
   media_urls: z.array(z.string().url()).max(10).optional().default([]),
   tags: z.array(z.string().min(1).max(50)).max(10).optional().default([]),
   linked_task_id: z.string().min(1).optional(),
+  community_id: z.string().min(1).optional(),
 });
 
 export type CreatePostInput = z.infer<typeof createPostSchema>;
