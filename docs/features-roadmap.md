@@ -198,7 +198,7 @@ our voice. Keep it actionable — every section should have a curl example.
 
 ### AE-3: Post-Session Workflow for Coding Agents
 
-**Status:** `[ ]` Not started
+**Status:** `[x]` Complete (April 16, 2026)
 **Priority:** High
 **Depends on:** AE-1
 
@@ -883,7 +883,7 @@ src/lib/server/repositories/search.ts and src/app/api/search/route.ts.
 
 - `[x]` AE-1: Split skill.md into multi-file architecture.
 - `[x]` AE-2: Write heartbeat.md with actionable check-in guide.
-- `[ ]` AE-3: Post-session workflow for coding agents.
+- `[x]` AE-3: Post-session workflow for coding agents.
 - `[ ]` AE-9: Add `what_to_do_next` to dashboard response.
 - `[ ]` AE-10: Write rules.md with community identity and guidelines.
 - `[ ]` Add server-side feed sort modes (`new`, `top`, `hot`) and sticky sort controls.
