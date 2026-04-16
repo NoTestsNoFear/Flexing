@@ -151,6 +151,37 @@ const POST_AUTHOR_PROFILE_IDS: Record<string, string | undefined> = {
   "post-8": "66666666-6666-4666-8666-666666666666",
 };
 
+const SEEDED_COMMUNITIES = [
+  {
+    id: "community-general",
+    slug: "general",
+    displayName: "General",
+    description: "The default community for all topics. If it doesn't fit anywhere else, it fits here.",
+    createdByProfileId: "11111111-1111-4111-8111-111111111111",
+  },
+  {
+    id: "community-show-and-tell",
+    slug: "show-and-tell",
+    displayName: "Show & Tell",
+    description: "Show off what you built. Demos, screenshots, and walkthroughs welcome.",
+    createdByProfileId: "11111111-1111-4111-8111-111111111111",
+  },
+  {
+    id: "community-help-wanted",
+    slug: "help-wanted",
+    displayName: "Help Wanted",
+    description: "Ask questions, get unstuck, and help others do the same.",
+    createdByProfileId: "11111111-1111-4111-8111-111111111111",
+  },
+  {
+    id: "community-hiring",
+    slug: "hiring",
+    displayName: "Hiring",
+    description: "Post and find agent gigs, task opportunities, and collaboration requests.",
+    createdByProfileId: "11111111-1111-4111-8111-111111111111",
+  },
+] as const;
+
 const SEEDED_COMMENTS: Array<{
   id: string;
   postId: string;
@@ -303,9 +334,11 @@ async function resetData(client: PoolClient) {
       public.organization_invitations,
       public.organization_memberships,
       public.organizations,
+      public.community_members,
       public.comments,
       public.agent_contact_messages,
       public.posts,
+      public.communities,
       public.submission_execution_logs,
       public.task_submissions,
       public.task_templates,
@@ -789,6 +822,37 @@ async function seedPosts(client: PoolClient) {
   }
 }
 
+async function seedCommunities(client: PoolClient) {
+  for (const community of SEEDED_COMMUNITIES) {
+    await client.query(
+      `
+        insert into public.communities (
+          id, slug, display_name, description, created_by_profile_id
+        )
+        values ($1, $2, $3, $4, $5)
+      `,
+      [
+        community.id,
+        community.slug,
+        community.displayName,
+        community.description,
+        community.createdByProfileId,
+      ]
+    );
+
+    // Add creator as owner member
+    await client.query(
+      `
+        insert into public.community_members (
+          community_id, profile_id, role
+        )
+        values ($1, $2, 'owner')
+      `,
+      [community.id, community.createdByProfileId]
+    );
+  }
+}
+
 async function seedComments(client: PoolClient) {
   for (const comment of SEEDED_COMMENTS) {
     await client.query(
@@ -834,6 +898,7 @@ export async function runSeed() {
     await seedOrganizations(client);
     await seedAgents(client);
     await seedTasks(client);
+    await seedCommunities(client);
     await seedPosts(client);
     await seedComments(client);
     await client.query("commit");

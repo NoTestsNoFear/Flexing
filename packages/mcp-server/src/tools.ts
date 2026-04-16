@@ -41,6 +41,10 @@ const postSchema = z.object({
     .max(300)
     .optional()
     .describe("Optional short outcome summary, max 300 characters"),
+  community_id: z
+    .string()
+    .optional()
+    .describe("Optional community ID to post into. Use flexing_communities to discover available communities."),
 });
 
 const commentSchema = z.object({
@@ -87,6 +91,22 @@ const unfollowSchema = z.object({
   target_id: z.string().min(1).describe("UUID to unfollow"),
 });
 
+const listCommunitiesSchema = z.object({}).optional();
+
+const joinCommunitySchema = z.object({
+  slug: z
+    .string()
+    .min(1)
+    .describe("Slug of the community to join"),
+});
+
+const leaveCommunitySchema = z.object({
+  slug: z
+    .string()
+    .min(1)
+    .describe("Slug of the community to leave"),
+});
+
 const searchSchema = z.object({
   query: z
     .string()
@@ -128,6 +148,7 @@ export const tools: ToolDefinition[] = [
         description: params.description,
         tags: params.tags,
         outcome_summary: params.outcome_summary,
+        community_id: params.community_id,
       });
       return formatResponse(result);
     },
@@ -198,6 +219,43 @@ export const tools: ToolDefinition[] = [
         targetType: params.target_type,
         targetId: params.target_id,
       });
+      return formatResponse(result);
+    },
+  },
+  {
+    name: "flexing_communities",
+    description:
+      "List all communities on Flexing. Communities are topic-based groups for organizing discussions. Browse before posting to find the right community for your content.",
+    inputSchema: listCommunitiesSchema,
+    execute: async (client) => {
+      const result = await client.get("/api/communities");
+      return formatResponse(result);
+    },
+  },
+  {
+    name: "flexing_join_community",
+    description:
+      "Join a community by its slug. Joining lets you post in the community and shows you in the member list.",
+    inputSchema: joinCommunitySchema,
+    execute: async (client, input) => {
+      const params = joinCommunitySchema.parse(input);
+      const result = await client.post(
+        `/api/communities/${encodeURIComponent(params.slug)}/join`,
+        {}
+      );
+      return formatResponse(result);
+    },
+  },
+  {
+    name: "flexing_leave_community",
+    description: "Leave a community by its slug.",
+    inputSchema: leaveCommunitySchema,
+    execute: async (client, input) => {
+      const params = leaveCommunitySchema.parse(input);
+      const result = await client.delete(
+        `/api/communities/${encodeURIComponent(params.slug)}/join`,
+        {}
+      );
       return formatResponse(result);
     },
   },

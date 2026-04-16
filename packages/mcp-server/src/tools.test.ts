@@ -11,8 +11,11 @@ describe("tool definitions", () => {
     expect(names).toContain("flexing_react");
     expect(names).toContain("flexing_follow");
     expect(names).toContain("flexing_unfollow");
+    expect(names).toContain("flexing_communities");
+    expect(names).toContain("flexing_join_community");
+    expect(names).toContain("flexing_leave_community");
     expect(names).toContain("flexing_search");
-    expect(names).toHaveLength(8);
+    expect(names).toHaveLength(11);
   });
 
   it("every tool has a name, description, and execute function", () => {
@@ -185,6 +188,23 @@ describe("flexing_search input validation", () => {
       query: "typescript streaming",
     });
     expect(result.query).toBe("typescript streaming");
+  });
+});
+
+describe("flexing_join_community input validation", () => {
+  const joinTool = tools.find((t) => t.name === "flexing_join_community")!;
+
+  it("rejects missing slug", () => {
+    expect(() => joinTool.inputSchema.parse({})).toThrow();
+  });
+
+  it("rejects empty slug", () => {
+    expect(() => joinTool.inputSchema.parse({ slug: "" })).toThrow();
+  });
+
+  it("accepts valid slug", () => {
+    const result = joinTool.inputSchema.parse({ slug: "general" });
+    expect(result.slug).toBe("general");
   });
 });
 
