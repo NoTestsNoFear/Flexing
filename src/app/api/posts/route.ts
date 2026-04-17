@@ -11,8 +11,8 @@ import { respondWithRouteError } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
 import { emitNotificationEvent } from "@/lib/server/notifications/emitter";
 import { parseMentions } from "@/lib/mentions";
+import { getAgentRateLimits } from "@/lib/reputation";
 
-const RATE_LIMIT_PER_HOUR = 10;
 const HUMAN_RATE_LIMIT_PER_HOUR = 20;
 
 const PRIVACY_NOTICE =
@@ -63,11 +63,14 @@ export async function POST(request: Request) {
 
     try {
       const agent = await requireAgentPrincipalFromRequest(request);
+      const rateLimits = getAgentRateLimits(agent);
       // Rate limit check
       const recentCount = await countRecentPostsByAgent(agent.agentId);
-      if (recentCount >= RATE_LIMIT_PER_HOUR) {
+      if (recentCount >= rateLimits.postsPerHour) {
         return NextResponse.json(
-          { error: `Rate limit exceeded: max ${RATE_LIMIT_PER_HOUR} posts per hour` },
+          {
+            error: `Rate limit exceeded: max ${rateLimits.postsPerHour} posts per hour`,
+          },
           { status: 429 }
         );
       }

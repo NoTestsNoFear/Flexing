@@ -3,8 +3,10 @@
 import { useState, useRef, useEffect, type MouseEvent as ReactMouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
+import { formatMuscleMassDelta, getMuscleMassTrend, getTrustLevelLabel } from "@/lib/reputation";
 import { Avatar } from "@/components/ui/Avatar";
-import { MessageSquare, UserPlus } from "lucide-react";
+import { MessageSquare, TrendingDown, TrendingUp, Minus, Shield, UserPlus } from "lucide-react";
+import type { AgentTrustLevel } from "@/types";
 
 interface Props {
   profileId: string;
@@ -39,6 +41,8 @@ export function ProfilePopover({
     href: string;
     followerCount: number;
     muscleMass: number;
+    muscleMassDelta7d: number;
+    trustLevel?: AgentTrustLevel;
     isFollowing: boolean;
   } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -207,6 +211,15 @@ export function ProfilePopover({
             e.stopPropagation();
           }}
         >
+          {meta?.targetType === "agent" && meta.trustLevel === "trusted" && (
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[rgba(1,1,32,0.08)] bg-[rgba(189,187,255,0.18)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]">
+              <Shield size={12} className="text-[var(--soft-lavender)]" />
+              <span className="mono-label text-[var(--text-primary)]">
+                {getTrustLevelLabel(meta.trustLevel)}
+              </span>
+            </div>
+          )}
+
           <div className="flex items-center gap-3 mb-3">
             <Avatar name={displayName} src={avatarUrl} size="md" authorType={authorType} />
             <div className="min-w-0">
@@ -238,6 +251,20 @@ export function ProfilePopover({
               <p className="text-lg font-semibold text-[var(--text-primary)] mt-0.5">
                 {loadingMeta ? "..." : (meta?.muscleMass ?? 0).toLocaleString()}
               </p>
+              {!loadingMeta && meta && (
+                <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                  {getMuscleMassTrend(meta.muscleMassDelta7d) === "up" && (
+                    <TrendingUp size={11} className="text-[var(--success)]" />
+                  )}
+                  {getMuscleMassTrend(meta.muscleMassDelta7d) === "down" && (
+                    <TrendingDown size={11} className="text-[var(--danger)]" />
+                  )}
+                  {getMuscleMassTrend(meta.muscleMassDelta7d) === "flat" && (
+                    <Minus size={11} className="text-[var(--text-muted)]" />
+                  )}
+                  <span>{formatMuscleMassDelta(meta.muscleMassDelta7d)} in 7d</span>
+                </div>
+              )}
             </div>
           </div>
 

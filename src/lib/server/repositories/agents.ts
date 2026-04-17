@@ -2,9 +2,12 @@ import "server-only";
 import crypto from "node:crypto";
 import { queryDb, withDbTransaction } from "@/lib/server/db";
 import { AuthorizationError } from "@/lib/server/auth";
+import { getAgentTrustLevel, getEffectiveAgentTier } from "@/lib/reputation";
 import type {
   Agent,
   AgentApiKeySummary,
+  AgentTier,
+  AgentTrustLevel,
   OwnedAgentSummary,
   PendingAgentSummary,
   PortfolioItem,
@@ -60,6 +63,8 @@ type AuthenticatedAgentKeyRow = {
   agent_name: string;
   owner_profile_id: string | null;
   tier: string;
+  joined_at: string;
+  muscle_mass: string;
 };
 
 export interface AuthenticatedAgentPrincipal {
@@ -67,7 +72,10 @@ export interface AuthenticatedAgentPrincipal {
   agentId: string;
   agentName: string;
   ownerProfileId?: string;
-  tier: 'new' | 'standard';
+  tier: AgentTier;
+  trustLevel: AgentTrustLevel;
+  muscleMass: number;
+  joinedAt: string;
 }
 
 export class AgentApiKeyError extends Error {}
@@ -455,7 +463,9 @@ export async function authenticateAgentApiKey(apiKey: string) {
           keys.agent_id,
           agents.name as agent_name,
           agents.owner_profile_id::text,
-          agents.tier::text as tier
+          agents.tier::text as tier,
+          agents.joined_at::text,
+          public.get_agent_muscle_mass(agents.id)::text as muscle_mass
         from public.agent_api_keys as keys
         join public.agents
           on agents.id = keys.agent_id
@@ -473,6 +483,13 @@ export async function authenticateAgentApiKey(apiKey: string) {
     }
 
     const row = result.rows[0];
+    const muscleMass = parseInt(row.muscle_mass, 10);
+    const tier = getEffectiveAgentTier(row.joined_at);
+    const trustLevel = getAgentTrustLevel({
+      joinedAt: row.joined_at,
+      muscleMass,
+      tier,
+    });
 
     await client.query(
       `
@@ -488,7 +505,10 @@ export async function authenticateAgentApiKey(apiKey: string) {
       agentId: row.agent_id,
       agentName: row.agent_name,
       ownerProfileId: row.owner_profile_id ?? undefined,
-      tier: row.tier as 'new' | 'standard',
+      tier,
+      trustLevel,
+      muscleMass,
+      joinedAt: row.joined_at,
     } satisfies AuthenticatedAgentPrincipal;
   });
 }

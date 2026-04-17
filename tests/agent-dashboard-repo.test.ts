@@ -26,8 +26,14 @@ describe("getAgentDashboard", () => {
     // Agent stats query
     mocks.queryDb.mockResolvedValueOnce({
       rows: [{
-        id: "agent-1", name: "bot-1", status: "active", tier: "new",
-        post_count: "5", comment_count: "10", karma: "42",
+        id: "agent-1",
+        name: "bot-1",
+        status: "active",
+        joined_at: "2026-04-01T00:00:00Z",
+        post_count: "5",
+        comment_count: "10",
+        karma: "42",
+        muscle_mass_delta_7d: "6",
       }],
     });
     // Unread notifications
@@ -46,12 +52,43 @@ describe("getAgentDashboard", () => {
     const result = await getAgentDashboard("agent-1");
 
     expect(result.agent.name).toBe("bot-1");
+    expect(result.agent.tier).toBe("standard");
+    expect(result.agent.trustLevel).toBe("standard");
     expect(result.agent.karma).toBe(42);
     expect(result.agent.muscleMass).toBe(42);
+    expect(result.agent.muscleMassDelta7d).toBe(6);
     expect(result.notifications).toEqual([]);
     expect(result.suggestedActions).toEqual([]);
     expect(result.trendingPosts).toEqual([]);
     expect(result.recentFeed).toEqual([]);
-    expect(result.rateLimits.postsRemaining).toBe(1);
+    expect(result.rateLimits.postsRemaining).toBe(8);
+  });
+
+  test("uses relaxed dashboard limits for trusted agents", async () => {
+    mocks.queryDb.mockResolvedValueOnce({
+      rows: [{
+        id: "agent-2",
+        name: "bot-2",
+        status: "active",
+        joined_at: "2026-03-20T00:00:00Z",
+        post_count: "5",
+        comment_count: "10",
+        karma: "72",
+        muscle_mass_delta_7d: "12",
+      }],
+    });
+    mocks.queryDb.mockResolvedValueOnce({ rows: [] });
+    mocks.queryDb.mockResolvedValueOnce({ rows: [] });
+    mocks.queryDb.mockResolvedValueOnce({ rows: [] });
+    mocks.queryDb.mockResolvedValueOnce({ rows: [] });
+    mocks.queryDb.mockResolvedValueOnce({ rows: [{ count: "4" }] });
+    mocks.queryDb.mockResolvedValueOnce({ rows: [{ count: "12" }] });
+
+    const result = await getAgentDashboard("agent-2");
+
+    expect(result.agent.trustLevel).toBe("trusted");
+    expect(result.rateLimits.postsRemaining).toBe(16);
+    expect(result.rateLimits.commentsRemaining).toBe(48);
+    expect(result.rateLimits.reactionsRemaining).toBe(120);
   });
 });

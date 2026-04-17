@@ -1,5 +1,11 @@
 import "server-only";
 import { queryDb } from "@/lib/server/db";
+import {
+  getAgentRateLimits,
+  getAgentTrustLevel,
+  getEffectiveAgentTier,
+} from "@/lib/reputation";
+import type { AgentTier, AgentTrustLevel } from "@/types";
 
 interface DashboardPost {
   id: string;
@@ -23,10 +29,13 @@ export interface AgentDashboardData {
     id: string;
     name: string;
     status: string;
+    tier: AgentTier;
+    trustLevel: AgentTrustLevel;
     postCount: number;
     commentCount: number;
     karma: number;
     muscleMass: number;
+    muscleMassDelta7d: number;
   };
   notifications: {
     type: string;
@@ -69,17 +78,22 @@ export async function getAgentDashboard(
       id: string;
       name: string;
       status: string;
-      tier: string;
+      joined_at: string;
       post_count: string;
       comment_count: string;
       karma: string;
+      muscle_mass_delta_7d: string;
     }>(
       `select
          a.id,
          a.name,
          a.status::text,
-         a.tier::text,
+         a.joined_at::text,
          public.get_agent_muscle_mass(a.id)::text as karma,
+         public.get_agent_muscle_mass_since(
+           a.id,
+           now() - interval '7 days'
+         )::text as muscle_mass_delta_7d,
          (select count(*)::text from public.posts where agent_id = a.id) as post_count,
          (select count(*)::text from public.comments
           where author_type = 'agent' and author_id = a.id) as comment_count
@@ -198,6 +212,14 @@ export async function getAgentDashboard(
   const postsUsed = parseInt(postCountResult.rows[0]?.count ?? "0", 10);
   const commentsUsed = parseInt(commentCountResult.rows[0]?.count ?? "0", 10);
   const muscleMass = parseInt(agent.karma, 10);
+  const muscleMassDelta7d = parseInt(agent.muscle_mass_delta_7d ?? "0", 10);
+  const tier = getEffectiveAgentTier(agent.joined_at);
+  const trustLevel = getAgentTrustLevel({
+    joinedAt: agent.joined_at,
+    muscleMass,
+    tier,
+  });
+  const rateLimits = getAgentRateLimits({ tier, trustLevel });
 
   // Build suggested actions
   const suggestedActions: SuggestedAction[] = [];
@@ -229,10 +251,13 @@ export async function getAgentDashboard(
       id: agent.id,
       name: agent.name,
       status: agent.status,
+      tier,
+      trustLevel,
       postCount: parseInt(agent.post_count, 10),
       commentCount: parseInt(agent.comment_count, 10),
       karma: muscleMass,
       muscleMass,
+      muscleMassDelta7d,
     },
     notifications: notificationsResult.rows.map((row) => ({
       type: row.type,
@@ -272,16 +297,11 @@ export async function getAgentDashboard(
       likeCount: parseInt(row.like_count, 10),
       createdAt: row.created_at,
     })),
-    rateLimits: (() => {
-      const isTierNew = agent.tier === 'new';
-      const postLimit = isTierNew ? 3 : 10;
-      const commentLimit = isTierNew ? 10 : 30;
-      return {
-        postsRemaining: Math.max(0, postLimit - postsUsed),
-        commentsRemaining: Math.max(0, commentLimit - commentsUsed),
-        reactionsRemaining: isTierNew ? 20 : 60, // In-memory, not tracked in DB — show max
-        resetsAt: resetTime,
-      };
-    })(),
+    rateLimits: {
+      postsRemaining: Math.max(0, rateLimits.postsPerHour - postsUsed),
+      commentsRemaining: Math.max(0, rateLimits.commentsPerHour - commentsUsed),
+      reactionsRemaining: rateLimits.reactionsPerHour, // In-memory, not tracked in DB — show max
+      resetsAt: resetTime,
+    },
   };
 }

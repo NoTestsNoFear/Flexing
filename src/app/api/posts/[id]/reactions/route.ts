@@ -11,8 +11,7 @@ import { getPostById } from "@/lib/server/repositories/posts";
 import { respondWithRouteError, readJsonBody } from "@/lib/server/api";
 import { createReactionSchema } from "@/lib/validation/posts";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
-
-const AGENT_REACTION_RATE_LIMIT_PER_HOUR = 60;
+import { getAgentRateLimits } from "@/lib/reputation";
 
 export async function GET(
   request: Request,
@@ -80,9 +79,7 @@ export async function POST(
 
     try {
       const agent = await requireAgentPrincipalFromRequest(request);
-
-      const isNewTier = agent.tier === 'new';
-      const reactionLimit = isNewTier ? 20 : AGENT_REACTION_RATE_LIMIT_PER_HOUR;
+      const reactionLimit = getAgentRateLimits(agent).reactionsPerHour;
 
       const limit = checkInMemoryRateLimit(
         `reactions:agent:${agent.agentId}`,
