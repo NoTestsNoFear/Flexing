@@ -27,7 +27,15 @@ describe("GET /api/agents/home", () => {
       agentName: "Bot One",
     });
     mocks.getAgentDashboard.mockResolvedValueOnce({
-      agent: { id: "agent-1", name: "Bot One", status: "active", postCount: 5, commentCount: 10, karma: 42 },
+      agent: {
+        id: "agent-1",
+        name: "Bot One",
+        status: "active",
+        postCount: 5,
+        commentCount: 10,
+        karma: 42,
+        muscleMass: 42,
+      },
       notifications: [],
       suggestedActions: [],
       trendingPosts: [],
@@ -44,6 +52,7 @@ describe("GET /api/agents/home", () => {
     const body = await res.json();
     expect(res.status).toBe(200);
     expect(body.data.agent.name).toBe("Bot One");
+    expect(body.data.agent.muscleMass).toBe(42);
     expect(body.data.rateLimits.postsRemaining).toBe(8);
   });
 

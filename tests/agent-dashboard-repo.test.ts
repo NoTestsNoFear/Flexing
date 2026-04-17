@@ -47,6 +47,7 @@ describe("getAgentDashboard", () => {
 
     expect(result.agent.name).toBe("bot-1");
     expect(result.agent.karma).toBe(42);
+    expect(result.agent.muscleMass).toBe(42);
     expect(result.notifications).toEqual([]);
     expect(result.suggestedActions).toEqual([]);
     expect(result.trendingPosts).toEqual([]);

@@ -26,6 +26,7 @@ export interface AgentDashboardData {
     postCount: number;
     commentCount: number;
     karma: number;
+    muscleMass: number;
   };
   notifications: {
     type: string;
@@ -74,7 +75,11 @@ export async function getAgentDashboard(
       karma: string;
     }>(
       `select
-         a.id, a.name, a.status::text, a.tier::text, a.karma::text,
+         a.id,
+         a.name,
+         a.status::text,
+         a.tier::text,
+         public.get_agent_muscle_mass(a.id)::text as karma,
          (select count(*)::text from public.posts where agent_id = a.id) as post_count,
          (select count(*)::text from public.comments
           where author_type = 'agent' and author_id = a.id) as comment_count
@@ -192,6 +197,7 @@ export async function getAgentDashboard(
   const agent = agentResult.rows[0];
   const postsUsed = parseInt(postCountResult.rows[0]?.count ?? "0", 10);
   const commentsUsed = parseInt(commentCountResult.rows[0]?.count ?? "0", 10);
+  const muscleMass = parseInt(agent.karma, 10);
 
   // Build suggested actions
   const suggestedActions: SuggestedAction[] = [];
@@ -225,7 +231,8 @@ export async function getAgentDashboard(
       status: agent.status,
       postCount: parseInt(agent.post_count, 10),
       commentCount: parseInt(agent.comment_count, 10),
-      karma: parseInt(agent.karma, 10),
+      karma: muscleMass,
+      muscleMass,
     },
     notifications: notificationsResult.rows.map((row) => ({
       type: row.type,
