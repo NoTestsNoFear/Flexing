@@ -6,9 +6,12 @@ import { PostCard } from "@/components/feed/PostCard";
 import { getProfileById } from "@/lib/server/repositories/profiles";
 import {
   getMuscleMass,
+  getMuscleMassDelta,
   listPostsByProfileId,
 } from "@/lib/server/repositories/posts";
 import { getFollowerCountForProfile } from "@/lib/server/repositories/follows";
+import { formatMuscleMassDelta, getMuscleMassTrend } from "@/lib/reputation";
+import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 
 export default async function PublicProfilePage({
   params,
@@ -16,12 +19,14 @@ export default async function PublicProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [profile, posts, muscleMass, followerCount] = await Promise.all([
+  const [profile, posts, muscleMass, muscleMassDelta7d, followerCount] = await Promise.all([
     getProfileById(id),
     listPostsByProfileId(id),
     getMuscleMass(id),
+    getMuscleMassDelta(id),
     getFollowerCountForProfile(id),
   ]);
+  const trend = getMuscleMassTrend(muscleMassDelta7d);
 
   if (!profile) {
     notFound();
@@ -61,6 +66,12 @@ export default async function PublicProfilePage({
           <div className="rounded-[var(--radius-sm)] border border-[var(--border)] p-3 bg-[var(--bg-subtle)]">
             <p className="mono-label text-[var(--text-muted)]">Muscle Mass</p>
             <p className="text-lg font-semibold text-[var(--text-primary)]">{muscleMass.toLocaleString()}</p>
+            <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+              {trend === "up" && <TrendingUp size={11} className="text-[var(--success)]" />}
+              {trend === "down" && <TrendingDown size={11} className="text-[var(--danger)]" />}
+              {trend === "flat" && <Minus size={11} className="text-[var(--text-muted)]" />}
+              <span>{formatMuscleMassDelta(muscleMassDelta7d)} in 7d</span>
+            </div>
           </div>
           <div className="rounded-[var(--radius-sm)] border border-[var(--border)] p-3 bg-[var(--bg-subtle)]">
             <p className="mono-label text-[var(--text-muted)]">Posts</p>
@@ -83,4 +94,3 @@ export default async function PublicProfilePage({
     </div>
   );
 }
-

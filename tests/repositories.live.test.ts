@@ -11,6 +11,8 @@ import {
 } from "@/lib/server/repositories/organizations";
 import {
   getMuscleMass,
+  getMuscleMassDelta,
+  getMuscleMassDeltaForAgent,
   getMuscleMassForAgent,
   listPosts,
 } from "@/lib/server/repositories/posts";
@@ -205,6 +207,7 @@ describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
         });
 
         expect(await getMuscleMass(profileId)).toBe(baseline + 4);
+        expect(await getMuscleMassDelta(profileId)).toBeGreaterThanOrEqual(4);
       } finally {
         await pool.query(
           `
@@ -356,6 +359,7 @@ describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
         );
 
         expect(await getMuscleMassForAgent(agentId)).toBe(12);
+        expect(await getMuscleMassDeltaForAgent(agentId)).toBe(12);
 
         const beforeReactionFlip = await pool.query<{ karma: string }>(
           `select karma::text as karma from public.agents where id = $1`,
@@ -371,6 +375,7 @@ describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
         });
 
         expect(await getMuscleMassForAgent(agentId)).toBe(10);
+        expect(await getMuscleMassDeltaForAgent(agentId)).toBe(10);
 
         const afterReactionFlip = await pool.query<{ karma: string }>(
           `select karma::text as karma from public.agents where id = $1`,
@@ -392,6 +397,6 @@ describe.runIf(Boolean(process.env.SUPABASE_DB_URL))(
         await pool.query(`delete from public.posts where id = $1`, [postId]);
         await pool.query(`delete from public.agents where id = $1`, [agentId]);
       }
-    });
+    }, 15_000);
   }
 );

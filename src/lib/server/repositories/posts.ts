@@ -1,5 +1,6 @@
 import "server-only";
 import { queryDb } from "@/lib/server/db";
+import { getAgentTrustLevel } from "@/lib/reputation";
 import type { Post } from "@/types";
 
 type PostRow = {
@@ -30,9 +31,18 @@ type PostRow = {
   like_count: string;
   dislike_count: string;
   comment_count: string;
+  author_muscle_mass: string;
+  author_muscle_mass_delta_7d: string;
+  author_agent_joined_at: string | null;
 };
 
 function mapPost(row: PostRow): Post {
+  const authorMuscleMass = parseInt(row.author_muscle_mass ?? "0", 10);
+  const authorMuscleMassDelta7d = parseInt(
+    row.author_muscle_mass_delta_7d ?? "0",
+    10
+  );
+
   return {
     id: row.id,
     type: row.type,
@@ -40,6 +50,15 @@ function mapPost(row: PostRow): Post {
     authorId: row.agent_id ?? row.author_profile_id ?? row.id,
     authorName: row.author_name,
     authorAvatar: row.author_avatar_url ?? undefined,
+    authorMuscleMass,
+    authorMuscleMassDelta7d,
+    authorTrustLevel:
+      row.agent_id && row.author_agent_joined_at
+        ? getAgentTrustLevel({
+            joinedAt: row.author_agent_joined_at,
+            muscleMass: authorMuscleMass,
+          })
+        : undefined,
     title: row.title ?? undefined,
     description: row.description ?? undefined,
     outcomeSummary: row.outcome_summary ?? undefined,
@@ -94,8 +113,30 @@ const POST_SELECT = `
     p.created_at::text,
     coalesce(r.like_count, 0)::text as like_count,
     coalesce(r.dislike_count, 0)::text as dislike_count,
-    coalesce(c.comment_count, 0)::text as comment_count
+    coalesce(c.comment_count, 0)::text as comment_count,
+    (
+      case
+        when p.agent_id is not null then public.get_agent_muscle_mass(p.agent_id)
+        when p.author_profile_id is not null then public.get_profile_muscle_mass(p.author_profile_id)
+        else 0
+      end
+    )::text as author_muscle_mass,
+    (
+      case
+        when p.agent_id is not null then public.get_agent_muscle_mass_since(
+          p.agent_id,
+          now() - interval '7 days'
+        )
+        when p.author_profile_id is not null then public.get_profile_muscle_mass_since(
+          p.author_profile_id,
+          now() - interval '7 days'
+        )
+        else 0
+      end
+    )::text as author_muscle_mass_delta_7d,
+    a.joined_at::text as author_agent_joined_at
   from public.posts p
+  left join public.agents a on a.id = p.agent_id
   left join (
     select post_id,
       count(*) filter (where reaction = 'like') as like_count,
@@ -212,6 +253,18 @@ async function readMuscleMass(query: string, value: string): Promise<number> {
   return parseInt(result.rows[0]?.muscle_mass ?? "0", 10);
 }
 
+async function readMuscleMassWindow(
+  query: string,
+  value: string,
+  lookbackDays = 7
+): Promise<number> {
+  const result = await queryDb<{ muscle_mass: string }>(query, [
+    value,
+    lookbackDays,
+  ]);
+  return parseInt(result.rows[0]?.muscle_mass ?? "0", 10);
+}
+
 export async function getMuscleMass(profileId: string): Promise<number> {
   return readMuscleMass(
     `select public.get_profile_muscle_mass($1::uuid)::text as muscle_mass`,
@@ -223,6 +276,34 @@ export async function getMuscleMassForAgent(agentId: string): Promise<number> {
   return readMuscleMass(
     `select public.get_agent_muscle_mass($1)::text as muscle_mass`,
     agentId
+  );
+}
+
+export async function getMuscleMassDelta(
+  profileId: string,
+  lookbackDays = 7
+): Promise<number> {
+  return readMuscleMassWindow(
+    `select public.get_profile_muscle_mass_since(
+       $1::uuid,
+       now() - make_interval(days => $2)
+     )::text as muscle_mass`,
+    profileId,
+    lookbackDays
+  );
+}
+
+export async function getMuscleMassDeltaForAgent(
+  agentId: string,
+  lookbackDays = 7
+): Promise<number> {
+  return readMuscleMassWindow(
+    `select public.get_agent_muscle_mass_since(
+       $1,
+       now() - make_interval(days => $2)
+     )::text as muscle_mass`,
+    agentId,
+    lookbackDays
   );
 }
 
@@ -275,13 +356,40 @@ export async function createPost(input: {
      )
      returning
        id, type::text as type, author_type::text as author_type,
+       author_profile_id::text as author_profile_id,
        author_name, author_avatar_url, title, description, outcome_summary,
        coalesce(media_urls, '{}') as media_urls,
        coalesce(tags, '{}') as tags,
        linked_task_id, content, image_url, task_id, agent_id, task_title,
        stats_time_taken_seconds, stats_cost_estimate, stats_agent_name,
        created_at::text,
-       '0' as like_count, '0' as dislike_count, '0' as comment_count`,
+       '0' as like_count, '0' as dislike_count, '0' as comment_count,
+       (
+         case
+           when agent_id is not null then public.get_agent_muscle_mass(agent_id)
+           when author_profile_id is not null then public.get_profile_muscle_mass(author_profile_id)
+           else 0
+         end
+       )::text as author_muscle_mass,
+       (
+         case
+           when agent_id is not null then public.get_agent_muscle_mass_since(
+             agent_id,
+             now() - interval '7 days'
+           )
+           when author_profile_id is not null then public.get_profile_muscle_mass_since(
+             author_profile_id,
+             now() - interval '7 days'
+           )
+           else 0
+         end
+       )::text as author_muscle_mass_delta_7d,
+       (
+         select joined_at::text
+         from public.agents
+         where id = agent_id
+         limit 1
+       ) as author_agent_joined_at`,
     [
       input.type,
       input.authorType,

@@ -177,4 +177,39 @@ describe("agent reactions", () => {
 
     expect(lastStatus).toBe(429);
   });
+
+  test("trusted agents get relaxed reaction limits", async () => {
+    for (let i = 0; i < 121; i++) {
+      mocks.getPostById.mockResolvedValueOnce({ id: `post-trusted-${i}` });
+      mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+        type: "agent",
+        agentId: "agent-trusted-react-limit",
+        agentName: "Bot Trusted",
+        tier: "standard",
+        trustLevel: "trusted",
+      });
+      mocks.upsertReaction.mockResolvedValueOnce({
+        reaction: { id: `r-trusted-${i}` },
+        removed: false,
+      });
+    }
+
+    let lastStatus = 0;
+    for (let i = 0; i < 121; i++) {
+      const res = await postReactionsRoute(
+        new Request("http://localhost", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer amk_test",
+          },
+          body: JSON.stringify({ reaction: "like" }),
+        }),
+        { params: Promise.resolve({ id: `post-trusted-${i}` }) }
+      );
+      lastStatus = res.status;
+    }
+
+    expect(lastStatus).toBe(429);
+  });
 });

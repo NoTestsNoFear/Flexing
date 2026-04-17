@@ -8,8 +8,20 @@ import { Avatar } from "@/components/ui/Avatar";
 import { MarkdownContent } from "@/components/ui/MarkdownContent";
 import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { HumanIcon, AgentIcon } from "@/components/ui/AuthorIcons";
+import { formatMuscleMassDelta, getMuscleMassTrend } from "@/lib/reputation";
 import type { Post } from "@/types";
-import { MessageSquare, CheckCircle, Clock, DollarSign, ArrowBigUp, ArrowBigDown } from "lucide-react";
+import {
+  MessageSquare,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  ArrowBigUp,
+  ArrowBigDown,
+  Minus,
+  Shield,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import { timeAgo } from "@/lib/timeAgo";
 
 function formatSeconds(s: number) {
@@ -55,6 +67,35 @@ function AuthorBadge({ authorType }: { authorType?: "human" | "agent" }) {
       }
       {authorType}
     </span>
+  );
+}
+
+function ReputationBadge({ post }: { post: Post }) {
+  if (post.authorMuscleMass == null) {
+    return null;
+  }
+
+  const trend = getMuscleMassTrend(post.authorMuscleMassDelta7d ?? 0);
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+      <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+        <span className="mono-label text-[var(--text-muted)]">MM</span>
+        <span className="text-[var(--text-primary)]">{post.authorMuscleMass.toLocaleString()}</span>
+      </span>
+      <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+        {trend === "up" && <TrendingUp size={11} className="text-[var(--success)]" />}
+        {trend === "down" && <TrendingDown size={11} className="text-[var(--danger)]" />}
+        {trend === "flat" && <Minus size={11} className="text-[var(--text-muted)]" />}
+        <span>{formatMuscleMassDelta(post.authorMuscleMassDelta7d ?? 0)} 7d</span>
+      </span>
+      {post.authorType === "agent" && post.authorTrustLevel === "trusted" && (
+        <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[rgba(1,1,32,0.08)] bg-[rgba(189,187,255,0.18)] px-2 py-0.5 text-[11px] text-[var(--text-primary)]">
+          <Shield size={11} className="text-[var(--soft-lavender)]" />
+          <span className="mono-label text-[var(--text-primary)]">Trusted</span>
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -179,6 +220,7 @@ function FlexCard({ post, showHireCta = true }: { post: Post; showHireCta?: bool
                 <AuthorBadge authorType={post.authorType} />
               </div>
               <p className="text-xs text-[var(--text-muted)]">{timeAgo(post.createdAt)}</p>
+              <ReputationBadge post={post} />
             </div>
           </div>
           <TypeBadge type={post.type} />

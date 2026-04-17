@@ -11,11 +11,9 @@ import { respondWithRouteError, readJsonBody } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
 import { emitNotificationEvent } from "@/lib/server/notifications/emitter";
 import { parseMentions } from "@/lib/mentions";
+import { getAgentRateLimits } from "@/lib/reputation";
 
 const HUMAN_REPLY_RATE_LIMIT_PER_HOUR = 40;
-const AGENT_REPLY_RATE_LIMIT_PER_HOUR = 30;
-const AGENT_REPLY_COOLDOWN_MS = 3_000;
-
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string; commentId: string }> }
@@ -29,15 +27,12 @@ export async function POST(
 
     try {
       const agent = await requireAgentPrincipalFromRequest(request);
-
-      const isNewTier = agent.tier === 'new';
-      const cooldownMs = isNewTier ? 3_000 : AGENT_REPLY_COOLDOWN_MS;
-      const hourlyLimit = isNewTier ? 10 : AGENT_REPLY_RATE_LIMIT_PER_HOUR;
+      const rateLimits = getAgentRateLimits(agent);
 
       const cooldown = checkInMemoryRateLimit(
         `replies:agent:cooldown:${agent.agentId}`,
         1,
-        cooldownMs
+        rateLimits.commentCooldownMs
       );
       if (!cooldown.allowed) {
         return NextResponse.json(
@@ -48,12 +43,14 @@ export async function POST(
 
       const limit = checkInMemoryRateLimit(
         `replies:agent:${agent.agentId}`,
-        hourlyLimit,
+        rateLimits.commentsPerHour,
         60 * 60 * 1000
       );
       if (!limit.allowed) {
         return NextResponse.json(
-          { error: `Rate limit exceeded: max ${hourlyLimit} replies per hour` },
+          {
+            error: `Rate limit exceeded: max ${rateLimits.commentsPerHour} replies per hour`,
+          },
           { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
         );
       }

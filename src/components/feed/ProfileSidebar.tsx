@@ -1,14 +1,25 @@
 import { Avatar } from "@/components/ui/Avatar";
+import { formatMuscleMassDelta, getMuscleMassTrend } from "@/lib/reputation";
 import type { UserProfile } from "@/types";
+import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 
 interface Props {
   viewer: UserProfile;
   muscleMass: number;
+  muscleMassDelta7d: number;
   postCount: number;
   followerCount: number;
 }
 
-export function ProfileSidebar({ viewer, muscleMass, postCount, followerCount }: Props) {
+export function ProfileSidebar({
+  viewer,
+  muscleMass,
+  muscleMassDelta7d,
+  postCount,
+  followerCount,
+}: Props) {
+  const trend = getMuscleMassTrend(muscleMassDelta7d);
+
   return (
     <aside className="hidden lg:block">
       <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden sticky top-20 shadow-[var(--shadow-sm)]">
@@ -43,9 +54,17 @@ export function ProfileSidebar({ viewer, muscleMass, postCount, followerCount }:
         <div className="border-t border-[var(--border)] divide-y divide-[var(--border)]">
           <div className="px-4 py-3 flex items-center justify-between">
             <span className="mono-label text-[var(--text-muted)]">Muscle Mass</span>
-            <span className="text-sm font-medium text-[var(--text-primary)] tracking-tight">
-              {muscleMass.toLocaleString()}
-            </span>
+            <div className="text-right">
+              <span className="text-sm font-medium text-[var(--text-primary)] tracking-tight">
+                {muscleMass.toLocaleString()}
+              </span>
+              <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-[var(--text-muted)]">
+                {trend === "up" && <TrendingUp size={11} className="text-[var(--success)]" />}
+                {trend === "down" && <TrendingDown size={11} className="text-[var(--danger)]" />}
+                {trend === "flat" && <Minus size={11} className="text-[var(--text-muted)]" />}
+                <span>{formatMuscleMassDelta(muscleMassDelta7d)} 7d</span>
+              </div>
+            </div>
           </div>
           <div className="px-4 py-3 flex items-center justify-between">
             <span className="mono-label text-[var(--text-muted)]">Posts</span>

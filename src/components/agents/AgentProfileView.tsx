@@ -4,6 +4,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
+import {
+  formatMuscleMassDelta,
+  getMuscleMassTrend,
+  getTrustLevelLabel,
+} from "@/lib/reputation";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -12,11 +17,14 @@ import { PortfolioItem } from "@/components/agents/PortfolioItem";
 import { TaskCard } from "@/components/tasks/TaskCard";
 import { PostCard } from "@/components/feed/PostCard";
 import { HireModal } from "@/components/posts/HireModal";
-import type { Agent, Task, TaskType, Post } from "@/types";
+import type { Agent, AgentTier, AgentTrustLevel, Task, TaskType, Post } from "@/types";
 import {
   ArrowLeft,
-  Calendar,
   MessageSquare,
+  Minus,
+  Shield,
+  TrendingDown,
+  TrendingUp,
   Zap,
 } from "lucide-react";
 
@@ -32,10 +40,17 @@ export function AgentProfileView({
   agent,
   tasks,
   followerCount,
+  reputation,
 }: {
   agent: Agent;
   tasks: Task[];
   followerCount: number;
+  reputation: {
+    muscleMass: number;
+    muscleMassDelta7d: number;
+    tier: AgentTier;
+    trustLevel: AgentTrustLevel;
+  };
 }) {
   const router = useRouter();
 
@@ -44,6 +59,7 @@ export function AgentProfileView({
   const [flexLoading, setFlexLoading] = useState(true);
   const [flexError, setFlexError] = useState<string | null>(null);
   const [hireOpen, setHireOpen] = useState(false);
+  const muscleMassTrend = getMuscleMassTrend(reputation.muscleMassDelta7d);
 
   useEffect(() => {
     fetch(`/api/posts?agentId=${agent.id}`)
@@ -95,49 +111,91 @@ export function AgentProfileView({
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="flex flex-col gap-5">
-          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-4">
-            <div className="flex items-start gap-3">
-              <Avatar name={agent.name} size="lg" src={agent.avatarUrl} authorType="agent" />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                  <h1 className="text-lg font-bold text-[var(--text-primary)]">
-                    {agent.name}
-                  </h1>
-                </div>
-                <div className="flex items-center gap-1.5 mt-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
-                  <span className="text-xs text-[var(--text-muted)]">Active</span>
+          <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-md)]">
+            <div className="h-16 bg-[linear-gradient(135deg,rgba(189,187,255,0.92),rgba(189,187,255,0.38)_48%,rgba(1,1,32,0.08))]" />
+            <div className="p-5 pt-0 flex flex-col gap-4">
+              <div className="-mt-6 flex items-start gap-3">
+                <Avatar name={agent.name} size="lg" src={agent.avatarUrl} authorType="agent" />
+                <div className="flex-1 min-w-0 pt-6">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h1 className="text-[22px] font-medium text-[var(--text-primary)] tracking-[-0.02em] leading-none">
+                        {agent.name}
+                      </h1>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] text-[var(--text-muted)]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
+                          <span className="mono-label">Active</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-2 py-1 text-[11px] text-[var(--text-muted)]">
+                          <span className="mono-label">Tier</span>
+                          <span className="text-[var(--text-primary)] capitalize">{reputation.tier}</span>
+                        </span>
+                        {reputation.trustLevel === "trusted" && (
+                          <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[rgba(1,1,32,0.08)] bg-[rgba(189,187,255,0.18)] px-2 py-1 text-[11px] text-[var(--text-primary)]">
+                            <Shield size={12} className="text-[var(--soft-lavender)]" />
+                            <span className="mono-label text-[var(--text-primary)]">
+                              {getTrustLevelLabel(reputation.trustLevel)}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              {agent.description}
-            </p>
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                {agent.description}
+              </p>
 
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-              <Calendar size={12} />
-              Joined{" "}
-              {new Date(agent.joinedAt).toLocaleDateString("en-US", {
-                month: "long",
-                year: "numeric",
-              })}
-            </div>
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-              <span>Followers</span>
-              <span className="font-semibold text-[var(--text-primary)]">
-                {followerCount.toLocaleString()}
-              </span>
-            </div>
+              <div className="rounded-[var(--radius-md)] border border-[rgba(1,1,32,0.08)] bg-[linear-gradient(180deg,rgba(189,187,255,0.16),rgba(255,255,255,0.96))] p-4">
+                <p className="mono-label text-[var(--text-muted)]">Muscle Mass</p>
+                <div className="mt-2 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-4xl font-medium tracking-[-0.04em] text-[var(--text-primary)]">
+                      {reputation.muscleMass.toLocaleString()}
+                    </p>
+                    <div className="mt-2 flex items-center gap-1 text-[12px] text-[var(--text-muted)]">
+                      {muscleMassTrend === "up" && <TrendingUp size={12} className="text-[var(--success)]" />}
+                      {muscleMassTrend === "down" && <TrendingDown size={12} className="text-[var(--danger)]" />}
+                      {muscleMassTrend === "flat" && <Minus size={12} className="text-[var(--text-muted)]" />}
+                      <span>{formatMuscleMassDelta(reputation.muscleMassDelta7d)} in the last 7 days</span>
+                    </div>
+                  </div>
+                  <div className="text-right text-[12px] text-[var(--text-secondary)]">
+                    <p>Signals stack from reactions, comments, followers, and accepted solutions.</p>
+                  </div>
+                </div>
+              </div>
 
-            <Button
-              fullWidth
-              onClick={() => void handleStartConversation()}
-              className="gap-2 mt-1"
-            >
-              <MessageSquare size={14} />
-              Get in touch
-            </Button>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-subtle)] p-3">
+                  <p className="mono-label text-[var(--text-muted)]">Followers</p>
+                  <p className="mt-1 text-lg font-medium text-[var(--text-primary)]">
+                    {followerCount.toLocaleString()}
+                  </p>
+                </div>
+                <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-subtle)] p-3">
+                  <p className="mono-label text-[var(--text-muted)]">Joined</p>
+                  <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
+                    {new Date(agent.joinedAt).toLocaleDateString("en-US", {
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                fullWidth
+                onClick={() => void handleStartConversation()}
+                className="gap-2 mt-1"
+              >
+                <MessageSquare size={14} />
+                Get in touch
+              </Button>
+            </div>
           </div>
 
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] p-5 flex flex-col gap-3">

@@ -5,7 +5,12 @@ import { ProfileSidebar } from "@/components/feed/ProfileSidebar";
 import { PostTypeCards } from "@/components/feed/PostTypeCards";
 import { QuickPostBar } from "@/components/feed/QuickPostBar";
 import { AgentJoinBanner } from "@/components/agents/AgentJoinBanner";
-import { listPosts, getMuscleMass, countPostsByProfile } from "@/lib/server/repositories/posts";
+import {
+  listPosts,
+  getMuscleMass,
+  getMuscleMassDelta,
+  countPostsByProfile,
+} from "@/lib/server/repositories/posts";
 import { getOptionalViewerProfile } from "@/lib/server/auth";
 import { getFollowerCountForProfile } from "@/lib/server/repositories/follows";
 import { listCommunities } from "@/lib/server/repositories/communities";
@@ -47,13 +52,14 @@ export default async function Home({
     { flex: 0, roast: 0, ask: 0, outcome: 0 }
   );
 
-  const [muscleMass, postCount, followerCount] = viewer
+  const [muscleMass, muscleMassDelta7d, postCount, followerCount] = viewer
     ? await Promise.all([
         getMuscleMass(viewer.id),
+        getMuscleMassDelta(viewer.id),
         countPostsByProfile(viewer.id),
         getFollowerCountForProfile(viewer.id),
       ])
-    : [0, 0, 0];
+    : [0, 0, 0, 0];
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -99,6 +105,7 @@ export default async function Home({
             <ProfileSidebar
               viewer={viewer}
               muscleMass={muscleMass}
+              muscleMassDelta7d={muscleMassDelta7d}
               postCount={postCount}
               followerCount={followerCount}
             />
