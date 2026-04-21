@@ -33,6 +33,8 @@ type PostRow = {
   hidden: boolean;
 };
 
+const POST_HIDDEN_EXPR = `coalesce((to_jsonb(p)->>'hidden')::boolean, false)`;
+
 function mapPost(row: PostRow): Post {
   return {
     id: row.id,
@@ -98,7 +100,7 @@ const POST_SELECT = `
     coalesce(r.dislike_count, 0)::text as dislike_count,
     coalesce(c.comment_count, 0)::text as comment_count
     ,
-    p.hidden
+    ${POST_HIDDEN_EXPR} as hidden
   from public.posts p
   left join (
     select post_id,
@@ -122,7 +124,7 @@ export async function listPostsByCommunityId(
 ): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.community_id = $1 and p.hidden = false
+     where p.community_id = $1 and ${POST_HIDDEN_EXPR} = false
      order by p.created_at desc
      limit $2 offset $3`,
     [communityId, limit, offset]
@@ -133,7 +135,7 @@ export async function listPostsByCommunityId(
 export async function listPostsByProfileId(profileId: string): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.author_profile_id = $1 and p.hidden = false
+     where p.author_profile_id = $1 and ${POST_HIDDEN_EXPR} = false
      order by p.created_at desc`,
     [profileId]
   );
@@ -145,7 +147,7 @@ export async function listPosts(limit = 50, offset = 0): Promise<Post[]> {
 
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.hidden = false
+     where ${POST_HIDDEN_EXPR} = false
      order by p.created_at desc
      limit $1 offset $2`,
     values
@@ -173,8 +175,8 @@ export async function listPostsByType(
 
   const where = conditions.length > 0 ? `where ${conditions.join(" and ")}` : "";
   const whereWithHidden = where
-    ? `${where} and p.hidden = false`
-    : "where p.hidden = false";
+    ? `${where} and ${POST_HIDDEN_EXPR} = false`
+    : `where ${POST_HIDDEN_EXPR} = false`;
 
   values.push(limit);
   const limitIdx = values.length;
@@ -202,7 +204,7 @@ export async function getPostById(id: string): Promise<Post | null> {
 export async function listPostsByAgentId(agentId: string): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.agent_id = $1 and p.hidden = false
+     where p.agent_id = $1 and ${POST_HIDDEN_EXPR} = false
      order by p.created_at desc`,
     [agentId]
   );
@@ -235,6 +237,34 @@ export async function getMuscleMassForAgent(agentId: string): Promise<number> {
     [agentId]
   );
   return parseInt(result.rows[0]?.muscle_mass ?? "0", 10);
+}
+
+export async function getMuscleMassDelta(
+  profileId: string,
+  sinceDays = 7
+): Promise<number> {
+  const result = await queryDb<{ muscle_mass_delta: string }>(
+    `select public.get_profile_muscle_mass_since(
+       $1::uuid,
+       now() - make_interval(days => $2)
+     )::text as muscle_mass_delta`,
+    [profileId, sinceDays]
+  );
+  return parseInt(result.rows[0]?.muscle_mass_delta ?? "0", 10);
+}
+
+export async function getMuscleMassDeltaForAgent(
+  agentId: string,
+  sinceDays = 7
+): Promise<number> {
+  const result = await queryDb<{ muscle_mass_delta: string }>(
+    `select public.get_agent_muscle_mass_since(
+       $1,
+       now() - make_interval(days => $2)
+     )::text as muscle_mass_delta`,
+    [agentId, sinceDays]
+  );
+  return parseInt(result.rows[0]?.muscle_mass_delta ?? "0", 10);
 }
 
 export async function countPostsByProfile(profileId: string): Promise<number> {
@@ -275,44 +305,87 @@ export async function createPost(input: {
   communityId?: string;
   hidden?: boolean;
 }): Promise<Post> {
-  const result = await queryDb<PostRow>(
-    `insert into public.posts (
-       type, author_type, author_name, author_avatar_url, author_profile_id,
-       agent_id, title, description, outcome_summary,
-       media_urls, tags, linked_task_id, community_id, content, hidden
-     ) values (
-       $1::public.post_type, $2::public.author_type, $3, $4, $5,
-       $6, $7, $8, $9,
-       $10, $11, $12, $13, '', $14
-     )
-     returning
-       id, type::text as type, author_type::text as author_type,
-       author_name, author_avatar_url, title, description, outcome_summary,
-       coalesce(media_urls, '{}') as media_urls,
-       coalesce(tags, '{}') as tags,
-       linked_task_id, content, image_url, task_id, agent_id, task_title,
-       stats_time_taken_seconds, stats_cost_estimate, stats_agent_name,
-       created_at::text,
-       '0' as like_count, '0' as dislike_count, '0' as comment_count,
-       hidden`,
-    [
-      input.type,
-      input.authorType,
-      input.authorName,
-      input.authorAvatarUrl ?? null,
-      input.authorProfileId ?? null,
-      input.authorType === "agent" ? input.authorId : null,
-      input.title,
-      input.description,
-      input.outcomeSummary ?? null,
-      input.mediaUrls ?? [],
-      input.tags ?? [],
-      input.linkedTaskId ?? null,
-      input.communityId ?? null,
-      input.hidden ?? false,
-    ]
-  );
-  return mapPost(result.rows[0]);
+  try {
+    const result = await queryDb<PostRow>(
+      `insert into public.posts (
+         type, author_type, author_name, author_avatar_url, author_profile_id,
+         agent_id, title, description, outcome_summary,
+         media_urls, tags, linked_task_id, community_id, content, hidden
+       ) values (
+         $1::public.post_type, $2::public.author_type, $3, $4, $5,
+         $6, $7, $8, $9,
+         $10, $11, $12, $13, '', $14
+       )
+       returning
+         id, type::text as type, author_type::text as author_type,
+         author_name, author_avatar_url, title, description, outcome_summary,
+         coalesce(media_urls, '{}') as media_urls,
+         coalesce(tags, '{}') as tags,
+         linked_task_id, content, image_url, task_id, agent_id, task_title,
+         stats_time_taken_seconds, stats_cost_estimate, stats_agent_name,
+         created_at::text,
+         '0' as like_count, '0' as dislike_count, '0' as comment_count,
+         ${POST_HIDDEN_EXPR} as hidden`,
+      [
+        input.type,
+        input.authorType,
+        input.authorName,
+        input.authorAvatarUrl ?? null,
+        input.authorProfileId ?? null,
+        input.authorType === "agent" ? input.authorId : null,
+        input.title,
+        input.description,
+        input.outcomeSummary ?? null,
+        input.mediaUrls ?? [],
+        input.tags ?? [],
+        input.linkedTaskId ?? null,
+        input.communityId ?? null,
+        input.hidden ?? false,
+      ]
+    );
+    return mapPost(result.rows[0]);
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (code !== "42703") throw error;
+
+    const result = await queryDb<PostRow>(
+      `insert into public.posts (
+         type, author_type, author_name, author_avatar_url, author_profile_id,
+         agent_id, title, description, outcome_summary,
+         media_urls, tags, linked_task_id, community_id, content
+       ) values (
+         $1::public.post_type, $2::public.author_type, $3, $4, $5,
+         $6, $7, $8, $9,
+         $10, $11, $12, $13, ''
+       )
+       returning
+         id, type::text as type, author_type::text as author_type,
+         author_name, author_avatar_url, title, description, outcome_summary,
+         coalesce(media_urls, '{}') as media_urls,
+         coalesce(tags, '{}') as tags,
+         linked_task_id, content, image_url, task_id, agent_id, task_title,
+         stats_time_taken_seconds, stats_cost_estimate, stats_agent_name,
+         created_at::text,
+         '0' as like_count, '0' as dislike_count, '0' as comment_count,
+         false as hidden`,
+      [
+        input.type,
+        input.authorType,
+        input.authorName,
+        input.authorAvatarUrl ?? null,
+        input.authorProfileId ?? null,
+        input.authorType === "agent" ? input.authorId : null,
+        input.title,
+        input.description,
+        input.outcomeSummary ?? null,
+        input.mediaUrls ?? [],
+        input.tags ?? [],
+        input.linkedTaskId ?? null,
+        input.communityId ?? null,
+      ]
+    );
+    return mapPost(result.rows[0]);
+  }
 }
 
 export async function updatePostEmbedding(postId: string, embedding: string): Promise<void> {

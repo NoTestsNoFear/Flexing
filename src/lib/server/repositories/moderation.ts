@@ -71,6 +71,26 @@ interface ActionRow {
   created_at: string;
 }
 
+async function setHiddenIfSupported(
+  client: PoolClient,
+  targetType: "post" | "comment",
+  targetId: string,
+  hidden: boolean
+): Promise<void> {
+  const sql =
+    targetType === "post"
+      ? `update public.posts set hidden = $2 where id = $1`
+      : `update public.comments set hidden = $2 where id = $1`;
+
+  try {
+    await client.query(sql, [targetId, hidden]);
+  } catch (error) {
+    if ((error as { code?: string }).code !== "42703") {
+      throw error;
+    }
+  }
+}
+
 function mapReport(row: ReportRow): ModerationReport {
   return {
     id: row.id,
@@ -213,18 +233,18 @@ async function applyActionToTarget(client: PoolClient, input: {
 }) {
   if (input.targetType === "post") {
     if (input.actionType === "hide") {
-      await client.query(`update public.posts set hidden = true where id = $1`, [input.targetId]);
+      await setHiddenIfSupported(client, "post", input.targetId, true);
     } else if (input.actionType === "unhide") {
-      await client.query(`update public.posts set hidden = false where id = $1`, [input.targetId]);
+      await setHiddenIfSupported(client, "post", input.targetId, false);
     }
     return;
   }
 
   if (input.targetType === "comment") {
     if (input.actionType === "hide") {
-      await client.query(`update public.comments set hidden = true where id = $1`, [input.targetId]);
+      await setHiddenIfSupported(client, "comment", input.targetId, true);
     } else if (input.actionType === "unhide") {
-      await client.query(`update public.comments set hidden = false where id = $1`, [input.targetId]);
+      await setHiddenIfSupported(client, "comment", input.targetId, false);
     }
     return;
   }

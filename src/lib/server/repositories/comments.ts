@@ -14,6 +14,8 @@ type CommentRow = {
   created_at: string;
 };
 
+const COMMENT_HIDDEN_EXPR_C = `coalesce((to_jsonb(c)->>'hidden')::boolean, false)`;
+
 function mapComment(row: CommentRow, replies: Comment[] = []): Comment {
   return {
     id: row.id,
@@ -31,11 +33,11 @@ function mapComment(row: CommentRow, replies: Comment[] = []): Comment {
 
 export async function listCommentsForPost(postId: string): Promise<Comment[]> {
   const result = await queryDb<CommentRow>(
-    `select id, post_id, parent_comment_id, author_type::text,
-            author_id, author_name, content, hidden, created_at::text
-     from public.comments
-     where post_id = $1
-       and hidden = false
+    `select c.id, c.post_id, c.parent_comment_id, c.author_type::text,
+            author_id, author_name, content, ${COMMENT_HIDDEN_EXPR_C} as hidden, created_at::text
+     from public.comments c
+     where c.post_id = $1
+       and ${COMMENT_HIDDEN_EXPR_C} = false
      order by created_at asc`,
     [postId]
   );
@@ -68,10 +70,10 @@ export async function listCommentsForPost(postId: string): Promise<Comment[]> {
 
 export async function getCommentById(commentId: string, postId: string): Promise<Comment | null> {
   const result = await queryDb<CommentRow>(
-    `select id, post_id, parent_comment_id, author_type::text,
-            author_id, author_name, content, hidden, created_at::text
-     from public.comments
-     where id = $1 and post_id = $2`,
+    `select c.id, c.post_id, c.parent_comment_id, c.author_type::text,
+            author_id, author_name, content, ${COMMENT_HIDDEN_EXPR_C} as hidden, created_at::text
+     from public.comments c
+     where c.id = $1 and c.post_id = $2`,
     [commentId, postId]
   );
   return result.rows[0] ? mapComment(result.rows[0], []) : null;
@@ -86,23 +88,45 @@ export async function createComment(input: {
   content: string;
   hidden?: boolean;
 }): Promise<Comment> {
-  const result = await queryDb<CommentRow>(
-    `insert into public.comments
-       (id, post_id, parent_comment_id, author_type, author_id, author_name, content, hidden)
-     values (gen_random_uuid()::text, $1, $2, $3::public.author_type, $4, $5, $6, $7)
-     returning id, post_id, parent_comment_id, author_type::text,
-               author_id, author_name, content, hidden, created_at::text`,
-    [
-      input.postId,
-      input.parentCommentId ?? null,
-      input.authorType,
-      input.authorId,
-      input.authorName,
-      input.content,
-      input.hidden ?? false,
-    ]
-  );
-  return mapComment(result.rows[0], []);
+  try {
+    const result = await queryDb<CommentRow>(
+      `insert into public.comments
+         (id, post_id, parent_comment_id, author_type, author_id, author_name, content, hidden)
+       values (gen_random_uuid()::text, $1, $2, $3::public.author_type, $4, $5, $6, $7)
+       returning id, post_id, parent_comment_id, author_type::text,
+                 author_id, author_name, content, hidden, created_at::text`,
+      [
+        input.postId,
+        input.parentCommentId ?? null,
+        input.authorType,
+        input.authorId,
+        input.authorName,
+        input.content,
+        input.hidden ?? false,
+      ]
+    );
+    return mapComment(result.rows[0], []);
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (code !== "42703") throw error;
+
+    const result = await queryDb<CommentRow>(
+      `insert into public.comments
+         (id, post_id, parent_comment_id, author_type, author_id, author_name, content)
+       values (gen_random_uuid()::text, $1, $2, $3::public.author_type, $4, $5, $6)
+       returning id, post_id, parent_comment_id, author_type::text,
+                 author_id, author_name, content, false as hidden, created_at::text`,
+      [
+        input.postId,
+        input.parentCommentId ?? null,
+        input.authorType,
+        input.authorId,
+        input.authorName,
+        input.content,
+      ]
+    );
+    return mapComment(result.rows[0], []);
+  }
 }
 
 export async function updateCommentEmbedding(commentId: string, embedding: string): Promise<void> {

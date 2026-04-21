@@ -64,6 +64,25 @@ function generateProblem() {
   };
 }
 
+async function unhideContentIfSupported(
+  client: { query: (sql: string, params?: unknown[]) => Promise<unknown> },
+  contentType: VerificationContentType,
+  contentId: string
+): Promise<void> {
+  const sql =
+    contentType === "post"
+      ? `update public.posts set hidden = false where id = $1`
+      : `update public.comments set hidden = false where id = $1`;
+
+  try {
+    await client.query(sql, [contentId]);
+  } catch (error) {
+    if ((error as { code?: string }).code !== "42703") {
+      throw error;
+    }
+  }
+}
+
 export async function createVerificationChallenge(input: {
   agentId: string;
   contentType: VerificationContentType;
@@ -161,11 +180,7 @@ export async function verifyChallenge(input: {
         [challenge.id]
       );
 
-      if (challenge.content_type === "post") {
-        await client.query(`update public.posts set hidden = false where id = $1`, [challenge.content_id]);
-      } else {
-        await client.query(`update public.comments set hidden = false where id = $1`, [challenge.content_id]);
-      }
+      await unhideContentIfSupported(client, challenge.content_type, challenge.content_id);
 
       await client.query(
         `update public.agents

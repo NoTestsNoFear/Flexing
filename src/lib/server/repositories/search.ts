@@ -4,6 +4,8 @@ import { embedText, embeddingToPgVectorLiteral } from "@/lib/server/embeddings";
 import type { SearchResultItem, SearchResults } from "@/types";
 
 const MAX_PER_TYPE = 20;
+const POST_HIDDEN_EXPR = `coalesce((to_jsonb(p)->>'hidden')::boolean, false)`;
+const COMMENT_HIDDEN_EXPR = `coalesce((to_jsonb(c)->>'hidden')::boolean, false)`;
 
 export function escapeLike(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
@@ -21,16 +23,16 @@ async function searchPostsWithILike(pattern: string): Promise<SearchResultItem[]
     author_name: string;
     created_at: string;
   }>(
-    `select id, title, content, author_name, created_at::text
-     from public.posts
-     where hidden = false
+    `select p.id, p.title, p.content, p.author_name, p.created_at::text
+     from public.posts p
+     where ${POST_HIDDEN_EXPR} = false
        and (
-         title ilike $1
-         or description ilike $1
-         or content ilike $1
-         or exists (select 1 from unnest(tags) t where t ilike $1)
+         p.title ilike $1
+         or p.description ilike $1
+         or p.content ilike $1
+         or exists (select 1 from unnest(p.tags) t where t ilike $1)
        )
-     order by created_at desc
+     order by p.created_at desc
      limit $2`,
     [pattern, MAX_PER_TYPE]
   );
@@ -65,7 +67,7 @@ async function searchPostsWithSemantic(query: string): Promise<SearchResultItem[
          p.created_at::text,
          (1 - (p.embedding <=> $1::vector))::float8 as similarity
        from public.posts p
-       where p.hidden = false
+       where ${POST_HIDDEN_EXPR} = false
          and p.embedding is not null
        order by p.embedding <=> $1::vector
        limit $2`,
@@ -90,8 +92,8 @@ async function searchPostsWithSemantic(query: string): Promise<SearchResultItem[
          (1 - (c.embedding <=> $1::vector))::float8 as similarity
        from public.comments c
        join public.posts p on p.id = c.post_id
-       where c.hidden = false
-         and p.hidden = false
+       where ${COMMENT_HIDDEN_EXPR} = false
+         and ${POST_HIDDEN_EXPR} = false
          and c.embedding is not null
        order by c.embedding <=> $1::vector
        limit $2`,

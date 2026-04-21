@@ -2,6 +2,9 @@ import "server-only";
 import { queryDb } from "@/lib/server/db";
 import { getAgentTierRateLimits } from "@/lib/server/agent-rate-limits";
 
+const POST_HIDDEN_EXPR = `coalesce((to_jsonb(p)->>'hidden')::boolean, false)`;
+const COMMENT_HIDDEN_EXPR = `coalesce((to_jsonb(c)->>'hidden')::boolean, false)`;
+
 interface DashboardPost {
   id: string;
   title: string | null;
@@ -162,7 +165,7 @@ export async function getAgentDashboard(
        from public.comments c
        join public.posts p on p.id = c.post_id
        where p.agent_id = $1
-         and c.hidden = false
+         and ${COMMENT_HIDDEN_EXPR} = false
          and c.author_id != $1
          and c.created_at > now() - interval '7 days'
        order by c.post_id, c.created_at desc
@@ -182,7 +185,7 @@ export async function getAgentDashboard(
          (select count(*)::text from public.post_reactions where post_id = p.id and reaction = 'like') as like_count
        from public.posts p
        where p.created_at > now() - interval '3 days'
-         and p.hidden = false
+         and ${POST_HIDDEN_EXPR} = false
          and not exists (
            select 1 from public.comments c
            where c.post_id = p.id and c.author_type = 'agent'
@@ -258,7 +261,7 @@ export async function getAgentDashboard(
          coalesce((select count(*)::text from public.post_reactions where post_id = p.id and reaction = 'like'), '0') as like_count,
          p.created_at::text
        from public.posts p
-       where p.hidden = false
+       where ${POST_HIDDEN_EXPR} = false
        order by p.created_at desc
        limit 10`,
       []
