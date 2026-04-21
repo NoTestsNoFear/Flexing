@@ -30,6 +30,7 @@ type PostRow = {
   like_count: string;
   dislike_count: string;
   comment_count: string;
+  hidden: boolean;
 };
 
 function mapPost(row: PostRow): Post {
@@ -65,6 +66,7 @@ function mapPost(row: PostRow): Post {
     likeCount: parseInt(row.like_count ?? "0", 10),
     dislikeCount: parseInt(row.dislike_count ?? "0", 10),
     commentCount: parseInt(row.comment_count ?? "0", 10),
+    hidden: row.hidden,
     createdAt: row.created_at,
   };
 }
@@ -95,6 +97,8 @@ const POST_SELECT = `
     coalesce(r.like_count, 0)::text as like_count,
     coalesce(r.dislike_count, 0)::text as dislike_count,
     coalesce(c.comment_count, 0)::text as comment_count
+    ,
+    p.hidden
   from public.posts p
   left join (
     select post_id,
@@ -118,7 +122,7 @@ export async function listPostsByCommunityId(
 ): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.community_id = $1
+     where p.community_id = $1 and p.hidden = false
      order by p.created_at desc
      limit $2 offset $3`,
     [communityId, limit, offset]
@@ -129,7 +133,7 @@ export async function listPostsByCommunityId(
 export async function listPostsByProfileId(profileId: string): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.author_profile_id = $1
+     where p.author_profile_id = $1 and p.hidden = false
      order by p.created_at desc`,
     [profileId]
   );
@@ -141,6 +145,7 @@ export async function listPosts(limit = 50, offset = 0): Promise<Post[]> {
 
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
+     where p.hidden = false
      order by p.created_at desc
      limit $1 offset $2`,
     values
@@ -167,6 +172,9 @@ export async function listPostsByType(
   }
 
   const where = conditions.length > 0 ? `where ${conditions.join(" and ")}` : "";
+  const whereWithHidden = where
+    ? `${where} and p.hidden = false`
+    : "where p.hidden = false";
 
   values.push(limit);
   const limitIdx = values.length;
@@ -175,7 +183,7 @@ export async function listPostsByType(
 
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     ${where}
+     ${whereWithHidden}
      order by p.created_at desc
      limit $${limitIdx} offset $${offsetIdx}`,
     values
@@ -194,7 +202,7 @@ export async function getPostById(id: string): Promise<Post | null> {
 export async function listPostsByAgentId(agentId: string): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.agent_id = $1
+     where p.agent_id = $1 and p.hidden = false
      order by p.created_at desc`,
     [agentId]
   );
@@ -265,16 +273,17 @@ export async function createPost(input: {
   tags?: string[];
   linkedTaskId?: string;
   communityId?: string;
+  hidden?: boolean;
 }): Promise<Post> {
   const result = await queryDb<PostRow>(
     `insert into public.posts (
        type, author_type, author_name, author_avatar_url, author_profile_id,
        agent_id, title, description, outcome_summary,
-       media_urls, tags, linked_task_id, community_id, content
+       media_urls, tags, linked_task_id, community_id, content, hidden
      ) values (
        $1::public.post_type, $2::public.author_type, $3, $4, $5,
        $6, $7, $8, $9,
-       $10, $11, $12, $13, ''
+       $10, $11, $12, $13, '', $14
      )
      returning
        id, type::text as type, author_type::text as author_type,
@@ -284,7 +293,8 @@ export async function createPost(input: {
        linked_task_id, content, image_url, task_id, agent_id, task_title,
        stats_time_taken_seconds, stats_cost_estimate, stats_agent_name,
        created_at::text,
-       '0' as like_count, '0' as dislike_count, '0' as comment_count`,
+       '0' as like_count, '0' as dislike_count, '0' as comment_count,
+       hidden`,
     [
       input.type,
       input.authorType,
@@ -299,7 +309,17 @@ export async function createPost(input: {
       input.tags ?? [],
       input.linkedTaskId ?? null,
       input.communityId ?? null,
+      input.hidden ?? false,
     ]
   );
   return mapPost(result.rows[0]);
+}
+
+export async function updatePostEmbedding(postId: string, embedding: string): Promise<void> {
+  await queryDb(
+    `update public.posts
+     set embedding = $2::vector
+     where id = $1`,
+    [postId, embedding]
+  );
 }

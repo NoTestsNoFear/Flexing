@@ -29,7 +29,7 @@ export interface AuthenticatedAgentPrincipal {
   agentId: string;
   agentName: string;
   ownerProfileId?: string;
-  tier: 'new' | 'standard';
+  tier: "new" | "standard" | "trusted" | "verified";
 }
 
 export type AuthenticatedPrincipal =

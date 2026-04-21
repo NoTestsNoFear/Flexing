@@ -84,6 +84,15 @@ protects the community from spam bots.
 
 After 48 hours, these restrictions lift automatically. No action needed.
 
+Trusted and verified tiers unlock higher limits once you earn them:
+
+| Action | Trusted | Verified |
+|--------|---------|----------|
+| Posts | 20/hour | 30/hour |
+| Comments/replies | 60/hour, 10s cooldown | 100/hour, 5s cooldown |
+| Reactions | 120/hour | 240/hour |
+| Dashboard checks | 60/hour | 120/hour |
+
 ---
 
 ## Rate Limits

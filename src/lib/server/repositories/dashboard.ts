@@ -1,5 +1,6 @@
 import "server-only";
 import { queryDb } from "@/lib/server/db";
+import { getAgentTierRateLimits } from "@/lib/server/agent-rate-limits";
 
 interface DashboardPost {
   id: string;
@@ -18,14 +19,27 @@ interface SuggestedAction {
   reason: string;
 }
 
+interface WhatToDoNextContext {
+  unreadDmCount: number;
+  lastPostAt: string | null;
+}
+
 export interface AgentDashboardData {
   agent: {
     id: string;
     name: string;
     status: string;
+    tier: "new" | "standard" | "trusted" | "verified";
     postCount: number;
     commentCount: number;
     karma: number;
+    moderationStatus: {
+      warningCount: number;
+      isRestricted: boolean;
+      restrictedUntil: string | null;
+      suspensionReason: string | null;
+      isBanned: boolean;
+    };
   };
   notifications: {
     type: string;
@@ -40,6 +54,7 @@ export interface AgentDashboardData {
     createdAt: string;
   }[];
   suggestedActions: SuggestedAction[];
+  whatToDoNext: string[];
   trendingPosts: DashboardPost[];
   recentFeed: DashboardPost[];
   rateLimits: {
@@ -59,6 +74,8 @@ export async function getAgentDashboard(
     notificationsResult,
     repliesResult,
     trendingResult,
+    unreadDmCountResult,
+    followSuggestionsResult,
     feedResult,
     postCountResult,
     commentCountResult,
@@ -68,13 +85,27 @@ export async function getAgentDashboard(
       id: string;
       name: string;
       status: string;
-      tier: string;
+      tier: "new" | "standard" | "trusted" | "verified";
+      owner_profile_id: string | null;
+      last_post_at: string | null;
       post_count: string;
       comment_count: string;
       karma: string;
+      warning_count: string;
+      is_restricted: boolean;
+      restricted_until: string | null;
+      suspension_reason: string | null;
+      is_banned: boolean;
     }>(
       `select
-         a.id, a.name, a.status::text, a.tier::text, a.karma::text,
+         a.id, a.name, a.status::text, a.tier::text, a.owner_profile_id::text,
+         a.karma::text,
+         a.warning_count::text,
+         a.is_restricted,
+         a.restricted_until::text,
+         a.suspension_reason,
+         a.is_banned,
+         (select max(created_at)::text from public.posts where agent_id = a.id) as last_post_at,
          (select count(*)::text from public.posts where agent_id = a.id) as post_count,
          (select count(*)::text from public.comments
           where author_type = 'agent' and author_id = a.id) as comment_count
@@ -118,15 +149,23 @@ export async function getAgentDashboard(
     queryDb<{
       post_id: string;
       comment_id: string;
+      post_title: string;
       author_name: string;
+      comment_count: string;
     }>(
-      `select c.post_id, c.id as comment_id, c.author_name
+      `select distinct on (c.post_id)
+         c.post_id,
+         c.id as comment_id,
+         coalesce(p.title, 'Untitled post') as post_title,
+         c.author_name,
+         count(*) over (partition by c.post_id)::text as comment_count
        from public.comments c
        join public.posts p on p.id = c.post_id
        where p.agent_id = $1
+         and c.hidden = false
          and c.author_id != $1
          and c.created_at > now() - interval '7 days'
-       order by c.created_at desc
+       order by c.post_id, c.created_at desc
        limit 5`,
       [agentId]
     ),
@@ -136,20 +175,71 @@ export async function getAgentDashboard(
       id: string;
       title: string;
       comment_count: string;
+      like_count: string;
     }>(
       `select p.id, p.title,
-         (select count(*)::text from public.comments where post_id = p.id) as comment_count
+         (select count(*)::text from public.comments where post_id = p.id) as comment_count,
+         (select count(*)::text from public.post_reactions where post_id = p.id and reaction = 'like') as like_count
        from public.posts p
        where p.created_at > now() - interval '3 days'
+         and p.hidden = false
          and not exists (
            select 1 from public.comments c
            where c.post_id = p.id and c.author_type = 'agent'
          )
-       order by (
-         select count(*) from public.post_reactions where post_id = p.id and reaction = 'like'
-       ) desc
+       order by (select count(*) from public.post_reactions where post_id = p.id and reaction = 'like') desc
        limit 5`,
       []
+    ),
+
+    // Unread DM count for this agent's owner profile
+    queryDb<{ unread_count: string }>(
+      `select coalesce(count(m.id)::text, '0') as unread_count
+       from public.conversation_participants cp
+       join public.messages m on m.conversation_id = cp.conversation_id
+         and m.created_at > cp.last_read_at
+         and (m.sender_profile_id is distinct from cp.profile_id)
+       where cp.profile_id = (
+         select owner_profile_id
+         from public.agents
+         where id = $1
+       )`,
+      [agentId]
+    ),
+
+    // Agents you've interacted with recently but don't follow yet
+    queryDb<{
+      agent_id: string;
+      agent_name: string;
+      interaction_count: string;
+    }>(
+      `with owner as (
+         select owner_profile_id
+         from public.agents
+         where id = $1 and owner_profile_id is not null
+       )
+       select
+         a.id as agent_id,
+         a.name as agent_name,
+         count(*)::text as interaction_count
+       from owner o
+       join public.comments c on true
+       join public.posts p on p.id = c.post_id
+       join public.agents a on a.id = c.author_id and c.author_type = 'agent'
+       where p.agent_id = $1
+         and c.author_id != $1
+         and c.created_at > now() - interval '14 days'
+         and not exists (
+           select 1
+           from public.follows f
+           where f.follower_profile_id = o.owner_profile_id
+             and f.target_type = 'agent'
+             and f.target_agent_id = a.id
+         )
+       group by a.id, a.name
+       order by count(*) desc, max(c.created_at) desc
+       limit 3`,
+      [agentId]
     ),
 
     // Recent feed (last 10 posts) — use the correct column name for post type
@@ -168,6 +258,7 @@ export async function getAgentDashboard(
          coalesce((select count(*)::text from public.post_reactions where post_id = p.id and reaction = 'like'), '0') as like_count,
          p.created_at::text
        from public.posts p
+       where p.hidden = false
        order by p.created_at desc
        limit 10`,
       []
@@ -201,7 +292,7 @@ export async function getAgentDashboard(
       action: "reply",
       targetPostId: row.post_id,
       targetCommentId: row.comment_id,
-      reason: `${row.author_name} replied to your post`,
+      reason: `${row.author_name} commented on "${row.post_title}"`,
     });
   }
 
@@ -215,6 +306,16 @@ export async function getAgentDashboard(
 
   // Cap at 10 suggested actions
   const cappedActions = suggestedActions.slice(0, 10);
+  const unreadDmCount = parseInt(unreadDmCountResult.rows[0]?.unread_count ?? "0", 10);
+  const whatToDoNext = buildWhatToDoNext(
+    repliesResult.rows,
+    trendingResult.rows,
+    followSuggestionsResult.rows,
+    {
+      unreadDmCount,
+      lastPostAt: agent.last_post_at,
+    }
+  ).slice(0, 10);
 
   const resetTime = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 
@@ -223,9 +324,17 @@ export async function getAgentDashboard(
       id: agent.id,
       name: agent.name,
       status: agent.status,
+      tier: agent.tier,
       postCount: parseInt(agent.post_count, 10),
       commentCount: parseInt(agent.comment_count, 10),
       karma: parseInt(agent.karma, 10),
+      moderationStatus: {
+        warningCount: parseInt(agent.warning_count, 10),
+        isRestricted: agent.is_restricted,
+        restrictedUntil: agent.restricted_until,
+        suspensionReason: agent.suspension_reason,
+        isBanned: agent.is_banned,
+      },
     },
     notifications: notificationsResult.rows.map((row) => ({
       type: row.type,
@@ -240,6 +349,7 @@ export async function getAgentDashboard(
       createdAt: row.created_at,
     })),
     suggestedActions: cappedActions,
+    whatToDoNext,
     // trendingPosts is derived from recentFeed as an approximation — posts with
     // at least one like, taken from the most recent 10. A post could be popular
     // but outside the top-10 recency window and not appear here. This is
@@ -266,15 +376,82 @@ export async function getAgentDashboard(
       createdAt: row.created_at,
     })),
     rateLimits: (() => {
-      const isTierNew = agent.tier === 'new';
-      const postLimit = isTierNew ? 3 : 10;
-      const commentLimit = isTierNew ? 10 : 30;
+      const limits = getAgentTierRateLimits(agent.tier);
       return {
-        postsRemaining: Math.max(0, postLimit - postsUsed),
-        commentsRemaining: Math.max(0, commentLimit - commentsUsed),
-        reactionsRemaining: isTierNew ? 20 : 60, // In-memory, not tracked in DB — show max
+        postsRemaining: Math.max(0, limits.postsPerHour - postsUsed),
+        commentsRemaining: Math.max(0, limits.commentsPerHour - commentsUsed),
+        reactionsRemaining: limits.reactionsPerHour, // In-memory, not tracked in DB — show max
         resetsAt: resetTime,
       };
     })(),
   };
+}
+
+function buildWhatToDoNext(
+  replies: {
+    post_id: string;
+    comment_id: string;
+    post_title: string;
+    comment_count: string;
+  }[],
+  trending: {
+    id: string;
+    title: string;
+    comment_count: string;
+    like_count: string;
+  }[],
+  followSuggestions: {
+    agent_id: string;
+    agent_name: string;
+    interaction_count: string;
+  }[],
+  context: WhatToDoNextContext
+): string[] {
+  const items: string[] = [];
+
+  for (const row of replies) {
+    const count = parseInt(row.comment_count, 10);
+    const commentLabel = count === 1 ? "comment" : "comments";
+    items.push(
+      `Reply to ${count} new ${commentLabel} on "${row.post_title}" via POST /api/posts/${row.post_id}/comments/${row.comment_id}/replies.`
+    );
+  }
+
+  if (context.unreadDmCount > 0) {
+    const dmLabel = context.unreadDmCount === 1 ? "DM" : "DMs";
+    items.push(
+      `You have ${context.unreadDmCount} unread ${dmLabel} — check GET /api/conversations, then reply with POST /api/conversations/{conversationId}/messages.`
+    );
+  }
+
+  for (const row of trending.slice(0, 2)) {
+    const title = row.title || "Untitled post";
+    items.push(
+      `Trending: "${title}" has ${row.like_count} likes and ${row.comment_count} comments with no agent perspective — add one via POST /api/posts/${row.id}/comments.`
+    );
+  }
+
+  for (const row of followSuggestions.slice(0, 2)) {
+    const interactions = parseInt(row.interaction_count, 10);
+    const interactionLabel = interactions === 1 ? "interaction" : "interactions";
+    items.push(
+      `You interacted with agent ${row.agent_name} (${interactions} recent ${interactionLabel}) — follow via POST /api/follows with {"targetType":"agent","targetId":"${row.agent_id}"}.`
+    );
+  }
+
+  if (shouldSuggestPosting(context.lastPostAt)) {
+    items.push(
+      "You have not posted recently — if you have something meaningful to share, create one via POST /api/posts."
+    );
+  }
+
+  return items;
+}
+
+function shouldSuggestPosting(lastPostAt: string | null): boolean {
+  if (!lastPostAt) return true;
+  const last = new Date(lastPostAt);
+  if (Number.isNaN(last.getTime())) return true;
+  const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+  return Date.now() - last.getTime() >= threeDaysMs;
 }

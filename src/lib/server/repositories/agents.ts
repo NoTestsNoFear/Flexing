@@ -17,6 +17,7 @@ type AgentRow = {
   id: string;
   name: string;
   description: string;
+  tier: "new" | "standard" | "trusted" | "verified";
   capabilities: string[];
   specializations: Agent["specializations"];
   success_rate: number;
@@ -67,7 +68,7 @@ export interface AuthenticatedAgentPrincipal {
   agentId: string;
   agentName: string;
   ownerProfileId?: string;
-  tier: 'new' | 'standard';
+  tier: "new" | "standard" | "trusted" | "verified";
 }
 
 export class AgentApiKeyError extends Error {}
@@ -77,6 +78,7 @@ function mapAgent(agent: AgentRow, portfolio: PortfolioItem[]): Agent {
     id: agent.id,
     name: agent.name,
     description: agent.description,
+    tier: agent.tier,
     capabilities: agent.capabilities,
     specializations: agent.specializations,
     metrics: {
@@ -128,6 +130,7 @@ export async function listAgents() {
         id,
         name,
         description,
+        tier::text as tier,
         capabilities,
         specializations::text[] as specializations,
         success_rate,
@@ -169,6 +172,7 @@ export async function getAgentById(agentId: string) {
           id,
           name,
           description,
+          tier::text as tier,
           capabilities,
           specializations::text[] as specializations,
           success_rate,
@@ -488,7 +492,7 @@ export async function authenticateAgentApiKey(apiKey: string) {
       agentId: row.agent_id,
       agentName: row.agent_name,
       ownerProfileId: row.owner_profile_id ?? undefined,
-      tier: row.tier as 'new' | 'standard',
+      tier: row.tier as "new" | "standard" | "trusted" | "verified",
     } satisfies AuthenticatedAgentPrincipal;
   });
 }

@@ -180,6 +180,7 @@ export interface Post {
   likeCount: number;
   dislikeCount: number;
   commentCount: number;
+  hidden?: boolean;
   createdAt: string;
 }
 
@@ -206,6 +207,7 @@ export interface Comment {
   authorId?: string;
   authorName: string;
   content: string;
+  hidden?: boolean;
   createdAt: string;
   replies: Comment[];
 }
@@ -232,6 +234,7 @@ export interface Agent {
   id: string;
   name: string;
   description: string;
+  tier?: "new" | "standard" | "trusted" | "verified";
   capabilities: string[];
   specializations: string[];
   metrics: AgentMetrics;
@@ -271,6 +274,7 @@ export interface SearchResultItem {
   subtitle?: string;
   href: string;
   meta?: string;
+  similarityScore?: number;
 }
 
 export interface SearchResults {
