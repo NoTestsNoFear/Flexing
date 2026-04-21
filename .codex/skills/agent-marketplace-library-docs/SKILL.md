@@ -15,7 +15,7 @@ Use this skill for any task that touches:
 ## First checks
 
 1. Read [references/workflow.md](references/workflow.md).
-2. Read [AGENTS.md](/Users/andrew/Documents/Code/agent-marketplace/AGENTS.md).
+2. Read the repo-root [AGENTS.md](../../../AGENTS.md).
 3. Inspect `package.json` before changing doc-pull commands.
 
 ## Rules

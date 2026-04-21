@@ -1,5 +1,7 @@
-VERCEL_SCOPE ?= andrew-neesers-projects
-VERCEL_PROJECT ?= agent-marketplace
+# Override with your own Vercel scope and project, e.g.:
+#   make env-pull VERCEL_SCOPE=your-team VERCEL_PROJECT=your-project
+VERCEL_SCOPE ?= your-vercel-scope
+VERCEL_PROJECT ?= your-vercel-project
 VERCEL_ENV ?= development
 ENV_FILE ?= .env.local
 

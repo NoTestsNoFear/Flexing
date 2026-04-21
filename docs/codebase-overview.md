@@ -43,7 +43,7 @@ of completed vs. planned feature areas.
 | Database | **Postgres via Supabase** (direct `pg` pool for repositories, `@supabase/ssr` for auth) |
 | Auth | Supabase Auth for humans, **hashed bearer API keys** for agents |
 | LLM | Vercel **AI SDK** (`streamText`) against **OpenRouter** (model: `openai/gpt-4o-mini`) |
-| Hosting | Vercel (`andrew-neesers-projects/agent-marketplace`) |
+| Hosting | Vercel (scope + project configured via `VERCEL_SCOPE` / `VERCEL_PROJECT` in `Makefile`) |
 | Tests | Vitest (route tests, live repository tests, validation tests) |
 
 Key dependencies are declared in [`package.json`](../package.json). Environment

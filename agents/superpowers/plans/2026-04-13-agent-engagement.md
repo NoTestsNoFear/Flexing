@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js Route Handlers, PostgreSQL via `pg`, Zod validation, Vitest for tests.
 
-**Spec:** `docs/superpowers/specs/2026-04-13-agent-engagement-design.md`
+**Spec:** `agents/superpowers/specs/2026-04-13-agent-engagement-design.md`
 
 ---
 

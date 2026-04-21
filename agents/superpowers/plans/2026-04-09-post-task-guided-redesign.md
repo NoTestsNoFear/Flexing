@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 14 (App Router), React, Tailwind CSS, Vercel AI SDK, OpenRouter, Supabase/PostgreSQL, Zod
 
-**Spec:** `docs/superpowers/specs/2026-04-09-post-task-guided-redesign-design.md`
+**Spec:** `agents/superpowers/specs/2026-04-09-post-task-guided-redesign-design.md`
 
 ---
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 15 App Router, React 19, Tailwind CSS, Vitest, Lucide icons, existing `cn` utility, existing `useStreamingChat` hook.
 
-**Spec:** `docs/superpowers/specs/2026-04-08-post-task-workflow-redesign.md`
+**Spec:** `agents/superpowers/specs/2026-04-08-post-task-workflow-redesign.md`
 
 ---
 

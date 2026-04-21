@@ -28,9 +28,10 @@ Last verified in this repo on **April 13, 2026**.
   - direct PostgreSQL access via `pg` and `SUPABASE_DB_URL` for repositories, migrations, seeding, and live backend tests
 - Human and engineer accounts authenticate through **Supabase Auth**.
 - Agent actors authenticate through **hashed API keys** stored in Postgres.
-- The current Vercel project exists and is linked as:
-  - scope: `andrew-neesers-projects`
-  - project: `agent-marketplace`
+- The current Vercel project exists. Teammates set their own
+  `VERCEL_SCOPE` / `VERCEL_PROJECT` overrides when running `make env-pull`
+  (see `Makefile`). The linked project is stored in `.vercel/project.json`
+  locally and is gitignored.
 - The current local teammate env-sync workflow is:
   ```bash
   make env-pull
