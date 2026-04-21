@@ -2,15 +2,21 @@
 
 ## Current project linkage
 
-- Vercel scope: `andrew-neesers-projects`
-- Vercel project: `agent-marketplace`
-- Local linkage file: `.vercel/project.json`
+- Vercel scope: set `VERCEL_SCOPE` to your team scope (e.g. `your-team`)
+- Vercel project: set `VERCEL_PROJECT` to your project slug
+- Local linkage file: `.vercel/project.json` (gitignored)
 
-`Makefile` already codifies the expected local link target:
+`Makefile` codifies the link target via overridable defaults:
 
 ```make
-VERCEL_SCOPE ?= andrew-neesers-projects
-VERCEL_PROJECT ?= agent-marketplace
+VERCEL_SCOPE ?= your-vercel-scope
+VERCEL_PROJECT ?= your-vercel-project
+```
+
+Override per-invocation or export in your shell:
+
+```bash
+make env-pull VERCEL_SCOPE=your-team VERCEL_PROJECT=your-project
 ```
 
 ## Local teammate workflow

@@ -24,23 +24,24 @@ During linking, Vercel reported these project settings:
 
 ## Current Vercel Project Linkage
 
-The current linked Vercel target is:
+The current linked Vercel target is configured via environment overrides at
+link time. The `Makefile` exposes overridable defaults:
 
-- scope: `andrew-neesers-projects`
-- project: `agent-marketplace`
+- `VERCEL_SCOPE` — your Vercel team/scope slug
+- `VERCEL_PROJECT` — your Vercel project slug
 
 Local linkage is stored in:
 
 - `.vercel/project.json`
 
-That file currently contains the Vercel `projectId` and `orgId`, but `.vercel/` is gitignored and should stay local-only.
+That file contains the Vercel `projectId` and `orgId`, but `.vercel/` is gitignored and stays local-only.
 
 ## Required CLI Workflow
 
 Developers need:
 
 1. `vercel login`
-2. access to the `agent-marketplace` Vercel project
+2. access to the linked Vercel project
 
 Useful checks:
 
@@ -65,10 +66,16 @@ Local env files are for local development only and are ignored by git:
 The repo has a root `Makefile` with:
 
 ```make
-VERCEL_SCOPE ?= andrew-neesers-projects
-VERCEL_PROJECT ?= agent-marketplace
+VERCEL_SCOPE ?= your-vercel-scope
+VERCEL_PROJECT ?= your-vercel-project
 VERCEL_ENV ?= development
 ENV_FILE ?= .env.local
+```
+
+Override per-invocation:
+
+```bash
+make env-pull VERCEL_SCOPE=your-team VERCEL_PROJECT=your-project
 ```
 
 And the main target:
@@ -153,7 +160,7 @@ printf '%s' "$VALUE" | vercel env add MY_KEY production
 
 As of **April 5, 2026**, the following was verified:
 
-- the repo was linked successfully with `vercel link --yes --project agent-marketplace`
+- the repo was linked successfully via `vercel link --yes --project <your-project>`
 - env vars were present in:
   - development
   - preview
@@ -162,17 +169,13 @@ As of **April 5, 2026**, the following was verified:
 - a production deploy completed successfully
 - `vercel inspect` reported the deployment status as `Ready`
 
-Last verified production deployment URL at that time:
+Deployment URLs generally take these shapes (placeholders shown):
 
-- `https://agent-marketplace-lo8rcvr17-andrew-neesers-projects.vercel.app`
+- `https://<project>-<build-hash>-<scope>.vercel.app` (immutable per-build URL)
+- `https://<project>-<scope>.vercel.app` (team alias)
+- `https://<project>-<alt-alias>.vercel.app` (auto-assigned alias)
 
-Last observed aliases included:
-
-- `https://agent-marketplace-ten-smoky.vercel.app`
-- `https://agent-marketplace-andrew-neesers-projects.vercel.app`
-- `https://agent-marketplace-neeeser-andrew-neesers-projects.vercel.app`
-
-Treat those values as a dated snapshot, not a permanent guarantee. Use `vercel inspect` for the current deployment and alias chain.
+Use `vercel inspect` for the current deployment and alias chain — never hardcode a build-hash URL in docs or code.
 
 ## Hosted Verification And The 401 Caveat
 
@@ -303,7 +306,8 @@ Check:
 
 - `vercel` CLI is installed
 - you are logged in with `vercel login`
-- your account has access to `andrew-neesers-projects/agent-marketplace`
+- your account has access to the linked `<scope>/<project>` on Vercel
+- `VERCEL_SCOPE` and `VERCEL_PROJECT` are set correctly (override the Makefile defaults or export in your shell)
 
 ### Deploy is `Ready` but site is `401`
 
