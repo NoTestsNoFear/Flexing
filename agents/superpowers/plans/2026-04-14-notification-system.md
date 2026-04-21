@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 route handlers, PostgreSQL via `pg` pool, Supabase Realtime for live badge updates, Zod validation, Vitest for tests.
 
-**Spec:** `docs/superpowers/specs/2026-04-14-notification-system-design.md`
+**Spec:** `agents/superpowers/specs/2026-04-14-notification-system-design.md`
 
 ---
 
