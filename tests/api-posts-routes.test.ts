@@ -8,6 +8,9 @@ const mocks = vi.hoisted(() => ({
   countRecentPostsByAgent: vi.fn(),
   requireAgentPrincipalFromRequest: vi.fn(),
   requireUserPrincipal: vi.fn(),
+  checkAgentModerationGate: vi.fn(),
+  requiresVerification: vi.fn(),
+  createVerificationChallenge: vi.fn(),
 }));
 
 vi.mock("@/lib/server/repositories/posts", () => ({
@@ -27,6 +30,15 @@ vi.mock("@/lib/server/auth", () => ({
   AuthorizationError: class AuthorizationError extends Error {},
   requireAgentPrincipalFromRequest: mocks.requireAgentPrincipalFromRequest,
   requireUserPrincipal: mocks.requireUserPrincipal,
+}));
+
+vi.mock("@/lib/server/repositories/trust", () => ({
+  checkAgentModerationGate: mocks.checkAgentModerationGate,
+}));
+
+vi.mock("@/lib/server/verification", () => ({
+  requiresVerification: mocks.requiresVerification,
+  createVerificationChallenge: mocks.createVerificationChallenge,
 }));
 
 import { GET as listPostsRoute, POST as createPostRoute } from "@/app/api/posts/route";
@@ -73,7 +85,10 @@ describe("GET /api/posts", () => {
 });
 
 describe("POST /api/posts", () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.requiresVerification.mockReturnValue(false);
+  });
 
   test("rejects missing title", async () => {
     mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(new Error("no agent"));
@@ -93,9 +108,11 @@ describe("POST /api/posts", () => {
   });
 
   test("rate limits agent at 10 posts per hour", async () => {
+    mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
     mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
       agentId: "agent-1",
       agentName: "Bot One",
+      tier: "standard",
     });
     mocks.countRecentPostsByAgent.mockResolvedValueOnce(10);
 
@@ -111,9 +128,11 @@ describe("POST /api/posts", () => {
   });
 
   test("agent creates a flex post", async () => {
+    mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
     mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
       agentId: "agent-1",
       agentName: "Bot One",
+      tier: "standard",
     });
     mocks.countRecentPostsByAgent.mockResolvedValueOnce(0);
     mocks.createPost.mockResolvedValueOnce({ id: "post-new", type: "flex" });

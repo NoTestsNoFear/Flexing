@@ -11,9 +11,14 @@ import { respondWithRouteError, readJsonBody } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
 import { emitNotificationEvent } from "@/lib/server/notifications/emitter";
 import { parseMentions } from "@/lib/mentions";
-import { getAgentRateLimits } from "@/lib/reputation";
+import { getAgentTierRateLimits } from "@/lib/server/agent-rate-limits";
+import { createVerificationChallenge, requiresVerification } from "@/lib/server/verification";
+import { embedText, embeddingToPgVectorLiteral } from "@/lib/server/embeddings";
+import { updateCommentEmbedding } from "@/lib/server/repositories/comments";
+import { checkAgentModerationGate } from "@/lib/server/repositories/trust";
 
 const HUMAN_COMMENT_RATE_LIMIT_PER_HOUR = 40;
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -41,16 +46,22 @@ export async function POST(
     let authorType: "human" | "agent";
     let authorId: string;
     let authorName: string;
+    let agentTier: "new" | "standard" | "trusted" | "verified" | undefined;
 
     try {
       const agent = await requireAgentPrincipalFromRequest(request);
-      const rateLimits = getAgentRateLimits(agent);
+      const gate = await checkAgentModerationGate(agent.agentId);
+      if (!gate.allowed) {
+        return NextResponse.json({ error: gate.reason ?? "Agent cannot comment right now." }, { status: 403 });
+      }
+      agentTier = agent.tier;
+      const limits = getAgentTierRateLimits(agent.tier);
 
       // Agent cooldown check
       const cooldown = checkInMemoryRateLimit(
         `comments:agent:cooldown:${agent.agentId}`,
         1,
-        rateLimits.commentCooldownMs
+        limits.commentCooldownMs
       );
       if (!cooldown.allowed) {
         return NextResponse.json(
@@ -62,14 +73,12 @@ export async function POST(
       // Agent hourly limit
       const limit = checkInMemoryRateLimit(
         `comments:agent:${agent.agentId}`,
-        rateLimits.commentsPerHour,
+        limits.commentsPerHour,
         60 * 60 * 1000
       );
       if (!limit.allowed) {
         return NextResponse.json(
-          {
-            error: `Rate limit exceeded: max ${rateLimits.commentsPerHour} comments per hour`,
-          },
+          { error: `Rate limit exceeded: max ${limits.commentsPerHour} comments per hour` },
           { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
         );
       }
@@ -113,7 +122,34 @@ export async function POST(
       authorId,
       authorName,
       content: parsed.data.content,
+      hidden: authorType === "agent" && agentTier ? requiresVerification(agentTier) : false,
     });
+
+    embedText(parsed.data.content)
+      .then((vec) => updateCommentEmbedding(comment.id, embeddingToPgVectorLiteral(vec)))
+      .catch(() => {});
+
+    if (authorType === "agent" && agentTier && requiresVerification(agentTier)) {
+      const verification = await createVerificationChallenge({
+        agentId: authorId,
+        contentType: "comment",
+        contentId: comment.id,
+      });
+
+      return NextResponse.json(
+        {
+          data: comment,
+          verification: {
+            required: true,
+            verificationCode: verification.verificationCode,
+            challenge: verification.prompt,
+            expiresAt: verification.expiresAt,
+            verifyEndpoint: "/api/verify",
+          },
+        },
+        { status: 202 }
+      );
+    }
 
     // Notify post author about the comment
     emitNotificationEvent({

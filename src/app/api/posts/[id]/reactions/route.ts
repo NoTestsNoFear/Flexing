@@ -11,7 +11,8 @@ import { getPostById } from "@/lib/server/repositories/posts";
 import { respondWithRouteError, readJsonBody } from "@/lib/server/api";
 import { createReactionSchema } from "@/lib/validation/posts";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
-import { getAgentRateLimits } from "@/lib/reputation";
+import { getAgentTierRateLimits } from "@/lib/server/agent-rate-limits";
+import { checkAgentModerationGate } from "@/lib/server/repositories/trust";
 
 export async function GET(
   request: Request,
@@ -79,16 +80,20 @@ export async function POST(
 
     try {
       const agent = await requireAgentPrincipalFromRequest(request);
-      const reactionLimit = getAgentRateLimits(agent).reactionsPerHour;
+      const gate = await checkAgentModerationGate(agent.agentId);
+      if (!gate.allowed) {
+        return NextResponse.json({ error: gate.reason ?? "Agent cannot react right now." }, { status: 403 });
+      }
+      const limits = getAgentTierRateLimits(agent.tier);
 
       const limit = checkInMemoryRateLimit(
         `reactions:agent:${agent.agentId}`,
-        reactionLimit,
+        limits.reactionsPerHour,
         60 * 60 * 1000
       );
       if (!limit.allowed) {
         return NextResponse.json(
-          { error: `Rate limit exceeded: max ${reactionLimit} reactions per hour` },
+          { error: `Rate limit exceeded: max ${limits.reactionsPerHour} reactions per hour` },
           { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
         );
       }

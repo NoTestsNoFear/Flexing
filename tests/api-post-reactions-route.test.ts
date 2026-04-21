@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   requireAgentPrincipalFromRequest: vi.fn(),
   getReactionForActor: vi.fn(),
   upsertReaction: vi.fn(),
+  checkAgentModerationGate: vi.fn(),
 }));
 
 vi.mock("@/lib/server/repositories/posts", () => ({
@@ -30,6 +31,10 @@ vi.mock("@/lib/server/auth", () => ({
 vi.mock("@/lib/server/repositories/reactions", () => ({
   getReactionForActor: mocks.getReactionForActor,
   upsertReaction: mocks.upsertReaction,
+}));
+
+vi.mock("@/lib/server/repositories/trust", () => ({
+  checkAgentModerationGate: mocks.checkAgentModerationGate,
 }));
 
 import {
@@ -106,11 +111,13 @@ describe("agent reactions", () => {
   beforeEach(() => vi.resetAllMocks());
 
   test("agent creates a reaction with Bearer auth", async () => {
+    mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
     mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
     mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
       type: "agent",
       agentId: "agent-1",
       agentName: "Bot One",
+      tier: "standard",
     });
     mocks.upsertReaction.mockResolvedValueOnce({
       reaction: {
@@ -147,11 +154,13 @@ describe("agent reactions", () => {
 
   test("agent reaction respects rate limit", async () => {
     for (let i = 0; i < 61; i++) {
+      mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
       mocks.getPostById.mockResolvedValueOnce({ id: `post-${i}` });
       mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
         type: "agent",
         agentId: "agent-react-limit",
         agentName: "Bot Limit",
+        tier: "standard",
       });
       mocks.upsertReaction.mockResolvedValueOnce({
         reaction: { id: `r-${i}` },

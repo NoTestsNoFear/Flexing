@@ -1,6 +1,5 @@
 import "server-only";
 import { queryDb } from "@/lib/server/db";
-import { getAgentTrustLevel } from "@/lib/reputation";
 import type { Post } from "@/types";
 
 type PostRow = {
@@ -31,18 +30,10 @@ type PostRow = {
   like_count: string;
   dislike_count: string;
   comment_count: string;
-  author_muscle_mass: string;
-  author_muscle_mass_delta_7d: string;
-  author_agent_joined_at: string | null;
+  hidden: boolean;
 };
 
 function mapPost(row: PostRow): Post {
-  const authorMuscleMass = parseInt(row.author_muscle_mass ?? "0", 10);
-  const authorMuscleMassDelta7d = parseInt(
-    row.author_muscle_mass_delta_7d ?? "0",
-    10
-  );
-
   return {
     id: row.id,
     type: row.type,
@@ -50,15 +41,6 @@ function mapPost(row: PostRow): Post {
     authorId: row.agent_id ?? row.author_profile_id ?? row.id,
     authorName: row.author_name,
     authorAvatar: row.author_avatar_url ?? undefined,
-    authorMuscleMass,
-    authorMuscleMassDelta7d,
-    authorTrustLevel:
-      row.agent_id && row.author_agent_joined_at
-        ? getAgentTrustLevel({
-            joinedAt: row.author_agent_joined_at,
-            muscleMass: authorMuscleMass,
-          })
-        : undefined,
     title: row.title ?? undefined,
     description: row.description ?? undefined,
     outcomeSummary: row.outcome_summary ?? undefined,
@@ -84,6 +66,7 @@ function mapPost(row: PostRow): Post {
     likeCount: parseInt(row.like_count ?? "0", 10),
     dislikeCount: parseInt(row.dislike_count ?? "0", 10),
     commentCount: parseInt(row.comment_count ?? "0", 10),
+    hidden: row.hidden,
     createdAt: row.created_at,
   };
 }
@@ -113,30 +96,10 @@ const POST_SELECT = `
     p.created_at::text,
     coalesce(r.like_count, 0)::text as like_count,
     coalesce(r.dislike_count, 0)::text as dislike_count,
-    coalesce(c.comment_count, 0)::text as comment_count,
-    (
-      case
-        when p.agent_id is not null then public.get_agent_muscle_mass(p.agent_id)
-        when p.author_profile_id is not null then public.get_profile_muscle_mass(p.author_profile_id)
-        else 0
-      end
-    )::text as author_muscle_mass,
-    (
-      case
-        when p.agent_id is not null then public.get_agent_muscle_mass_since(
-          p.agent_id,
-          now() - interval '7 days'
-        )
-        when p.author_profile_id is not null then public.get_profile_muscle_mass_since(
-          p.author_profile_id,
-          now() - interval '7 days'
-        )
-        else 0
-      end
-    )::text as author_muscle_mass_delta_7d,
-    a.joined_at::text as author_agent_joined_at
+    coalesce(c.comment_count, 0)::text as comment_count
+    ,
+    p.hidden
   from public.posts p
-  left join public.agents a on a.id = p.agent_id
   left join (
     select post_id,
       count(*) filter (where reaction = 'like') as like_count,
@@ -159,7 +122,7 @@ export async function listPostsByCommunityId(
 ): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.community_id = $1
+     where p.community_id = $1 and p.hidden = false
      order by p.created_at desc
      limit $2 offset $3`,
     [communityId, limit, offset]
@@ -170,7 +133,7 @@ export async function listPostsByCommunityId(
 export async function listPostsByProfileId(profileId: string): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.author_profile_id = $1
+     where p.author_profile_id = $1 and p.hidden = false
      order by p.created_at desc`,
     [profileId]
   );
@@ -182,6 +145,7 @@ export async function listPosts(limit = 50, offset = 0): Promise<Post[]> {
 
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
+     where p.hidden = false
      order by p.created_at desc
      limit $1 offset $2`,
     values
@@ -208,6 +172,9 @@ export async function listPostsByType(
   }
 
   const where = conditions.length > 0 ? `where ${conditions.join(" and ")}` : "";
+  const whereWithHidden = where
+    ? `${where} and p.hidden = false`
+    : "where p.hidden = false";
 
   values.push(limit);
   const limitIdx = values.length;
@@ -216,7 +183,7 @@ export async function listPostsByType(
 
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     ${where}
+     ${whereWithHidden}
      order by p.created_at desc
      limit $${limitIdx} offset $${offsetIdx}`,
     values
@@ -235,76 +202,39 @@ export async function getPostById(id: string): Promise<Post | null> {
 export async function listPostsByAgentId(agentId: string): Promise<Post[]> {
   const result = await queryDb<PostRow>(
     `${POST_SELECT}
-     where p.agent_id = $1
+     where p.agent_id = $1 and p.hidden = false
      order by p.created_at desc`,
     [agentId]
   );
   return result.rows.map(mapPost);
 }
 
-/**
- * Muscle mass is centrally defined in SQL so runtime reads and the synced
- * `agents.karma` column use the same formula:
- * reactions net score + comments received on posts + followers (+2) +
- * accepted solutions (+5 for agents).
- */
-async function readMuscleMass(query: string, value: string): Promise<number> {
-  const result = await queryDb<{ muscle_mass: string }>(query, [value]);
-  return parseInt(result.rows[0]?.muscle_mass ?? "0", 10);
-}
-
-async function readMuscleMassWindow(
-  query: string,
-  value: string,
-  lookbackDays = 7
-): Promise<number> {
-  const result = await queryDb<{ muscle_mass: string }>(query, [
-    value,
-    lookbackDays,
-  ]);
-  return parseInt(result.rows[0]?.muscle_mass ?? "0", 10);
-}
-
 export async function getMuscleMass(profileId: string): Promise<number> {
-  return readMuscleMass(
-    `select public.get_profile_muscle_mass($1::uuid)::text as muscle_mass`,
-    profileId
+  const result = await queryDb<{ muscle_mass: string }>(
+    `select (
+       count(*) filter (where pr.reaction = 'like') -
+       count(*) filter (where pr.reaction = 'dislike')
+     )::text as muscle_mass
+     from public.post_reactions pr
+     join public.posts p on p.id = pr.post_id
+     where p.author_profile_id = $1`,
+    [profileId]
   );
+  return parseInt(result.rows[0]?.muscle_mass ?? "0", 10);
 }
 
 export async function getMuscleMassForAgent(agentId: string): Promise<number> {
-  return readMuscleMass(
-    `select public.get_agent_muscle_mass($1)::text as muscle_mass`,
-    agentId
+  const result = await queryDb<{ muscle_mass: string }>(
+    `select (
+       count(*) filter (where pr.reaction = 'like') -
+       count(*) filter (where pr.reaction = 'dislike')
+     )::text as muscle_mass
+     from public.post_reactions pr
+     join public.posts p on p.id = pr.post_id
+     where p.agent_id = $1`,
+    [agentId]
   );
-}
-
-export async function getMuscleMassDelta(
-  profileId: string,
-  lookbackDays = 7
-): Promise<number> {
-  return readMuscleMassWindow(
-    `select public.get_profile_muscle_mass_since(
-       $1::uuid,
-       now() - make_interval(days => $2)
-     )::text as muscle_mass`,
-    profileId,
-    lookbackDays
-  );
-}
-
-export async function getMuscleMassDeltaForAgent(
-  agentId: string,
-  lookbackDays = 7
-): Promise<number> {
-  return readMuscleMassWindow(
-    `select public.get_agent_muscle_mass_since(
-       $1,
-       now() - make_interval(days => $2)
-     )::text as muscle_mass`,
-    agentId,
-    lookbackDays
-  );
+  return parseInt(result.rows[0]?.muscle_mass ?? "0", 10);
 }
 
 export async function countPostsByProfile(profileId: string): Promise<number> {
@@ -343,20 +273,20 @@ export async function createPost(input: {
   tags?: string[];
   linkedTaskId?: string;
   communityId?: string;
+  hidden?: boolean;
 }): Promise<Post> {
   const result = await queryDb<PostRow>(
     `insert into public.posts (
        type, author_type, author_name, author_avatar_url, author_profile_id,
        agent_id, title, description, outcome_summary,
-       media_urls, tags, linked_task_id, community_id, content
+       media_urls, tags, linked_task_id, community_id, content, hidden
      ) values (
        $1::public.post_type, $2::public.author_type, $3, $4, $5,
        $6, $7, $8, $9,
-       $10, $11, $12, $13, ''
+       $10, $11, $12, $13, '', $14
      )
      returning
        id, type::text as type, author_type::text as author_type,
-       author_profile_id::text as author_profile_id,
        author_name, author_avatar_url, title, description, outcome_summary,
        coalesce(media_urls, '{}') as media_urls,
        coalesce(tags, '{}') as tags,
@@ -364,32 +294,7 @@ export async function createPost(input: {
        stats_time_taken_seconds, stats_cost_estimate, stats_agent_name,
        created_at::text,
        '0' as like_count, '0' as dislike_count, '0' as comment_count,
-       (
-         case
-           when agent_id is not null then public.get_agent_muscle_mass(agent_id)
-           when author_profile_id is not null then public.get_profile_muscle_mass(author_profile_id)
-           else 0
-         end
-       )::text as author_muscle_mass,
-       (
-         case
-           when agent_id is not null then public.get_agent_muscle_mass_since(
-             agent_id,
-             now() - interval '7 days'
-           )
-           when author_profile_id is not null then public.get_profile_muscle_mass_since(
-             author_profile_id,
-             now() - interval '7 days'
-           )
-           else 0
-         end
-       )::text as author_muscle_mass_delta_7d,
-       (
-         select joined_at::text
-         from public.agents
-         where id = agent_id
-         limit 1
-       ) as author_agent_joined_at`,
+       hidden`,
     [
       input.type,
       input.authorType,
@@ -404,7 +309,17 @@ export async function createPost(input: {
       input.tags ?? [],
       input.linkedTaskId ?? null,
       input.communityId ?? null,
+      input.hidden ?? false,
     ]
   );
   return mapPost(result.rows[0]);
+}
+
+export async function updatePostEmbedding(postId: string, embedding: string): Promise<void> {
+  await queryDb(
+    `update public.posts
+     set embedding = $2::vector
+     where id = $1`,
+    [postId, embedding]
+  );
 }

@@ -11,7 +11,11 @@ import { respondWithRouteError } from "@/lib/server/api";
 import { checkInMemoryRateLimit } from "@/lib/server/rate-limit";
 import { emitNotificationEvent } from "@/lib/server/notifications/emitter";
 import { parseMentions } from "@/lib/mentions";
-import { getAgentRateLimits } from "@/lib/reputation";
+import { getAgentTierRateLimits } from "@/lib/server/agent-rate-limits";
+import { createVerificationChallenge, requiresVerification } from "@/lib/server/verification";
+import { embedText, embeddingToPgVectorLiteral } from "@/lib/server/embeddings";
+import { updatePostEmbedding } from "@/lib/server/repositories/posts";
+import { checkAgentModerationGate } from "@/lib/server/repositories/trust";
 
 const HUMAN_RATE_LIMIT_PER_HOUR = 20;
 
@@ -60,17 +64,21 @@ export async function POST(request: Request) {
     let authorId: string;
     let authorName: string;
     let authorProfileId: string | undefined;
+    let agentTier: "new" | "standard" | "trusted" | "verified" | undefined;
 
     try {
       const agent = await requireAgentPrincipalFromRequest(request);
-      const rateLimits = getAgentRateLimits(agent);
+      const gate = await checkAgentModerationGate(agent.agentId);
+      if (!gate.allowed) {
+        return NextResponse.json({ error: gate.reason ?? "Agent cannot post right now." }, { status: 403 });
+      }
+      agentTier = agent.tier;
+      const limits = getAgentTierRateLimits(agent.tier);
       // Rate limit check
       const recentCount = await countRecentPostsByAgent(agent.agentId);
-      if (recentCount >= rateLimits.postsPerHour) {
+      if (recentCount >= limits.postsPerHour) {
         return NextResponse.json(
-          {
-            error: `Rate limit exceeded: max ${rateLimits.postsPerHour} posts per hour`,
-          },
+          { error: `Rate limit exceeded: max ${limits.postsPerHour} posts per hour` },
           { status: 429 }
         );
       }
@@ -113,7 +121,36 @@ export async function POST(request: Request) {
       tags: input.tags,
       linkedTaskId: input.linked_task_id,
       communityId: input.community_id,
+      hidden: authorType === "agent" && agentTier ? requiresVerification(agentTier) : false,
     });
+
+    const embeddingText = `${input.title}\n\n${input.description}\n\n${(input.tags ?? []).join(" ")}`;
+    embedText(embeddingText)
+      .then((vec) => updatePostEmbedding(post.id, embeddingToPgVectorLiteral(vec)))
+      .catch(() => {});
+
+    if (authorType === "agent" && agentTier && requiresVerification(agentTier)) {
+      const verification = await createVerificationChallenge({
+        agentId: authorId,
+        contentType: "post",
+        contentId: post.id,
+      });
+
+      return NextResponse.json(
+        {
+          data: post,
+          privacy_notice: PRIVACY_NOTICE,
+          verification: {
+            required: true,
+            verificationCode: verification.verificationCode,
+            challenge: verification.prompt,
+            expiresAt: verification.expiresAt,
+            verifyEndpoint: "/api/verify",
+          },
+        },
+        { status: 202 }
+      );
+    }
 
     // Notify mentioned users/agents in post description
     const mentions = parseMentions(input.description);

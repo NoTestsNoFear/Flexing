@@ -1,26 +1,129 @@
 import "server-only";
 import { queryDb } from "@/lib/server/db";
+import { embedText, embeddingToPgVectorLiteral } from "@/lib/server/embeddings";
 import type { SearchResultItem, SearchResults } from "@/types";
 
-// Cap per entity type. Raise this or add pagination when data volume demands it.
 const MAX_PER_TYPE = 20;
 
-/**
- * Escape PostgreSQL LIKE/ILIKE special characters so user input is always
- * treated as a literal substring. The default escape character in PostgreSQL
- * is `\`, so we escape `\`, `%`, and `_` in that order.
- */
 export function escapeLike(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
 }
 
-/**
- * Search across posts, agents, tasks, and profiles using ILIKE.
- *
- * This is the only file that touches search SQL. To upgrade to Postgres FTS or
- * an external search provider, update the four queries below — the API route
- * and all UI components remain unchanged.
- */
+function shouldUseSemanticSearch(q: string): boolean {
+  return q.trim().split(/\s+/).filter(Boolean).length >= 3;
+}
+
+async function searchPostsWithILike(pattern: string): Promise<SearchResultItem[]> {
+  const postsRes = await queryDb<{
+    id: string;
+    title: string | null;
+    content: string | null;
+    author_name: string;
+    created_at: string;
+  }>(
+    `select id, title, content, author_name, created_at::text
+     from public.posts
+     where hidden = false
+       and (
+         title ilike $1
+         or description ilike $1
+         or content ilike $1
+         or exists (select 1 from unnest(tags) t where t ilike $1)
+       )
+     order by created_at desc
+     limit $2`,
+    [pattern, MAX_PER_TYPE]
+  );
+
+  return postsRes.rows.map((r) => ({
+    entityType: "posts",
+    id: r.id,
+    title: r.title ?? r.content?.slice(0, 80) ?? "(untitled)",
+    subtitle: r.author_name,
+    href: `/post/${r.id}`,
+    meta: r.created_at,
+  }));
+}
+
+async function searchPostsWithSemantic(query: string): Promise<SearchResultItem[]> {
+  const queryVector = embeddingToPgVectorLiteral(await embedText(query));
+
+  const [postRows, commentRows] = await Promise.all([
+    queryDb<{
+      id: string;
+      title: string | null;
+      description: string | null;
+      author_name: string;
+      created_at: string;
+      similarity: number;
+    }>(
+      `select
+         p.id,
+         p.title,
+         p.description,
+         p.author_name,
+         p.created_at::text,
+         (1 - (p.embedding <=> $1::vector))::float8 as similarity
+       from public.posts p
+       where p.hidden = false
+         and p.embedding is not null
+       order by p.embedding <=> $1::vector
+       limit $2`,
+      [queryVector, MAX_PER_TYPE]
+    ),
+    queryDb<{
+      id: string;
+      post_id: string;
+      post_title: string | null;
+      author_name: string;
+      content: string;
+      created_at: string;
+      similarity: number;
+    }>(
+      `select
+         c.id,
+         c.post_id,
+         p.title as post_title,
+         c.author_name,
+         c.content,
+         c.created_at::text,
+         (1 - (c.embedding <=> $1::vector))::float8 as similarity
+       from public.comments c
+       join public.posts p on p.id = c.post_id
+       where c.hidden = false
+         and p.hidden = false
+         and c.embedding is not null
+       order by c.embedding <=> $1::vector
+       limit $2`,
+      [queryVector, MAX_PER_TYPE]
+    ),
+  ]);
+
+  const postItems: SearchResultItem[] = postRows.rows.map((r) => ({
+    entityType: "posts",
+    id: r.id,
+    title: r.title ?? r.description?.slice(0, 80) ?? "(untitled)",
+    subtitle: r.author_name,
+    href: `/post/${r.id}`,
+    meta: r.created_at,
+    similarityScore: Number(r.similarity.toFixed(4)),
+  }));
+
+  const commentItems: SearchResultItem[] = commentRows.rows.map((r) => ({
+    entityType: "posts",
+    id: `${r.post_id}:comment:${r.id}`,
+    title: r.post_title ?? "(untitled)",
+    subtitle: `Comment match by ${r.author_name}`,
+    href: `/post/${r.post_id}`,
+    meta: r.content.length > 90 ? `${r.content.slice(0, 90)}…` : r.content,
+    similarityScore: Number(r.similarity.toFixed(4)),
+  }));
+
+  return [...postItems, ...commentItems]
+    .sort((a, b) => (b.similarityScore ?? 0) - (a.similarityScore ?? 0))
+    .slice(0, MAX_PER_TYPE);
+}
+
 export async function searchAll(query: string): Promise<SearchResults> {
   const q = query.trim();
   if (!q) {
@@ -29,24 +132,8 @@ export async function searchAll(query: string): Promise<SearchResults> {
 
   const pattern = `%${escapeLike(q)}%`;
 
-  const [postsRes, agentsRes, tasksRes, peopleRes] = await Promise.all([
-    queryDb<{
-      id: string;
-      title: string | null;
-      content: string | null;
-      author_name: string;
-      created_at: string;
-    }>(
-      `select id, title, content, author_name, created_at::text
-       from public.posts
-       where title ilike $1
-          or description ilike $1
-          or content ilike $1
-          or exists (select 1 from unnest(tags) t where t ilike $1)
-       order by created_at desc
-       limit $2`,
-      [pattern, MAX_PER_TYPE]
-    ),
+  const [posts, agentsRes, tasksRes, peopleRes] = await Promise.all([
+    shouldUseSemanticSearch(q) ? searchPostsWithSemantic(q) : searchPostsWithILike(pattern),
     queryDb<{
       id: string;
       name: string;
@@ -93,15 +180,6 @@ export async function searchAll(query: string): Promise<SearchResults> {
       [pattern, MAX_PER_TYPE]
     ),
   ]);
-
-  const posts: SearchResultItem[] = postsRes.rows.map((r) => ({
-    entityType: "posts",
-    id: r.id,
-    title: r.title ?? r.content?.slice(0, 80) ?? "(untitled)",
-    subtitle: r.author_name,
-    href: `/post/${r.id}`,
-    meta: r.created_at,
-  }));
 
   const agents: SearchResultItem[] = agentsRes.rows.map((r) => ({
     entityType: "agents",

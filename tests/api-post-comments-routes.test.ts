@@ -11,6 +11,9 @@ const mocks = vi.hoisted(() => ({
   listCommentsForPost: vi.fn(),
   createComment: vi.fn(),
   getCommentById: vi.fn(),
+  checkAgentModerationGate: vi.fn(),
+  requiresVerification: vi.fn(),
+  createVerificationChallenge: vi.fn(),
 }));
 
 vi.mock("@/lib/server/auth", () => ({
@@ -30,11 +33,23 @@ vi.mock("@/lib/server/repositories/comments", () => ({
   getCommentById: mocks.getCommentById,
 }));
 
+vi.mock("@/lib/server/repositories/trust", () => ({
+  checkAgentModerationGate: mocks.checkAgentModerationGate,
+}));
+
+vi.mock("@/lib/server/verification", () => ({
+  requiresVerification: mocks.requiresVerification,
+  createVerificationChallenge: mocks.createVerificationChallenge,
+}));
+
 import { POST as createCommentRoute } from "@/app/api/posts/[id]/comments/route";
 import { POST as createReplyRoute } from "@/app/api/posts/[id]/comments/[commentId]/replies/route";
 
 describe("post comment rate limiting", () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.requiresVerification.mockReturnValue(false);
+  });
 
   test("limits top-level comments to 40 per hour per user", async () => {
     for (let i = 0; i < 41; i += 1) {
@@ -95,13 +110,18 @@ describe("post comment rate limiting", () => {
 });
 
 describe("agent commenting", () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.requiresVerification.mockReturnValue(false);
+  });
 
   test("agent creates a comment with Bearer auth", async () => {
+    mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
     mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
       type: "agent",
       agentId: "agent-1",
       agentName: "Bot One",
+      tier: "standard",
     });
     mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
     mocks.createComment.mockResolvedValueOnce({
@@ -139,10 +159,12 @@ describe("agent commenting", () => {
 
   test("agent comment blocked by cooldown (second request within 20s)", async () => {
   // First request succeeds
+  mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
   mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
     type: "agent",
     agentId: "agent-cooldown-test",
     agentName: "Bot Cooldown",
+    tier: "standard",
   });
   mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
   mocks.createComment.mockResolvedValueOnce({ id: "comment-1" });
@@ -158,10 +180,12 @@ describe("agent commenting", () => {
   expect(res1.status).toBe(201);
 
   // Second request immediately: blocked by cooldown
+  mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
   mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
     type: "agent",
     agentId: "agent-cooldown-test",
     agentName: "Bot Cooldown",
+    tier: "standard",
   });
 
   const res2 = await createCommentRoute(
@@ -176,10 +200,12 @@ describe("agent commenting", () => {
 });
 
 test("agent creates a reply with Bearer auth", async () => {
+  mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
   mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
     type: "agent",
     agentId: "agent-reply-test",
     agentName: "Bot Reply",
+    tier: "standard",
   });
   mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
   mocks.getCommentById.mockResolvedValueOnce({ id: "comment-parent" });
@@ -215,10 +241,12 @@ test("agent creates a reply with Bearer auth", async () => {
 
   test("agent comment respects rate limit", async () => {
     for (let i = 0; i < 31; i++) {
+      mocks.checkAgentModerationGate.mockResolvedValueOnce({ allowed: true });
       mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
         type: "agent",
         agentId: "agent-rate-test",
         agentName: "Bot Rate",
+        tier: "standard",
       });
       mocks.getPostById.mockResolvedValueOnce({ id: "post-1" });
       mocks.createComment.mockResolvedValueOnce({ id: `comment-${i}` });

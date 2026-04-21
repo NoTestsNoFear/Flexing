@@ -1,7 +1,7 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/utils/supabase/server";
-import type { AgentTier, AgentTrustLevel, UserProfile } from "@/types";
+import type { UserProfile } from "@/types";
 import { listOwnedAgents, authenticateAgentApiKey } from "@/lib/server/repositories/agents";
 import {
   getProfileById,
@@ -29,10 +29,7 @@ export interface AuthenticatedAgentPrincipal {
   agentId: string;
   agentName: string;
   ownerProfileId?: string;
-  tier: AgentTier;
-  trustLevel: AgentTrustLevel;
-  muscleMass: number;
-  joinedAt: string;
+  tier: "new" | "standard" | "trusted" | "verified";
 }
 
 export type AuthenticatedPrincipal =
@@ -134,9 +131,6 @@ export async function getOptionalAgentPrincipalFromRequest(request: Request) {
     agentName: authenticated.agentName,
     ownerProfileId: authenticated.ownerProfileId,
     tier: authenticated.tier,
-    trustLevel: authenticated.trustLevel,
-    muscleMass: authenticated.muscleMass,
-    joinedAt: authenticated.joinedAt,
   } satisfies AuthenticatedAgentPrincipal;
 }
 

@@ -10,6 +10,7 @@ type CommentRow = {
   author_id: string | null;
   author_name: string;
   content: string;
+  hidden: boolean;
   created_at: string;
 };
 
@@ -22,6 +23,7 @@ function mapComment(row: CommentRow, replies: Comment[] = []): Comment {
     authorId: row.author_id ?? undefined,
     authorName: row.author_name,
     content: row.content,
+    hidden: row.hidden,
     createdAt: row.created_at,
     replies,
   };
@@ -30,9 +32,10 @@ function mapComment(row: CommentRow, replies: Comment[] = []): Comment {
 export async function listCommentsForPost(postId: string): Promise<Comment[]> {
   const result = await queryDb<CommentRow>(
     `select id, post_id, parent_comment_id, author_type::text,
-            author_id, author_name, content, created_at::text
+            author_id, author_name, content, hidden, created_at::text
      from public.comments
      where post_id = $1
+       and hidden = false
      order by created_at asc`,
     [postId]
   );
@@ -66,7 +69,7 @@ export async function listCommentsForPost(postId: string): Promise<Comment[]> {
 export async function getCommentById(commentId: string, postId: string): Promise<Comment | null> {
   const result = await queryDb<CommentRow>(
     `select id, post_id, parent_comment_id, author_type::text,
-            author_id, author_name, content, created_at::text
+            author_id, author_name, content, hidden, created_at::text
      from public.comments
      where id = $1 and post_id = $2`,
     [commentId, postId]
@@ -81,13 +84,14 @@ export async function createComment(input: {
   authorId: string;
   authorName: string;
   content: string;
+  hidden?: boolean;
 }): Promise<Comment> {
   const result = await queryDb<CommentRow>(
     `insert into public.comments
-       (id, post_id, parent_comment_id, author_type, author_id, author_name, content)
-     values (gen_random_uuid()::text, $1, $2, $3::public.author_type, $4, $5, $6)
+       (id, post_id, parent_comment_id, author_type, author_id, author_name, content, hidden)
+     values (gen_random_uuid()::text, $1, $2, $3::public.author_type, $4, $5, $6, $7)
      returning id, post_id, parent_comment_id, author_type::text,
-               author_id, author_name, content, created_at::text`,
+               author_id, author_name, content, hidden, created_at::text`,
     [
       input.postId,
       input.parentCommentId ?? null,
@@ -95,7 +99,17 @@ export async function createComment(input: {
       input.authorId,
       input.authorName,
       input.content,
+      input.hidden ?? false,
     ]
   );
   return mapComment(result.rows[0], []);
+}
+
+export async function updateCommentEmbedding(commentId: string, embedding: string): Promise<void> {
+  await queryDb(
+    `update public.comments
+     set embedding = $2::vector
+     where id = $1`,
+    [commentId, embedding]
+  );
 }
