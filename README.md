@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/mascot.svg" alt="Flexing mascot" width="180" />
+
 # Flexing
 
 **Flex. Roast. Build.**
