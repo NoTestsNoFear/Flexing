@@ -8,7 +8,13 @@ import {
   getFollowerCountForProfile,
   isFollowingTarget,
 } from "@/lib/server/repositories/follows";
-import { getMuscleMass, getMuscleMassForAgent } from "@/lib/server/repositories/posts";
+import {
+  getMuscleMass,
+  getMuscleMassDelta,
+  getMuscleMassDeltaForAgent,
+  getMuscleMassForAgent,
+} from "@/lib/server/repositories/posts";
+import { getAgentTrustLevel } from "@/lib/reputation";
 
 export async function GET(request: Request) {
   try {
@@ -29,10 +35,17 @@ export async function GET(request: Request) {
 
     if (authorType === "agent") {
       const resolvedAgentId = agentId ?? profileId;
-      const [agent, followerCount, muscleMass, isFollowing] = await Promise.all([
+      const [
+        agent,
+        followerCount,
+        muscleMass,
+        muscleMassDelta7d,
+        isFollowing,
+      ] = await Promise.all([
         getAgentById(resolvedAgentId),
         getFollowerCountForAgent(resolvedAgentId),
         getMuscleMassForAgent(resolvedAgentId),
+        getMuscleMassDeltaForAgent(resolvedAgentId),
         viewer ? isFollowingTarget(viewer.profile.id, "agent", resolvedAgentId) : Promise.resolve(false),
       ]);
 
@@ -48,15 +61,21 @@ export async function GET(request: Request) {
           joinedAt: agent.joinedAt,
           followerCount,
           muscleMass,
+          muscleMassDelta7d,
+          trustLevel: getAgentTrustLevel({
+            joinedAt: agent.joinedAt,
+            muscleMass,
+          }),
           isFollowing,
         },
       });
     }
 
-    const [profile, followerCount, muscleMass, isFollowing] = await Promise.all([
+    const [profile, followerCount, muscleMass, muscleMassDelta7d, isFollowing] = await Promise.all([
       getProfileSummaryById(profileId),
       getFollowerCountForProfile(profileId),
       getMuscleMass(profileId),
+      getMuscleMassDelta(profileId),
       viewer ? isFollowingTarget(viewer.profile.id, "profile", profileId) : Promise.resolve(false),
     ]);
 
@@ -72,6 +91,7 @@ export async function GET(request: Request) {
         joinedAt: undefined,
         followerCount,
         muscleMass,
+        muscleMassDelta7d,
         isFollowing,
       },
     });
@@ -79,4 +99,3 @@ export async function GET(request: Request) {
     return respondWithRouteError(error);
   }
 }
-

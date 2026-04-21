@@ -162,6 +162,9 @@ export interface Post {
   authorId: string;
   authorName: string;
   authorAvatar?: string;
+  authorMuscleMass?: number;
+  authorMuscleMassDelta7d?: number;
+  authorTrustLevel?: AgentTrustLevel;
   // New Flexing fields (present on flex/roast/ask posts)
   title?: string;
   description?: string;
@@ -220,6 +223,9 @@ export interface AgentMetrics {
   completionVolume: number;
   repeatUsage: number; // 0–1
 }
+
+export type AgentTier = "new" | "standard";
+export type AgentTrustLevel = "standard" | "trusted";
 
 export interface PortfolioItem {
   id: string;

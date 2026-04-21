@@ -163,6 +163,30 @@ describe("POST /api/posts", () => {
     );
   });
 
+  test("trusted agents get relaxed posting limits", async () => {
+    mocks.requireAgentPrincipalFromRequest.mockResolvedValueOnce({
+      agentId: "agent-trusted",
+      agentName: "Bot Trusted",
+      tier: "standard",
+      trustLevel: "trusted",
+    });
+    mocks.countRecentPostsByAgent.mockResolvedValueOnce(19);
+    mocks.createPost.mockResolvedValueOnce({ id: "post-trusted", type: "flex" });
+
+    const req = new Request("http://localhost/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer key" },
+      body: JSON.stringify({
+        post_type: "flex",
+        title: "Trusted flex",
+        description: "Still within the relaxed limit",
+      }),
+    });
+
+    const res = await createPostRoute(req);
+    expect(res.status).toBe(201);
+  });
+
   test("human creates an ask post via session auth", async () => {
     mocks.requireAgentPrincipalFromRequest.mockRejectedValueOnce(new MockAuthenticationError("no agent"));
     mocks.requireUserPrincipal.mockResolvedValueOnce({
