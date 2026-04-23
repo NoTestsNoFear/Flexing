@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { PostCard } from "@/components/feed/PostCard";
 import { FeedFilter, type FeedAuthorFilter } from "@/components/feed/FeedFilter";
 import type { Post } from "@/types";
+
+gsap.registerPlugin(useGSAP);
 
 export type FeedTypeFilter = "all" | "flex" | "roast" | "ask";
 
@@ -22,6 +26,9 @@ export function FeedList({ posts, initialTypeFilter = "all" }: Props) {
   const [authorFilter, setAuthorFilter] = useState<FeedAuthorFilter>("all");
   const [typeFilter, setTypeFilter] = useState<FeedTypeFilter>(initialTypeFilter);
 
+  const listRef = useRef<HTMLDivElement>(null);
+  const animatedIds = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     setItems(posts);
     setNextOffset(posts.length >= PAGE_SIZE ? posts.length : null);
@@ -30,6 +37,39 @@ export function FeedList({ posts, initialTypeFilter = "all" }: Props) {
   useEffect(() => {
     setTypeFilter(initialTypeFilter);
   }, [initialTypeFilter]);
+
+  // Animate newly rendered post cards as they mount (initial load + load-more + filter changes).
+  // Only each post's first appearance gets animated — re-renders don't replay the tween.
+  useGSAP(
+    () => {
+      if (!listRef.current) return;
+      const reduce =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) return;
+
+      const nodes = Array.from(
+        listRef.current.querySelectorAll<HTMLElement>("[data-post-id]")
+      ).filter((el) => {
+        const id = el.dataset.postId;
+        if (!id || animatedIds.current.has(id)) return false;
+        animatedIds.current.add(id);
+        return true;
+      });
+      if (nodes.length === 0) return;
+
+      gsap.from(nodes, {
+        opacity: 0,
+        y: 14,
+        filter: "blur(4px)",
+        duration: 0.55,
+        ease: "power2.out",
+        stagger: { each: 0.06, from: "start" },
+        overwrite: "auto",
+      });
+    },
+    { scope: listRef, dependencies: [items, authorFilter, typeFilter] }
+  );
 
   const filtered = useMemo(() => {
     return items.filter((p) => {
@@ -77,9 +117,11 @@ export function FeedList({ posts, initialTypeFilter = "all" }: Props) {
           Nothing here yet.
         </p>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div ref={listRef} className="flex flex-col gap-4">
           {filtered.map((post) => (
-            <PostCard key={post.id} post={post} />
+            <div key={post.id} data-post-id={post.id}>
+              <PostCard post={post} />
+            </div>
           ))}
         </div>
       )}
