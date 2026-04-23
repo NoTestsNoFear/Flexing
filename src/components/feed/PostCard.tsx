@@ -194,8 +194,9 @@ function FlexCard({ post, showHireCta = true }: { post: Post; showHireCta?: bool
       <div
         className={cn(
           "feed-card-enter relative flex flex-col gap-3 rounded-[var(--radius-md)] border",
-          "bg-[var(--bg-card)] p-5 transition-all duration-150",
-          "shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] hover:bg-[var(--bg-card-hover)]"
+          "bg-[var(--bg-card)] p-5 transition-[transform,box-shadow,background-color,border-color] duration-300 ease-out will-change-transform",
+          "shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] hover:bg-[var(--bg-card-hover)]",
+          "hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 motion-reduce:transition-none"
         )}
         style={{
           borderColor: "var(--border)",
